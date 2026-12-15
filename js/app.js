@@ -505,10 +505,18 @@
     }
   }
 
+  function setMobileDrawer(open) {
+    document.body.classList.toggle('drawer-open', !!open);
+    const btn = $('#mobMenuBtn');
+    if (btn) btn.setAttribute('aria-expanded', String(!!open));
+  }
+
   function switchPage(pageName) {
     activePage = pageName || 'visualizer';
-    document.querySelectorAll('.sb-nav-item[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === activePage));
+    setMobileDrawer(false);
+    document.querySelectorAll('.sb-nav-item[data-page], .mob-tab[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === activePage));
     document.querySelectorAll('.ws-page[data-ws]').forEach(p => { p.hidden = p.dataset.ws !== activePage; });
+    if (window.innerWidth <= 900) window.scrollTo(0, 0);
 
     if (activePage === 'learn' && Learn.renderLearnPage) {
       Learn.renderLearnPage($('#pageLearn'), {
@@ -537,6 +545,7 @@
   }
 
   function switchDataset(id) {
+    setMobileDrawer(false);
     if (activePage !== 'visualizer') switchPage('visualizer');
     loadDatasets([id], false);
     refreshTablesTab();
@@ -652,6 +661,8 @@
     document.documentElement.dataset.theme = next;
     const tb = $('#themeBtn');
     if (tb) tb.innerHTML = icon(next === 'dark' ? 'sun' : 'moon', 13) + (next === 'dark' ? ' Light' : ' Dark');
+    const mtb = $('#mobThemeBtn');
+    if (mtb) mtb.innerHTML = icon(next === 'dark' ? 'sun' : 'moon', 17);
   }
 
   async function boot() {
@@ -711,18 +722,30 @@
 
   // Events
   document.addEventListener('click', e => {
-    const pgBtn = e.target.closest('.sb-nav-item[data-page]');
+    const pgBtn = e.target.closest('.sb-nav-item[data-page], .mob-tab[data-page]');
     if (pgBtn) { switchPage(pgBtn.dataset.page); return; }
 
     const tb = e.target.closest('.tab-btn[data-tab]');
     if (tb) { switchTab(tb.dataset.tab); return; }
 
     const exBtn = e.target.closest('.ex-item[data-ex-index]');
-    if (exBtn) { loadExample(+exBtn.dataset.exIndex); return; }
+    if (exBtn) { setMobileDrawer(false); loadExample(+exBtn.dataset.exIndex); return; }
 
     const dsBtn = e.target.closest('.sidebar .sb-ds-item[data-ds]');
     if (dsBtn) { switchDataset(dsBtn.dataset.ds); }
   });
+
+  if ($('#mobMenuBtn')) $('#mobMenuBtn').addEventListener('click', () => setMobileDrawer(!document.body.classList.contains('drawer-open')));
+  if ($('#sbCloseBtn')) $('#sbCloseBtn').addEventListener('click', () => setMobileDrawer(false));
+  if ($('#sbBackdrop')) $('#sbBackdrop').addEventListener('click', () => setMobileDrawer(false));
+  if ($('#mobThemeBtn')) {
+    $('#mobThemeBtn').addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      store.set('theme', next);
+    });
+  }
 
   if ($('#modeRun')) $('#modeRun').addEventListener('click', () => { setMode('run'); run(); });
   if ($('#modeStruct')) $('#modeStruct').addEventListener('click', () => { setMode('structure'); run(); });
@@ -742,7 +765,7 @@
     });
   }
   if ($('#glossaryBtn') && Tools.openGlossaryModal) {
-    $('#glossaryBtn').addEventListener('click', () => Tools.openGlossaryModal($('#sql').value));
+    $('#glossaryBtn').addEventListener('click', () => { setMobileDrawer(false); Tools.openGlossaryModal($('#sql').value); });
   }
   if ($('#exportBtn') && Tools.openExportModal) {
     $('#exportBtn').addEventListener('click', () => Tools.openExportModal(model, $('#sql').value));
@@ -761,6 +784,7 @@
 
   $('#exSearch').addEventListener('input', e => renderSidebarExamples(e.target.value));
   $('#sbTablesLink').addEventListener('click', () => {
+    setMobileDrawer(false);
     switchPage('visualizer');
     switchTab('tables');
     const pane = $('#paneTables');
@@ -792,7 +816,7 @@
   window.addEventListener('resize', autosize);
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { $('#layer').innerHTML = ''; stopPlay(); return; }
+    if (e.key === 'Escape') { $('#layer').innerHTML = ''; setMobileDrawer(false); stopPlay(); return; }
     if (/input|textarea|select/i.test(e.target.tagName)) return;
     if (activePage === 'learn' && Learn.handleKey) {
       if (Learn.handleKey(e, $('#pageLearn'), { onTryInVisualizer: openQueryInVisualizer, onProgressChange: updateSidebarProgress })) return;
