@@ -1,5 +1,7 @@
 # SQL Visual Explainer
 
+**Live Studio:** https://sqlvisualstudio.com
+
 An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% inside the browser via WebAssembly (`sql.js` / SQLite). Paste any SQL query—or build one visually—to see every execution clause, intermediate table, row journey, performance waterfall, flaw diagnosis, and Crow's Foot ER diagram live.
 
 ![SQL Visual Explainer Studio](docs/preview-visualizer.png)
@@ -86,9 +88,8 @@ This repository is preconfigured for zero-build deployment on **Cloudflare Pages
 
 ### Google Search Console & SEO Setup
 
-1. After connecting this repository to Cloudflare Pages, update the domain inside `robots.txt` and `sitemap.xml` (replace `https://sql-visual-explainer.pages.dev/` with your live `*.pages.dev` URL or custom domain).
-2. Open [Google Search Console](https://search.google.com/search-console) and add your site as a **Domain property** (custom domain via Cloudflare DNS TXT) or **URL-prefix property** (`*.pages.dev` via HTML verification tag in `index.html`).
-3. Submit `/sitemap.xml` under **Indexing -> Sitemaps**.
+1. Open [Google Search Console](https://search.google.com/search-console) and add **`sqlvisualstudio.com`** as a **Domain property** (verified via Cloudflare DNS TXT record).
+2. Submit `https://sqlvisualstudio.com/sitemap.xml` under **Indexing -> Sitemaps**.
 
 ---
 

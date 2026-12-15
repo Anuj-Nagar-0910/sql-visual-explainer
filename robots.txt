@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Update this URL after your Cloudflare Pages project or custom domain is live:
-Sitemap: https://sql-visual-explainer.pages.dev/sitemap.xml
+Sitemap: https://sqlvisualstudio.com/sitemap.xml
