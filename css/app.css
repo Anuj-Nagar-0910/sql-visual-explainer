@@ -92,7 +92,7 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
 /* Mobile chrome hidden on desktop (> 900px) */
 .mob-topbar,
 .sb-backdrop,
-.sb-close-btn,
+.mob-icon-btn.sb-close-btn,
 .mob-bottom-nav {
   display: none;
 }
@@ -1170,7 +1170,7 @@ html, body { overflow-x: clip; }
     border-right: 1px solid var(--border-strong);
   }
   body.drawer-open .sidebar { transform: translateX(0); }
-  .sb-close-btn { display: inline-flex; width: 32px; height: 32px; }
+  .mob-icon-btn.sb-close-btn { display: inline-flex; width: 32px; height: 32px; }
   .sb-examples { max-height: none; flex: 1; }
   .sb-ds-item, .sb-nav-item, .ex-item { min-height: 36px; }
 
