@@ -1,0 +1,13 @@
+# Dependencies & build artifacts
+node_modules/
+.wrangler/
+
+# Automated browser test screenshot captures
+tests/shots/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
