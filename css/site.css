@@ -44,7 +44,8 @@ html[data-theme="light"] .seo, html[data-theme="light"] .seo h1, html[data-theme
     background: rgba(11,15,25,.97) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   }
   html[data-theme="light"] .pg-root nav[aria-label="Modes"] { background: rgba(255,255,255,.97) !important; }
-  .pg-root nav[aria-label="Modes"] > * { padding: 10px 8px !important; font-size: 12.5px !important; text-align: center; flex: 1 1 0; }
+  .pg-root nav[aria-label="Modes"] > * { padding: 10px 4px !important; font-size: 12px !important; text-align: center; flex: 1 1 0; white-space: nowrap; }
+  .pg-root nav[aria-label="Modes"] > * > span { display: none; }
   .pg-root .svs { padding-left: 14px !important; padding-right: 14px !important; padding-bottom: 96px !important; }
   .pg-root h1 { font-size: 34px !important; }
   .pg-root [style*="grid-template-columns: repeat("] { grid-template-columns: 1fr !important; }

@@ -20,6 +20,10 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
 
 ![Challenges & Bug Hunts with ER Diagram](docs/preview-challenges.png)
 
+- **SQL Interview Practice** (`interview.html`)
+  - **48 interview questions** across 10 topics, each answered as notes you can zoom from a one-line answer to the full detail: key points, verified example queries with their output, traps and follow-up questions.
+  - A **mock Interview room** where the notes double as a scoring checklist (or self-check mode that spots the points you typed), and a **Feedback** report you can copy or share as a code.
+
 - **Learn SQL Concept Atlas & Flashcard Mode**
   - **51 interactive concept cards** across **10 topics** (including Date & Time functions, Expressions & NULLs, Window frames, CTEs, and Set Operations), each with a runnable example you can open in the Visualizer in one click.
 
@@ -51,6 +55,7 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
 ```text
 .
 ├── index.html              # Studio shell + SEO, Open Graph, JSON-LD & PWA links
+├── interview.html          # SQL interview practice (standalone page, same header and theme)
 ├── favicon.svg / .png      # Vector & raster app icons
 ├── og-preview.png          # Social sharing preview card image
 ├── manifest.webmanifest    # Installable PWA web manifest
