@@ -65,8 +65,20 @@
         if (!j) return;
         j.leftCol = swapPrefix(j.leftCol, oldRef, newRef);
         j.rightCol = swapPrefix(j.rightCol, oldRef, newRef);
+        if (j.onRaw) j.onRaw = swapPrefixInText(j.onRaw, oldRef, newRef);
+        if (j.extraOn) j.extraOn = swapPrefixInText(j.extraOn, oldRef, newRef);
       });
     }
+    // Raw SQL pieces kept from an import
+    if (Array.isArray(blk.where)) blk.where.forEach(w => { if (w && w.raw) w.raw = swapPrefixInText(w.raw, oldRef, newRef); });
+    if (Array.isArray(blk.having)) blk.having.forEach(h => { if (h && h.raw) h.raw = swapPrefixInText(h.raw, oldRef, newRef); });
+    if (Array.isArray(blk.exprs)) blk.exprs.forEach(ex => { if (ex && ex.raw) ex.raw = swapPrefixInText(ex.raw, oldRef, newRef); });
+    if (blk.orderBy && blk.orderBy.more) blk.orderBy.more = swapPrefixInText(blk.orderBy.more, oldRef, newRef);
+  }
+
+  function swapPrefixInText(text, oldRef, newRef) {
+    const esc = String(oldRef).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return String(text).replace(new RegExp('(^|[^\\w$.])' + esc + '\\.', 'g'), (m, pre) => pre + newRef + '.');
   }
 
   function formatLiteral(val) {
@@ -234,13 +246,17 @@
 
     const joins = normalizeJoinList(blk);
     const joinLines = joins.map(j => {
-      const jType = j.type === 'LEFT' ? 'LEFT JOIN' : 'JOIN';
+      const t = String(j.type || 'INNER').toUpperCase();
+      const jType = t === 'LEFT' ? 'LEFT JOIN' : t === 'RIGHT' ? 'RIGHT JOIN' : t === 'FULL' ? 'FULL JOIN' : 'JOIN';
       const jAlias = sanitizeIdent(j.alias, '');
       const jRef = j.alias && jAlias ? jAlias : j.table;
       const target = j.alias && jAlias ? j.table + ' AS ' + jAlias : j.table;
+      if (t === 'CROSS') return '  CROSS JOIN ' + target;
+      if (j.onRaw && String(j.onRaw).trim()) return '  ' + jType + ' ' + target + ' ON ' + String(j.onRaw).trim();
       const left = qualifyCol(j.leftCol || 'id', baseRef);
       const right = qualifyCol(j.rightCol || 'id', jRef);
-      return '  ' + jType + ' ' + target + ' ON ' + left + ' = ' + right;
+      const extra = j.extraOn && String(j.extraOn).trim() ? ' AND ' + String(j.extraOn).trim() : '';
+      return '  ' + jType + ' ' + target + ' ON ' + left + ' = ' + right + extra;
     });
 
     const groups = Array.isArray(blk.groupBy) ? blk.groupBy : [];
@@ -280,6 +296,15 @@
       if (s) selectParts.push(s);
     });
 
+    // Keep the column order of an imported query; columns added later go to the end.
+    if (Array.isArray(blk.colOrder) && blk.colOrder.length && selectParts.length > 1) {
+      const rank = p => { const k = blk.colOrder.indexOf(outputName(p)); return k < 0 ? 1e6 : k; };
+      const idx = selectParts.map((p, i) => ({ p, i, r: rank(p) }));
+      idx.sort((a, b) => (a.r - b.r) || (a.i - b.i));
+      selectParts.length = 0;
+      idx.forEach(x => selectParts.push(x.p));
+    }
+
     if (!selectParts.length) selectParts.push('*');
 
     const lines = [];
@@ -290,6 +315,11 @@
     const whereParts = [];
     if (Array.isArray(blk.where)) {
       blk.where.forEach((w, idx) => {
+        if (w && w.raw != null) {
+          const r = String(w.raw).trim();
+          if (r) whereParts.push((whereParts.length > 0 ? (w.logic || 'AND') + ' ' : '') + rawCond(r));
+          return;
+        }
         if (!w || !w.col) return;
         let cond = w.col + ' ' + (w.op || '=');
         if (w.op !== 'IS NULL' && w.op !== 'IS NOT NULL') {
@@ -315,12 +345,17 @@
     if (Array.isArray(blk.having) && blk.having.length && (groups.length || aggs.length)) {
       const havParts = [];
       blk.having.forEach(h => {
+        if (h && h.raw != null) {
+          const r = String(h.raw).trim();
+          if (r) havParts.push((havParts.length > 0 ? (h.logic || 'AND') + ' ' : '') + rawCond(r));
+          return;
+        }
         if (!h || !h.fn) return;
         const fnExpr = String(h.fn).toUpperCase() + '(' + (h.col || '*') + ')';
         const cond = fnExpr + ' ' + (h.op || '>=') + ' ' + formatLiteral(h.val != null ? h.val : '1');
         havParts.push((havParts.length > 0 ? (h.logic || 'AND') + ' ' : '') + cond);
       });
-      if (havParts.length) lines.push('HAVING ' + havParts.join(' AND '));
+      if (havParts.length) lines.push('HAVING ' + havParts.join(' '));
     }
 
     if (blk.qualify && blk.qualify.enabled && windows.length) {
@@ -329,15 +364,36 @@
     }
 
     if (!options.omitOrderAndLimit) {
-      if (blk.orderBy && blk.orderBy.col) {
-        lines.push('ORDER BY ' + blk.orderBy.col + ' ' + (blk.orderBy.dir || 'DESC'));
-      }
-      if (blk.limit && Number(blk.limit) > 0) {
-        lines.push('LIMIT ' + Number(blk.limit));
-      }
+      const ord = orderSql(blk);
+      if (ord) lines.push(ord);
+      const lim = limitSql(blk);
+      if (lim) lines.push(lim);
     }
 
     return lines.join('\n');
+  }
+
+  // A raw condition that contains a top-level OR is bracketed so AND/OR around it keep their meaning.
+  function rawCond(r) {
+    if (V && typeof V.toks === 'function') {
+      const T = V.toks(r);
+      if (T.some(t => t.d === 0 && t.t === 'w' && t.u === 'OR')) return '(' + r + ')';
+      return r;
+    }
+    return /\bOR\b/i.test(r) ? '(' + r + ')' : r;
+  }
+
+  function orderSql(blk) {
+    if (!blk || !blk.orderBy || !blk.orderBy.col) return '';
+    const more = blk.orderBy.more && String(blk.orderBy.more).trim() ? ', ' + String(blk.orderBy.more).trim() : '';
+    const nulls = blk.orderBy.nulls ? ' NULLS ' + blk.orderBy.nulls : '';
+    return 'ORDER BY ' + blk.orderBy.col + ' ' + (blk.orderBy.dir || 'DESC') + nulls + more;
+  }
+
+  function limitSql(blk) {
+    if (!blk || !blk.limit || !(Number(blk.limit) > 0)) return '';
+    const off = Number(blk.offset);
+    return 'LIMIT ' + Number(blk.limit) + (off > 0 ? ' OFFSET ' + Math.trunc(off) : '');
   }
 
   function indentLines(sql, pad) {
@@ -354,7 +410,7 @@
 
     const ctes = Array.isArray(state.ctes) ? state.ctes.filter(c => c && c.table) : [];
     const main = state.main;
-    const hasSetOp = state.setOp && state.setOp.enabled && state.setOp.table;
+    const hasSetOp = state.setOp && state.setOp.enabled && (state.setOp.table || (state.setOp.raw && String(state.setOp.raw).trim()));
     const chunks = [];
 
     if (ctes.length) {
@@ -374,13 +430,12 @@
       const sCols = Array.isArray(state.setOp.cols) && state.setOp.cols.length
         ? state.setOp.cols.join(', ')
         : '*';
-      chunks.push(op + '\nSELECT ' + sCols + ' FROM ' + state.setOp.table);
-      if (main && main.orderBy && main.orderBy.col) {
-        chunks.push('ORDER BY ' + main.orderBy.col + ' ' + (main.orderBy.dir || 'DESC'));
-      }
-      if (main && main.limit && Number(main.limit) > 0) {
-        chunks.push('LIMIT ' + Number(main.limit));
-      }
+      if (state.setOp.raw && String(state.setOp.raw).trim()) chunks.push(op + '\n' + String(state.setOp.raw).trim());
+      else chunks.push(op + '\nSELECT ' + sCols + ' FROM ' + state.setOp.table);
+      const ord = orderSql(main);
+      if (ord) chunks.push(ord);
+      const lim = limitSql(main);
+      if (lim) chunks.push(lim);
     }
 
     const combined = chunks.join('\n');
@@ -764,11 +819,17 @@
     }
   }
 
-  function detectDatasetForAst(ast, fallbackDsId) {
+  function detectDatasetForAst(ast, fallbackDsId, ctx) {
     if (!DS || !DS.DATASETS) return fallbackDsId || 'hr';
     const refs = new Set();
     collectTableRefs(ast, new Set(), refs);
     if (!refs.size) return fallbackDsId || 'hr';
+    // Tables the visitor uploaded ("Your data") win when the query uses them.
+    if (ctx && typeof ctx.getTablesForDataset === 'function') {
+      let own = [];
+      try { own = (ctx.getTablesForDataset('custom') || []).map(t => String(t.name).toLowerCase()); } catch (_) { own = []; }
+      if (own.length && Array.from(refs).some(r => own.indexOf(r) >= 0)) return 'custom';
+    }
     let bestId = fallbackDsId || 'hr';
     let bestScore = 0;
     const order = DS.ORDER || Object.keys(DS.DATASETS);
@@ -805,6 +866,53 @@
     return out;
   }
 
+  // ---------- SQL -> builder state ----------
+  // Anything the visual blocks cannot express is kept as raw SQL on the block
+  // (raw WHERE / HAVING rows, raw ON, extra sort keys, raw set-operation part),
+  // so an imported query gives the same result as the original.
+  const SIMPLE_COL_RE = /^[A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*)?$/;
+  const LIT_RE = /^(?:'(?:[^']|'')*'|-?\d+(?:\.\d+)?|NULL|TRUE|FALSE)$/i;
+  const CMP_RE = '(<>|!=|>=|<=|=|>|<)';
+
+  // "name", `name` and [name] are plain column names too.
+  function unqIdent(s) {
+    const t = String(s == null ? '' : s).trim();
+    const part = '(?:"([A-Za-z_][\\w$]*)"|`([A-Za-z_][\\w$]*)`|\\[([A-Za-z_][\\w$]*)\\]|([A-Za-z_][\\w$]*))';
+    const m = new RegExp('^' + part + '(?:\\.' + part + ')?$').exec(t);
+    if (!m) return t;
+    const a = m[1] || m[2] || m[3] || m[4], b = m[5] || m[6] || m[7] || m[8];
+    return b ? a + '.' + b : a;
+  }
+
+  function isSimpleLit(s) {
+    const t = String(s == null ? '' : s).trim();
+    if (!LIT_RE.test(t)) return false;
+    // A quoted string that looks like a number would be written back unquoted: keep such filters as raw SQL.
+    if (t.charAt(0) === "'" && /^\s*-?\d+(\.\d+)?\s*$/.test(unquoteLit(t))) return false;
+    return true;
+  }
+
+  function splitCommas(str) {
+    const s = String(str || '');
+    if (!V || typeof V.toks !== 'function') return s.split(',').map(x => x.trim()).filter(Boolean);
+    const T = V.toks(s), out = [];
+    let st = 0;
+    T.forEach(t => { if (t.d === 0 && t.t === ',') { out.push(s.slice(st, t.s).trim()); st = t.e; } });
+    out.push(s.slice(st).trim());
+    return out.filter(Boolean);
+  }
+
+  function countWord(str, word) {
+    if (!V || typeof V.toks !== 'function') return (String(str).match(new RegExp('\\b' + word + '\\b', 'gi')) || []).length;
+    return V.toks(String(str)).filter(t => t.t === 'w' && t.u === word).length;
+  }
+
+  function outputName(part) {
+    const m = /\sAS\s+([A-Za-z_][\w$]*)\s*$/i.exec(part);
+    if (m) return m[1].toLowerCase();
+    return String(part).split('.').pop().trim().toLowerCase();
+  }
+
   function parseSqlToBuilderState(sql, fallbackDsId, ctx) {
     if (!V || typeof V.parseQuery !== 'function' || typeof V.splitStatements !== 'function') {
       return { error: 'SQL parser unavailable.' };
@@ -814,155 +922,245 @@
     const warnings = [];
     let ast;
     try {
-      const stmts = V.splitStatements(clean);
+      const stmts = V.splitStatements(clean).filter(s => s && String(s.text || '').trim());
       if (!stmts.length) return { error: 'Empty SQL statement.' };
-      ast = V.parseQuery(stmts[stmts.length - 1].text, 0);
+      if (stmts.length > 1) {
+        return { error: 'This script has ' + stmts.length + ' statements. The builder imports one SELECT (or WITH ... SELECT) at a time: paste just the query you want to build. Visualize can run the whole script step by step.' };
+      }
+      try {
+        ast = V.parseQuery(stmts[0].text, 0);
+      } catch (e1) {
+        // MySQL / PostgreSQL / SQL Server syntax: translate to SQLite and try once more.
+        const g = typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : {});
+        const D = g.VizDialect;
+        const tr = D && typeof D.toSqlite === 'function' ? D.toSqlite(stmts[0].text) : null;
+        if (!tr || !tr.notes || !tr.notes.length || (tr.unsupported && tr.unsupported.length)) throw e1;
+        ast = V.parseQuery(String(tr.sql).trim().replace(/;\s*$/, ''), 0);
+        warnings.push('Translated from ' + (tr.dialect || 'another dialect') + ' to standard SQL: ' + tr.notes.join('; '));
+      }
     } catch (e) {
       return { error: e && e.message ? e.message : String(e) };
     }
+    if (!ast || (ast.kind !== 'select' && ast.kind !== 'with' && ast.kind !== 'compound')) {
+      return { error: 'Only SELECT and WITH queries can be imported into the builder. INSERT, UPDATE, DELETE and CREATE run in Visualize.' };
+    }
+    if (ast.kind === 'with' && ast.recursive) {
+      return { error: 'WITH RECURSIVE repeats a query until it stops producing rows, which the builder\'s blocks cannot express. Open it in Visualize to watch each round step by step.' };
+    }
 
-    const dsId = detectDatasetForAst(ast, fallbackDsId);
+    const dsId = detectDatasetForAst(ast, fallbackDsId, ctx);
     const dsTableCols = getDatasetTableColsMap(dsId, ctx);
     const ctesOut = [];
     const cteColsMap = new Map();
+    let fatal = null;
 
-    function parseSelectIntoBlock(selNode) {
+    function parseSelectIntoBlock(selNode, where) {
       if (!selNode || selNode.kind !== 'select') {
-        warnings.push('Unsupported query block replaced with default FROM.');
+        fatal = fatal || ((where || 'A part of this query') + ' is ' + (selNode && selNode.kind === 'compound' ? 'a UNION / INTERSECT / EXCEPT' : selNode && selNode.kind === 'with' ? 'a nested WITH' : 'not a plain SELECT') + ', which the builder cannot hold as one block. Visualize can run it step by step.');
         return emptyBlock((DS && DS.DATASETS && DS.DATASETS[dsId] && DS.DATASETS[dsId].tables[0]) || 'employees');
       }
       const blk = emptyBlock('');
-      const refMap = new Map(); // ref/table lower -> actual qual string
-      const blockTbls = []; // { name, ref, isCte, cols }
+      const refMap = new Map(); // ref/table lower -> actual qualifier
+      const blockTbls = []; // { name, ref, alias, isCte, cols }
+      const outerRefs = new Set();
+      const starSkip = new Set(); // USING / NATURAL columns appear once in SELECT *
+
+      function colsOf(name) {
+        const k = String(name || '').toLowerCase();
+        return cteColsMap.has(k) ? cteColsMap.get(k) : (dsTableCols[k] || []);
+      }
+      function refFor(bt, col) { return (bt.isCte && !bt.alias) ? col : bt.ref + '.' + col; }
+      function findPrev(col) {
+        for (const bt of blockTbls) {
+          if (bt.cols.some(c => c.toLowerCase() === col.toLowerCase())) return refFor(bt, col);
+        }
+        return blockTbls[0] ? refFor(blockTbls[0], col) : col;
+      }
 
       const sources = (selNode.from && selNode.from.sources) || [];
+      if (!sources.length) {
+        fatal = fatal || 'A SELECT without FROM has no table to build on. Visualize runs it directly.';
+      }
       sources.forEach((src, sIdx) => {
         let tblName = src.name || '';
         let tblAlias = src.alias || '';
         if (src.kind === 'sub' && src.node) {
           const synName = sanitizeIdent(tblAlias, 'sub_' + (ctesOut.length + 1));
-          const subRes = parseSelectIntoBlock(src.node);
+          const subRes = parseSelectIntoBlock(src.node, 'The subquery in FROM');
           subRes.name = synName;
           ctesOut.push(subRes);
           cteColsMap.set(synName.toLowerCase(), inferStaticCols(subRes));
           tblName = synName;
           tblAlias = '';
-          warnings.push('Lifted derived table into CTE "' + synName + '".');
+          warnings.push('The subquery in FROM became the step "' + synName + '"');
+        } else if (src.kind !== 'table') {
+          fatal = fatal || 'FROM uses ' + (src.srcText || 'an expression') + ', which is not a table. The builder works with tables and WITH steps.';
         }
         const isCte = cteColsMap.has(tblName.toLowerCase());
-        const cols = isCte ? cteColsMap.get(tblName.toLowerCase()) : (dsTableCols[tblName.toLowerCase()] || []);
-        const qualRef = tblAlias || (isCte ? '' : tblName);
+        const cols = colsOf(tblName);
+        const ref = tblAlias || tblName;
         if (sIdx === 0) {
           blk.table = tblName;
           blk.tableAlias = tblAlias;
         } else {
-          let leftCol = '', rightCol = '';
-          if (src.on) {
-            const onToks = V.toks(src.on);
-            const eq = onToks.find(x => x.d === 0 && x.v === '=');
-            if (eq) {
-              const a = src.on.slice(0, eq.s).trim();
-              const b = src.on.slice(eq.e).trim();
-              const jQual = tblAlias || tblName;
-              const aPrefix = a.includes('.') ? a.split('.')[0].toLowerCase() : '';
-              const bPrefix = b.includes('.') ? b.split('.')[0].toLowerCase() : '';
-              if (aPrefix === jQual.toLowerCase() || aPrefix === tblName.toLowerCase()) {
-                rightCol = bPrefix ? b : (jQual + '.' + a.split('.').pop());
-                leftCol = b;
-              } else {
-                leftCol = a;
-                rightCol = b;
-              }
+          const t = src.joinType === 'COMMA' ? 'CROSS' : (['LEFT', 'RIGHT', 'FULL', 'CROSS'].indexOf(src.joinType) >= 0 ? src.joinType : 'INNER');
+          const j = { type: t, table: tblName, alias: tblAlias, leftCol: '', rightCol: '' };
+          const jRefL = ref.toLowerCase(), jTblL = tblName.toLowerCase();
+          const jCol = c => (isCte && !tblAlias) ? c : ref + '.' + c;
+          const usingCols = src.using ? splitCommas(src.using) : (src.natural ? cols.filter(c => blockTbls.some(bt => bt.cols.some(x => x.toLowerCase() === c.toLowerCase()))) : null);
+          if (t === 'CROSS') {
+            // nothing to match on
+          } else if (usingCols && usingCols.length) {
+            usingCols.forEach(c => starSkip.add(jCol(c).toLowerCase()));
+            j.leftCol = findPrev(usingCols[0]);
+            j.rightCol = jCol(usingCols[0]);
+            if (usingCols.length > 1) j.extraOn = usingCols.slice(1).map(c => findPrev(c) + ' = ' + jCol(c)).join(' AND ');
+          } else if (src.on) {
+            const conds = splitBoolConds(src.on);
+            let picked = -1;
+            if (!conds.some(c => c.logic === 'OR')) {
+              conds.some((c, ci) => {
+                const m = new RegExp('^(\\S+)\\s*=\\s*(\\S+)$').exec(c.text);
+                if (!m || !SIMPLE_COL_RE.test(m[1]) || !SIMPLE_COL_RE.test(m[2])) return false;
+                const pa = m[1].includes('.') ? m[1].split('.')[0].toLowerCase() : '';
+                const pb = m[2].includes('.') ? m[2].split('.')[0].toLowerCase() : '';
+                const isJ = p => p === jRefL || p === jTblL;
+                if (isJ(pb) && !isJ(pa)) { j.leftCol = m[1]; j.rightCol = m[2]; }
+                else if (isJ(pa) && !isJ(pb)) { j.leftCol = m[2]; j.rightCol = m[1]; }
+                else return false;
+                picked = ci;
+                return true;
+              });
             }
+            if (picked < 0) j.onRaw = src.on.trim();
+            else if (conds.length > 1) j.extraOn = conds.filter((c, ci) => ci !== picked).map(c => c.text).join(' AND ');
+          } else {
+            j.type = 'CROSS';
           }
-          blk.joins.push({
-            type: src.joinType === 'LEFT' ? 'LEFT' : 'INNER',
-            table: tblName,
-            alias: tblAlias,
-            leftCol,
-            rightCol
-          });
+          blk.joins.push(j);
         }
-        refMap.set(tblName.toLowerCase(), tblAlias || tblName);
+        refMap.set(tblName.toLowerCase(), ref);
         if (tblAlias) refMap.set(tblAlias.toLowerCase(), tblAlias);
-        blockTbls.push({ name: tblName, ref: tblAlias || tblName, isCte, cols });
+        outerRefs.add(tblName.toLowerCase());
+        outerRefs.add(ref.toLowerCase());
+        blockTbls.push({ name: tblName, ref, alias: tblAlias, isCte, cols });
       });
 
       function qualifyColForBlk(expr) {
-        const s = String(expr || '').trim();
-        if (!s || s === '*') return s;
+        const s = unqIdent(expr);
+        if (!s || s === '*' || !SIMPLE_COL_RE.test(s)) return s;
         if (s.includes('.')) {
           const [p, c] = s.split('.');
           const mapped = refMap.get(p.toLowerCase());
           return (mapped || p) + '.' + c;
         }
         for (const bt of blockTbls) {
-          if (bt.cols.some(c => c.toLowerCase() === s.toLowerCase())) {
-            return (bt.isCte && !blk.tableAlias) ? s : (bt.ref + '.' + s);
-          }
+          if (bt.cols.some(c => c.toLowerCase() === s.toLowerCase())) return refFor(bt, s);
         }
         return s;
       }
 
-      // Fix join leftCol/rightCol qualification once blockTbls populated
       blk.joins.forEach(j => {
         if (j.leftCol) j.leftCol = qualifyColForBlk(j.leftCol);
-        if (j.rightCol && !j.rightCol.includes('.')) j.rightCol = (j.alias || j.table) + '.' + j.rightCol;
+        if (j.rightCol) j.rightCol = qualifyColForBlk(j.rightCol);
       });
 
+      // ----- WHERE -----
+      function subSource(subAst) {
+        if (!subAst || subAst.kind !== 'select' || !subAst.from || subAst.from.sources.length !== 1) return null;
+        const s = subAst.from.sources[0];
+        if (s.kind !== 'table' || subAst.groupBy || subAst.having || subAst.orderBy || subAst.limit || subAst.qualify) return null;
+        return { name: s.name, ref: (s.alias || s.name).toLowerCase(), tbl: s.name.toLowerCase() };
+      }
+      function innerCol(c, src) {
+        const s = String(c || '').trim();
+        if (!SIMPLE_COL_RE.test(s)) return null;
+        if (!s.includes('.')) return s;
+        const [p, col] = s.split('.');
+        return (p.toLowerCase() === src.ref || p.toLowerCase() === src.tbl) ? col : null;
+      }
+      function innerFilter(text, src) {
+        const m = new RegExp('^(\\S+)\\s*' + CMP_RE + '\\s*([\\s\\S]+)$', 'i').exec(text.trim()) || /^(\S+)\s+(LIKE)\s+([\s\S]+)$/i.exec(text.trim());
+        if (!m) return null;
+        const col = innerCol(m[1], src);
+        if (!col || !isSimpleLit(m[3]) || /^NULL$/i.test(m[3].trim())) return null;
+        return { subWhereCol: col, subWhereOp: m[2] === '<>' ? '!=' : m[2].toUpperCase(), subWhereVal: unquoteLit(m[3]) };
+      }
+      function parseSubquery(txt, logic) {
+        let m;
+        if ((m = /^((?:NOT\s+)?EXISTS)\s*\(\s*(SELECT[\s\S]+)\)\s*$/i.exec(txt))) {
+          const subAst = V.parseQuery(m[2], 0), src = subSource(subAst);
+          if (!src || outerRefs.has(src.tbl) || !subAst.where) return null;
+          const conds = splitBoolConds(subAst.where.text);
+          if (conds.some(c => c.logic === 'OR') || conds.length > 2) return null;
+          let corr = null, filt = null;
+          for (const c of conds) {
+            const em = /^(\S+)\s*=\s*(\S+)$/.exec(c.text);
+            if (!corr && em && SIMPLE_COL_RE.test(em[1]) && SIMPLE_COL_RE.test(em[2])) {
+              const isOuter = x => x.includes('.') && outerRefs.has(x.split('.')[0].toLowerCase()) && x.split('.')[0].toLowerCase() !== src.ref;
+              if (isOuter(em[2]) && innerCol(em[1], src)) { corr = { sub: innerCol(em[1], src), outer: em[2] }; continue; }
+              if (isOuter(em[1]) && innerCol(em[2], src)) { corr = { sub: innerCol(em[2], src), outer: em[1] }; continue; }
+            }
+            if (filt) return null;
+            filt = innerFilter(c.text, src);
+            if (!filt) return null;
+          }
+          if (!corr) return null;
+          return Object.assign({ logic, mode: 'exists', op: m[1].toUpperCase().replace(/\s+/, ' '), col: qualifyColForBlk(corr.outer), subTable: src.name, subCol: corr.sub }, filt || {});
+        }
+        if ((m = /^(\S+)\s+(NOT\s+IN|IN)\s*\(\s*(SELECT[\s\S]+)\)\s*$/i.exec(txt))) {
+          if (!SIMPLE_COL_RE.test(m[1])) return null;
+          const subAst = V.parseQuery(m[3], 0), src = subSource(subAst);
+          if (!src || !subAst.items || subAst.items.length !== 1) return null;
+          const sc = innerCol(subAst.items[0].expr, src);
+          if (!sc) return null;
+          let filt = null;
+          if (subAst.where) {
+            const conds = splitBoolConds(subAst.where.text);
+            if (conds.length !== 1 || !(filt = innerFilter(conds[0].text, src))) return null;
+          }
+          return Object.assign({ logic, mode: 'in', op: m[2].toUpperCase().replace(/\s+/, ' '), col: qualifyColForBlk(m[1]), subTable: src.name, subCol: sc }, filt || {});
+        }
+        if ((m = new RegExp('^(\\S+)\\s*' + CMP_RE + '\\s*\\(\\s*(SELECT[\\s\\S]+)\\)\\s*$', 'i').exec(txt))) {
+          if (!SIMPLE_COL_RE.test(m[1])) return null;
+          const subAst = V.parseQuery(m[3], 0), src = subSource(subAst);
+          if (!src || !subAst.items || subAst.items.length !== 1 || subAst.distinct) return null;
+          const fnM = /^(AVG|MAX|MIN|COUNT|SUM)\s*\(\s*([^()]+?)\s*\)$/i.exec(subAst.items[0].expr);
+          const sc = fnM ? innerCol(fnM[2], src) : null;
+          if (!sc) return null;
+          let filt = null;
+          if (subAst.where) {
+            const conds = splitBoolConds(subAst.where.text);
+            if (conds.length !== 1 || !(filt = innerFilter(conds[0].text, src))) return null;
+          }
+          return Object.assign({ logic, mode: 'scalar', col: qualifyColForBlk(m[1]), op: m[2] === '<>' ? '!=' : m[2], aggFn: fnM[1].toUpperCase(), subTable: src.name, subCol: sc }, filt || {});
+        }
+        return null;
+      }
+
       if (selNode.where && selNode.where.text) {
-        splitBoolConds(selNode.where.text).forEach(cond => {
+        const conds = splitBoolConds(selNode.where.text);
+        const hasOr = conds.some(c => c.logic === 'OR');
+        conds.forEach(cond => {
           const txt = cond.text;
           let m;
-          if ((m = /^((?:NOT\s+)?EXISTS)\s*\(\s*(SELECT[\s\S]+)\)\s*$/i.exec(txt))) {
-            try {
-              const subAst = V.parseQuery(m[2], 0);
-              const subTbl = (subAst.from && subAst.from.sources[0] && subAst.from.sources[0].name) || '';
-              let subCol = 'id', outerCol = blk.selectCols[0] || '';
-              if (subAst.where && subAst.where.text) {
-                const eqM = /([\w.]+)\s*=\s*([\w.]+)/.exec(subAst.where.text);
-                if (eqM) { subCol = eqM[1].split('.').pop(); outerCol = qualifyColForBlk(eqM[2]); }
-              }
-              blk.subqueries.push({ logic: cond.logic, mode: 'exists', op: m[1].toUpperCase().replace(/\s+/, ' '), col: outerCol, subTable: subTbl, subCol });
-              return;
-            } catch (_) { /* fall through to warning */ }
+          if (/\(\s*SELECT\b/i.test(txt)) {
+            let sq = null;
+            if (!hasOr) { try { sq = parseSubquery(txt, cond.logic); } catch (_) { sq = null; } }
+            if (sq) blk.subqueries.push(sq);
+            else blk.where.push({ raw: txt, logic: cond.logic });
+            return;
           }
-          if ((m = /^([\w.]+)\s+(NOT\s+IN|IN)\s*\(\s*(SELECT[\s\S]+)\)\s*$/i.exec(txt))) {
-            try {
-              const subAst = V.parseQuery(m[3], 0);
-              const subTbl = (subAst.from && subAst.from.sources[0] && subAst.from.sources[0].name) || '';
-              const subCol = (subAst.items && subAst.items[0] && subAst.items[0].expr.split('.').pop()) || 'id';
-              blk.subqueries.push({ logic: cond.logic, mode: 'in', op: m[2].toUpperCase().replace(/\s+/, ' '), col: qualifyColForBlk(m[1]), subTable: subTbl, subCol });
-              return;
-            } catch (_) {}
-          }
-          if ((m = /^([\w.]+)\s*(=|!=|<>|>=|<=|>|<)\s*\(\s*(SELECT[\s\S]+)\)\s*$/i.exec(txt))) {
-            try {
-              const subAst = V.parseQuery(m[3], 0);
-              const subTbl = (subAst.from && subAst.from.sources[0] && subAst.from.sources[0].name) || '';
-              const itemExpr = (subAst.items && subAst.items[0] && subAst.items[0].expr) || '';
-              const fnM = /^(AVG|MAX|MIN|COUNT)\s*\(\s*([^)]+)\s*\)$/i.exec(itemExpr);
-              blk.subqueries.push({
-                logic: cond.logic,
-                mode: 'scalar',
-                col: qualifyColForBlk(m[1]),
-                op: m[2] === '<>' ? '!=' : m[2],
-                aggFn: fnM ? fnM[1].toUpperCase() : 'AVG',
-                subTable: subTbl,
-                subCol: fnM ? fnM[2].trim().split('.').pop() : itemExpr.split('.').pop()
-              });
-              return;
-            } catch (_) {}
-          }
-          if ((m = /^([\w.]+)\s+IS\s+(NOT\s+)?NULL\s*$/i.exec(txt))) {
+          if ((m = /^(\S+)\s+IS\s+(NOT\s+)?NULL\s*$/i.exec(txt)) && SIMPLE_COL_RE.test(m[1])) {
             blk.where.push({ col: qualifyColForBlk(m[1]), op: m[2] ? 'IS NOT NULL' : 'IS NULL', val: '', logic: cond.logic });
             return;
           }
-          if ((m = /^([\w.]+)\s*(=|!=|<>|>=|<=|>|<|LIKE)\s*([\s\S]+)$/i.exec(txt))) {
+          m = new RegExp('^(\\S+)\\s*' + CMP_RE + '\\s*([\\s\\S]+)$', 'i').exec(txt) || /^(\S+)\s+(LIKE)\s+([\s\S]+)$/i.exec(txt);
+          if (m && SIMPLE_COL_RE.test(m[1]) && isSimpleLit(m[3]) && !/^NULL$/i.test(m[3].trim())) {
             blk.where.push({ col: qualifyColForBlk(m[1]), op: m[2] === '<>' ? '!=' : m[2].toUpperCase(), val: unquoteLit(m[3]), logic: cond.logic });
             return;
           }
-          warnings.push('Skipped complex WHERE predicate: ' + txt);
+          blk.where.push({ raw: txt, logic: cond.logic });
         });
       }
 
@@ -972,18 +1170,26 @@
 
       if (selNode.having && selNode.having.text) {
         splitBoolConds(selNode.having.text).forEach(cond => {
-          const hm = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(\s*([^)]+)\s*\)\s*(>=|<=|<>|!=|=|>|<)\s*([\s\S]+)$/i.exec(cond.text);
-          if (hm) {
-            blk.having.push({ fn: hm[1].toUpperCase(), col: qualifyColForBlk(hm[2].trim()), op: hm[3] === '<>' ? '!=' : hm[3], val: unquoteLit(hm[4]), logic: cond.logic });
-          } else {
-            warnings.push('Skipped complex HAVING predicate: ' + cond.text);
-          }
+          const hm = new RegExp('^(COUNT|SUM|AVG|MIN|MAX)\\s*\\(\\s*(\\*|[A-Za-z_][\\w$]*(?:\\.[A-Za-z_][\\w$]*)?)\\s*\\)\\s*' + CMP_RE + '\\s*(-?\\d+(?:\\.\\d+)?)$', 'i').exec(cond.text);
+          if (hm) blk.having.push({ fn: hm[1].toUpperCase(), col: qualifyColForBlk(hm[2]), op: hm[3] === '<>' ? '!=' : hm[3], val: hm[4], logic: cond.logic });
+          else blk.having.push({ raw: cond.text, logic: cond.logic });
         });
       }
 
+      // ----- SELECT list -----
       blk.distinct = !!selNode.distinct;
+      const grouped = blk.groupBy.length > 0;
+      const colOrder = [];
+      const custom = (raw, alias, fb) => {
+        const a = sanitizeIdent(alias, fb || 'expr_' + (blk.exprs.length + 1));
+        blk.exprs.push({ kind: 'CUSTOM', raw, alias: a });
+        colOrder.push(a.toLowerCase());
+      };
+      const LIT = "('(?:[^']|'')*'|-?\\d+(?:\\.\\d+)?)";
+      const SC = '([A-Za-z_][\\w$]*(?:\\.[A-Za-z_][\\w$]*)?)';
       (selNode.items || []).forEach(it => {
-        const expr = String(it.expr || '').trim();
+        const expr = unqIdent(it.expr);
+        const alias = it.alias || '';
         let m;
         if (it.star) {
           const dotIdx = expr.indexOf('.');
@@ -991,133 +1197,128 @@
           blockTbls.forEach(bt => {
             if (!targetRef || bt.ref.toLowerCase() === targetRef || bt.name.toLowerCase() === targetRef) {
               bt.cols.forEach(c => {
-                const fq = (bt.isCte && !blk.tableAlias) ? c : (bt.ref + '.' + c);
+                const fq = refFor(bt, c);
+                if (!targetRef && starSkip.has(fq.toLowerCase())) return;
+                if (grouped && !blk.groupBy.includes(fq)) { custom(fq, c); return; }
                 if (!blk.selectCols.includes(fq)) blk.selectCols.push(fq);
+                colOrder.push(c.toLowerCase());
               });
             }
           });
           return;
         }
-        if ((m = /^(\w+)\s*\(\s*([^)]*)\s*\)\s+OVER\s*\(([\s\S]*)\)$/i.exec(expr))) {
-          const body = m[3];
-          const pm = /PARTITION\s+BY\s+([\w.]+)/i.exec(body);
-          const om = /ORDER\s+BY\s+([\w.]+)(?:\s+(ASC|DESC))?/i.exec(body);
-          blk.windows.push({
-            fn: m[1].toUpperCase(),
-            col: qualifyColForBlk(m[2].trim()),
-            partitionBy: pm ? qualifyColForBlk(pm[1]) : '',
-            orderByCol: om ? qualifyColForBlk(om[1]) : '',
-            orderByDir: om && om[2] ? om[2].toUpperCase() : 'DESC',
-            frame: '',
-            alias: sanitizeIdent(it.alias, m[1].toLowerCase() + '_val')
-          });
-          return;
-        }
-        if ((m = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(\s*([^)]+)\s*\)$/i.exec(expr))) {
-          blk.aggs.push({
-            fn: m[1].toUpperCase(),
-            col: qualifyColForBlk(m[2].trim()),
-            alias: sanitizeIdent(it.alias, m[1].toLowerCase() + '_val')
-          });
-          return;
-        }
-        if ((m = /^COALESCE\s*\(\s*([\w.]+)\s*,\s*([\s\S]+)\s*\)$/i.exec(expr))) {
-          blk.exprs.push({
-            kind: 'COALESCE',
-            col: qualifyColForBlk(m[1]),
-            fallback: unquoteLit(m[2]),
-            alias: sanitizeIdent(it.alias, 'clean_val')
-          });
-          return;
-        }
-        if ((m = /^CASE\s+WHEN\s+([\w.]+)\s+(>=|<=|<>|!=|=|>|<|IS\s+NOT\s+NULL|IS\s+NULL)\s*([\s\S]*?)\s+THEN\s+([\s\S]+?)\s+ELSE\s+([\s\S]+?)\s+END$/i.exec(expr))) {
-          blk.exprs.push({
-            kind: 'CASE',
-            col: qualifyColForBlk(m[1]),
-            op: m[2].toUpperCase().replace(/\s+/, ' '),
-            thresh: unquoteLit(m[3]),
-            thenVal: unquoteLit(m[4]),
-            elseVal: unquoteLit(m[5]),
-            alias: sanitizeIdent(it.alias, 'band')
-          });
-          return;
-        }
-        if ((m = /^DATEDIFF\s*\(\s*([\w.]+)\s*,\s*([\w.]+)\s*\)$/i.exec(expr))) {
-          blk.exprs.push({
-            kind: 'DATETIME',
-            dtFn: 'DATEDIFF',
-            col: qualifyColForBlk(m[2]),
-            col2: qualifyColForBlk(m[1]),
-            alias: sanitizeIdent(it.alias, 'diff_days')
-          });
-          return;
-        }
-        if ((m = /^DATE_TRUNC\s*\(\s*'(month|week)'\s*,\s*([\w.]+)\s*\)$/i.exec(expr))) {
-          blk.exprs.push({
-            kind: 'DATETIME',
-            dtFn: m[1].toLowerCase() === 'week' ? 'DATE_TRUNC_WEEK' : 'DATE_TRUNC_MONTH',
-            col: qualifyColForBlk(m[2]),
-            alias: sanitizeIdent(it.alias, 'bucket_date')
-          });
-          return;
-        }
-        if ((m = /^DATE_FORMAT\s*\(\s*([\w.]+)\s*,\s*'%Y-%m'\s*\)$/i.exec(expr))) {
-          blk.exprs.push({
-            kind: 'DATETIME',
-            dtFn: 'DATE_FORMAT_YM',
-            col: qualifyColForBlk(m[1]),
-            alias: sanitizeIdent(it.alias, 'ym')
-          });
-          return;
-        }
-        if ((m = /^(YEAR|MONTH|MONTHNAME|DAYNAME|QUARTER|HOUR)\s*\(\s*([\w.]+)\s*\)$/i.exec(expr))) {
-          blk.exprs.push({
-            kind: 'DATETIME',
-            dtFn: m[1].toUpperCase(),
-            col: qualifyColForBlk(m[2]),
-            alias: sanitizeIdent(it.alias, m[1].toLowerCase() + '_val')
-          });
-          return;
-        }
-        if (/^[\w.]+$/.test(expr)) {
+        if (SIMPLE_COL_RE.test(expr)) {
           const fq = qualifyColForBlk(expr);
+          const bare = fq.split('.').pop();
+          if (alias && alias.toLowerCase() !== bare.toLowerCase()) { custom(fq, alias); return; }
+          if (grouped && !blk.groupBy.includes(fq)) { custom(fq, bare); return; }
           if (!blk.selectCols.includes(fq)) blk.selectCols.push(fq);
+          colOrder.push(bare.toLowerCase());
           return;
         }
-        blk.exprs.push({
-          kind: 'CUSTOM',
-          raw: expr,
-          alias: sanitizeIdent(it.alias, 'expr_' + (blk.exprs.length + 1))
-        });
+        if ((m = new RegExp('^(\\w+)\\s*\\(\\s*([^()]*?)\\s*\\)\\s+OVER\\s*\\(([^()]*)\\)$', 'i').exec(expr))) {
+          const fn = m[1].toUpperCase(), arg = m[2].trim(), body = m[3].trim();
+          const noArg = fn === 'RANK' || fn === 'DENSE_RANK' || fn === 'ROW_NUMBER';
+          const okFn = ['RANK', 'DENSE_RANK', 'ROW_NUMBER', 'SUM', 'AVG', 'COUNT', 'MIN', 'MAX', 'LAG', 'LEAD'].indexOf(fn) >= 0;
+          const okArg = noArg ? arg === '' : (arg === '*' ? fn === 'COUNT' : SIMPLE_COL_RE.test(arg));
+          const bm = /^(?:PARTITION\s+BY\s+(\S+)\s*)?(?:ORDER\s+BY\s+(\S+)(?:\s+(ASC|DESC))?\s*)?((?:ROWS|RANGE|GROUPS)\s+[\s\S]+)?$/i.exec(body);
+          const okBody = bm && (!bm[1] || SIMPLE_COL_RE.test(bm[1])) && (!bm[2] || SIMPLE_COL_RE.test(bm[2]));
+          if (okFn && okArg && okBody) {
+            const a = sanitizeIdent(alias, fn.toLowerCase() + '_val');
+            blk.windows.push({
+              fn,
+              col: noArg ? '' : qualifyColForBlk(arg),
+              partitionBy: bm[1] ? qualifyColForBlk(bm[1]) : '',
+              orderByCol: bm[2] ? qualifyColForBlk(bm[2]) : '',
+              orderByDir: bm[3] ? bm[3].toUpperCase() : 'ASC',
+              frame: bm[4] ? bm[4].trim() : '',
+              alias: a
+            });
+            colOrder.push(a.toLowerCase());
+            return;
+          }
+          custom(expr, alias, fn.toLowerCase() + '_val');
+          return;
+        }
+        if ((m = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(\s*(DISTINCT\s+)?([^()]+?)\s*\)$/i.exec(expr)) && (m[3] === '*' ? !m[2] && m[1].toUpperCase() === 'COUNT' : SIMPLE_COL_RE.test(m[3]))) {
+          const a = sanitizeIdent(alias, m[1].toLowerCase() + '_val');
+          blk.aggs.push({ fn: m[1].toUpperCase(), col: (m[2] ? 'DISTINCT ' : '') + qualifyColForBlk(m[3]), alias: a });
+          colOrder.push(a.toLowerCase());
+          return;
+        }
+        const pushEx = (ex, fb) => { ex.alias = sanitizeIdent(alias, fb); blk.exprs.push(ex); colOrder.push(ex.alias.toLowerCase()); };
+        if ((m = new RegExp('^COALESCE\\s*\\(\\s*' + SC + '\\s*,\\s*' + LIT + '\\s*\\)$', 'i').exec(expr)) && isSimpleLit(m[2])) {
+          pushEx({ kind: 'COALESCE', col: qualifyColForBlk(m[1]), fallback: unquoteLit(m[2]) }, 'clean_val');
+          return;
+        }
+        if (countWord(expr, 'WHEN') === 1 && (m = new RegExp('^CASE\\s+WHEN\\s+' + SC + '\\s*(>=|<=|!=|<>|=|>|<)\\s*' + LIT + '\\s+THEN\\s+' + LIT + '\\s+ELSE\\s+' + LIT + '\\s+END$', 'i').exec(expr))
+          && isSimpleLit(m[3]) && isSimpleLit(m[4]) && isSimpleLit(m[5])) {
+          pushEx({ kind: 'CASE', col: qualifyColForBlk(m[1]), op: m[2] === '<>' ? '!=' : m[2], thresh: unquoteLit(m[3]), thenVal: unquoteLit(m[4]), elseVal: unquoteLit(m[5]) }, 'band');
+          return;
+        }
+        if (countWord(expr, 'WHEN') === 1 && (m = new RegExp('^CASE\\s+WHEN\\s+' + SC + '\\s+IS\\s+(NOT\\s+)?NULL\\s+THEN\\s+' + LIT + '\\s+ELSE\\s+' + LIT + '\\s+END$', 'i').exec(expr))
+          && isSimpleLit(m[3]) && isSimpleLit(m[4])) {
+          pushEx({ kind: 'CASE', col: qualifyColForBlk(m[1]), op: m[2] ? 'IS NOT NULL' : 'IS NULL', thresh: '', thenVal: unquoteLit(m[3]), elseVal: unquoteLit(m[4]) }, 'band');
+          return;
+        }
+        if ((m = new RegExp('^DATEDIFF\\s*\\(\\s*' + SC + '\\s*,\\s*' + SC + '\\s*\\)$', 'i').exec(expr))) {
+          pushEx({ kind: 'DATETIME', dtFn: 'DATEDIFF', col: qualifyColForBlk(m[2]), col2: qualifyColForBlk(m[1]) }, 'diff_days');
+          return;
+        }
+        if ((m = new RegExp("^DATE_TRUNC\\s*\\(\\s*'(month|week)'\\s*,\\s*" + SC + '\\s*\\)$', 'i').exec(expr))) {
+          pushEx({ kind: 'DATETIME', dtFn: m[1].toLowerCase() === 'week' ? 'DATE_TRUNC_WEEK' : 'DATE_TRUNC_MONTH', col: qualifyColForBlk(m[2]) }, 'bucket_date');
+          return;
+        }
+        if ((m = new RegExp('^DATE_FORMAT\\s*\\(\\s*' + SC + "\\s*,\\s*'%Y-%m'\\s*\\)$", 'i').exec(expr))) {
+          pushEx({ kind: 'DATETIME', dtFn: 'DATE_FORMAT_YM', col: qualifyColForBlk(m[1]) }, 'ym');
+          return;
+        }
+        if ((m = new RegExp('^(YEAR|MONTH|MONTHNAME|DAYNAME|QUARTER|HOUR)\\s*\\(\\s*' + SC + '\\s*\\)$', 'i').exec(expr))) {
+          pushEx({ kind: 'DATETIME', dtFn: m[1].toUpperCase(), col: qualifyColForBlk(m[2]) }, m[1].toLowerCase() + '_val');
+          return;
+        }
+        custom(expr, alias);
       });
+      blk.colOrder = colOrder;
 
-      if (blk.groupBy.length > 0) {
+      if (grouped) {
         blk.hiddenGroupCols = blk.groupBy.filter(g => !blk.selectCols.includes(g));
       }
 
       if (selNode.qualify && selNode.qualify.text) {
         const qm = /^([\w.]+)\s*(<=|<|=|>=|>)\s*([\s\S]+)$/.exec(selNode.qualify.text.trim());
-        if (qm) {
-          blk.qualify = { enabled: true, winAlias: qm[1], op: qm[2], val: unquoteLit(qm[3]) };
+        if (qm && isSimpleLit(qm[3])) blk.qualify = { enabled: true, winAlias: qm[1], op: qm[2], val: unquoteLit(qm[3]) };
+        else warnings.push('QUALIFY ' + selNode.qualify.text.trim() + ' was left out: the builder\'s QUALIFY compares one window column with a value');
+      }
+      if (selNode.windowC) {
+        fatal = fatal || 'A named WINDOW clause (WINDOW w AS ...) cannot be held by the builder. Write the window inside OVER (...) instead, or use Visualize.';
+      }
+
+      applyOrderLimit(blk, selNode.orderBy, selNode.limit, true, qualifyColForBlk);
+      return blk;
+    }
+
+    function applyOrderLimit(blk, orderBy, limit, qualify, qualifyFn) {
+      if (Array.isArray(orderBy) && orderBy.length) {
+        const ord = orderBy[0];
+        const aliasSet = new Set([].concat(
+          (blk.exprs || []).map(e => String(e.alias).toLowerCase()),
+          (blk.aggs || []).map(a => String(a.alias).toLowerCase()),
+          (blk.windows || []).map(w => String(w.alias).toLowerCase())
+        ));
+        const e = String(ord.expr || '').trim();
+        const col = (!qualify || aliasSet.has(e.toLowerCase()) || !SIMPLE_COL_RE.test(e)) ? e : qualifyFn(e);
+        blk.orderBy = { col, dir: ord.dir || 'ASC' };
+        if (ord.nulls) blk.orderBy.nulls = ord.nulls;
+        if (orderBy.length > 1) blk.orderBy.more = orderBy.slice(1).map(o => o.text.trim()).join(', ');
+      }
+      if (limit) {
+        if (limit.count != null && limit.count > 0) blk.limit = limit.count;
+        if (limit.offset) {
+          if (blk.limit) blk.offset = limit.offset;
+          else warnings.push('OFFSET without LIMIT was left out');
         }
       }
-
-      if (Array.isArray(selNode.orderBy) && selNode.orderBy.length) {
-        const ord = selNode.orderBy[0];
-        const aliasSet = new Set([
-          ...blk.exprs.map(e => e.alias),
-          ...blk.aggs.map(a => a.alias),
-          ...blk.windows.map(w => w.alias)
-        ]);
-        const colName = aliasSet.has(ord.expr) ? ord.expr : qualifyColForBlk(ord.expr);
-        blk.orderBy = { col: colName, dir: ord.dir || 'ASC' };
-      }
-
-      if (selNode.limit && selNode.limit.count) {
-        blk.limit = selNode.limit.count;
-      }
-
-      return blk;
     }
 
     function inferStaticCols(blk) {
@@ -1134,47 +1335,51 @@
       return cols;
     }
 
-    let mainBlk = null;
-    const setOp = { enabled: false, op: 'UNION ALL', table: '', cols: [] };
+    function parseTop(node) {
+      const setOp = { enabled: false, op: 'UNION ALL', table: '', cols: [] };
+      if (node.kind !== 'compound') return { main: parseSelectIntoBlock(node, 'The main query'), setOp };
+      const main = parseSelectIntoBlock(node.parts[0], 'The first part of the set operation');
+      const p2 = node.parts[1];
+      setOp.enabled = true;
+      setOp.op = (node.ops && node.ops[0]) || 'UNION';
+      const simple = node.parts.length === 2 && p2 && p2.kind === 'select' && p2.from && p2.from.sources.length === 1
+        && p2.from.sources[0].kind === 'table' && !p2.from.sources[0].alias && !p2.where && !p2.groupBy && !p2.having
+        && !p2.distinct && !p2.orderBy && !p2.limit && !p2.qualify;
+      if (simple) {
+        setOp.table = p2.from.sources[0].name;
+        setOp.cols = (p2.items || []).map(it => it.text.trim());
+      } else {
+        const refs = new Set();
+        node.parts.slice(1).forEach(p => collectTableRefs(p, new Set(ctesOut.map(c => String(c.name).toLowerCase())), refs));
+        setOp.table = refs.size ? Array.from(refs)[0] : main.table;
+        const core = String(node.coreText || node.text);
+        setOp.raw = core.slice(node.opSpans[0].e - (node.off || 0)).trim();
+      }
+      applyOrderLimit(main, node.orderBy, node.limit, false);
+      return { main, setOp };
+    }
 
+    let top;
     if (ast.kind === 'with') {
       (ast.ctes || []).forEach(c => {
-        const blk = parseSelectIntoBlock(c.node);
+        const blk = parseSelectIntoBlock(c.node, 'The WITH step "' + c.name + '"');
         blk.name = c.name;
         ctesOut.push(blk);
         cteColsMap.set(c.name.toLowerCase(), inferStaticCols(blk));
       });
-      if (ast.main && ast.main.kind === 'compound') {
-        mainBlk = parseSelectIntoBlock(ast.main.parts[0]);
-      } else {
-        mainBlk = parseSelectIntoBlock(ast.main);
-      }
-    } else if (ast.kind === 'compound') {
-      mainBlk = parseSelectIntoBlock(ast.parts[0]);
-      const p2 = ast.parts[1];
-      if (p2 && p2.kind === 'select' && p2.from && p2.from.sources && p2.from.sources[0]) {
-        setOp.enabled = true;
-        setOp.op = (ast.ops && ast.ops[0]) || 'UNION ALL';
-        setOp.table = p2.from.sources[0].name || '';
-        setOp.cols = (p2.items || []).filter(it => !it.star).map(it => it.expr);
-      }
-      if (ast.orderBy && ast.orderBy[0]) {
-        mainBlk.orderBy = { col: ast.orderBy[0].expr, dir: ast.orderBy[0].dir || 'ASC' };
-      }
-      if (ast.limit && ast.limit.count) mainBlk.limit = ast.limit.count;
-    } else if (ast.kind === 'select') {
-      mainBlk = parseSelectIntoBlock(ast);
+      top = parseTop(ast.main);
     } else {
-      return { error: 'Only SELECT and WITH queries can be imported into Visual Builder.' };
+      top = parseTop(ast);
     }
+    if (fatal) return { error: fatal };
 
     return {
       state: {
         dsId,
         activeBlockIdx: -1,
         ctes: ctesOut,
-        main: mainBlk,
-        setOp
+        main: top.main,
+        setOp: top.setOp
       },
       warnings
     };

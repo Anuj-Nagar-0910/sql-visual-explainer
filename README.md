@@ -1,4 +1,4 @@
-# SQL Visual Explainer
+# SQL Visual Studio — the SQL Visual Explainer
 
 **Live Studio:** https://sqlvisualstudio.com
 
@@ -24,7 +24,8 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
   - **51 interactive concept cards** across **10 topics** (including Date & Time functions, Expressions & NULLs, Window frames, CTEs, and Set Operations), each with a runnable example you can open in the Visualizer in one click.
 
 - **Pipeline Visual Query Builder**
-  - Assemble multi-stage queries visually in SQL execution order—complete with `WITH` CTE pipelines, multi-JOINs, subqueries, `GROUP BY` + `HAVING`, `WINDOW OVER()`, `CASE` / `COALESCE` / Math / Date & Time expressions, `UNION`/`INTERSECT`/`EXCEPT`, 5 starter Blueprints, and **bidirectional SQL import**.
+  - Assemble multi-stage queries visually in SQL execution order—complete with `WITH` CTE pipelines, multi-JOINs (INNER, LEFT, RIGHT, FULL, CROSS), subqueries, `GROUP BY` + `HAVING`, `WINDOW OVER()`, `CASE` / `COALESCE` / Math / Date & Time expressions, `UNION`/`INTERSECT`/`EXCEPT`, 5 starter Blueprints, and **bidirectional SQL import**.
+  - Import keeps the query's meaning: parts the visual controls cannot express (`OR` / `IN` / `BETWEEN` filters, extra sort keys, `OFFSET`, correlated subqueries…) stay as editable SQL rows, and the builder runs your SQL and the rebuilt SQL side by side to confirm they return the same rows.
 
 ![Visual Query Builder](docs/preview-builder.png)
 
@@ -35,11 +36,16 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
   - **Banking & FinTech** (5 tables: `branches`, `clients`, `accounts`, `transactions`, `fraud_alerts`)
   - **Healthcare & Clinical** (5 tables: `clinics`, `doctors`, `patients`, `admissions`, `prescriptions`)
 
+- **Your own data**
+  - Load a CSV, a `.sql` script or a SQLite `.db` file on the **Data** screen: you get an ER diagram, every row, and an instant analysis (missing values, ranges, top values, ready-made queries). Everything stays in your browser.
+  - Try it with [`examples/sample-sales.csv`](examples/sample-sales.csv): 60 orders with dates, regions, prices, discounts and a few blanks.
+
 ---
 
 ## Architecture
 
-- **100% Static & Client-Side:** Pure HTML, CSS, and vanilla JavaScript with bundled `vendor/sql-wasm.js` + `vendor/sql-wasm.wasm`—no backend, no build step, no external CDN dependencies, and works offline.
+- **100% Static & Client-Side:** Plain HTML, CSS and JavaScript with bundled `vendor/sql-wasm.js` + `vendor/sql-wasm.wasm` and a vendored copy of Preact (`vendor/preact.min.js`, MIT). No backend, no deploy-time build step, no external CDN, and it works offline.
+- **Screens:** Visualize, Learn, Practice, Build and Data are written as templates in `src/pages/*.dc.html`. `tools/build-pages.js` compiles them into `js/pages.js`, which `js/runtime.js` renders. `js/app.js` starts the SQL engine and routes between screens (`#/visualize`, `#/learn`, `#/practice`, `#/build`, `#/data`).
 - **Zero Server Risk:** Every visitor runs queries inside an isolated in-memory WebAssembly SQLite database in their own browser tab.
 
 ```text
@@ -51,12 +57,18 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
 ├── _headers                # Cloudflare Pages security, WASM MIME & cache headers
 ├── robots.txt              # Search crawler policy
 ├── sitemap.xml             # XML sitemap for Google Search Console
-├── css/                    # Theme tokens (Dark/Light) & Studio layout styles
+├── css/site.css            # Fonts, page background, mobile layout
+├── src/pages/              # Screen templates: Main (Visualize), Learn, Practice, Build, Data, ErDiagram
+├── tools/build-pages.js    # Compiles src/pages into js/pages.js (run after editing a screen)
 ├── js/
+│   ├── app.js              # Engine start-up, routing, settings migration
+│   ├── runtime.js          # Renders the compiled screens; dark/light theme
+│   ├── pages.js            # Generated from src/pages (do not edit by hand)
 │   ├── engine/             # Execution tracer, dialect translator, structure parser, flaw analyzer
 │   ├── data/               # 5 datasets, 70 examples, 51 concepts, 260 challenges
-│   └── ui/                 # Visualizer canvas, Crow's Foot ER renderer, Learn, Challenges, Builder
-├── vendor/                 # Bundled SQLite WebAssembly runtime (sql.js)
+│   └── ui/                 # Visual query builder model + SQL import, Visualize helpers
+├── examples/               # sample-sales.csv to try the Data screen
+├── vendor/                 # sql.js (SQLite WebAssembly), Preact, self-hosted fonts
 └── docs/                   # README preview screenshots
 ```
 
@@ -71,6 +83,12 @@ No build tools required:
    ```bash
    npx serve .
    ```
+
+After editing a screen in `src/pages/`, regenerate `js/pages.js` (Node 18+, no dependencies) and commit both:
+
+```bash
+node tools/build-pages.js
+```
 
 ---
 

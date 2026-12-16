@@ -25,8 +25,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="stylesheet" href="css/theme.css?v=2">
-  <link rel="stylesheet" href="css/app.css?v=2">
+  <link rel="preload" href="vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css?v=3">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -59,255 +59,39 @@
   </script>
 </head>
 <body>
-  <header class="mob-topbar" id="mobTopbar">
-    <button type="button" class="mob-icon-btn" id="mobMenuBtn" aria-label="Open menu" aria-expanded="false">
-      <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-    <div class="mob-brand">
-      <img src="favicon.svg" alt="" width="24" height="24" style="display:block;border-radius:6px;">
-      <span>SQL Visual Studio</span>
-    </div>
-    <button type="button" class="mob-icon-btn" id="mobThemeBtn" aria-label="Toggle color theme">
-      <svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-    </button>
-  </header>
-  <div class="sb-backdrop" id="sbBackdrop" aria-hidden="true"></div>
-  <div class="app-layout">
-    <aside class="sidebar" id="appSidebar" aria-label="Workspace navigation">
-      <div class="sb-brand">
-        <div class="sb-logo" aria-hidden="true">
-          <img src="favicon.svg" alt="" width="30" height="30" style="display:block;border-radius:8px;">
-        </div>
-        <div style="min-width:0;flex:1">
-          <div class="sb-title">SQL Visual Explainer</div>
-          <div class="sb-sub">Execution &amp; performance studio</div>
-        </div>
-        <button type="button" class="mob-icon-btn sb-close-btn" id="sbCloseBtn" aria-label="Close menu">
-          <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
+  <div id="app"></div>
 
-      <div class="sb-section" style="border-bottom:1px solid var(--border)">
-        <div class="sb-label">Workspace</div>
-        <div id="sbWorkspace">
-          <button type="button" class="sb-nav-item active" data-page="visualizer">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span>Visualizer</span>
-          </button>
-          <button type="button" class="sb-nav-item" data-page="learn">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Learn SQL</span>
-            <span class="sb-badge" id="navLearnCount">51</span>
-          </button>
-          <button type="button" class="sb-nav-item" data-page="challenges">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            <span>Challenges</span>
-            <span class="sb-badge" id="navChalProgress">0/260</span>
-          </button>
-          <button type="button" class="sb-nav-item" data-page="builder">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-            <span>Visual Builder</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="sb-section">
-        <div class="sb-label">Datasets <span id="dsPillName" style="display:none">Web Analytics</span></div>
-        <div id="sbDatasets">
-          <button type="button" class="sb-ds-item" data-ds="hr">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>HR &amp; Staff</span>
-          </button>
-          <button type="button" class="sb-ds-item" data-ds="shop">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            <span>E-commerce</span>
-          </button>
-          <button type="button" class="sb-ds-item active" data-ds="web">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span>Web Analytics</span>
-          </button>
-          <button type="button" class="sb-ds-item" data-ds="fintech">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
-            <span>Banking &amp; FinTech</span>
-          </button>
-          <button type="button" class="sb-ds-item" data-ds="hospital">
-            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
-            <span>Healthcare &amp; Clinical</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="sb-examples">
-        <div class="sb-label">Examples (<span id="exCount">70</span>)</div>
-        <div class="sb-search-wrap">
-          <svg class="ic sb-search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" class="sb-search" id="exSearch" placeholder="Filter examples…" aria-label="Filter examples">
-        </div>
-        <div class="sb-ex-list" id="sbExamples"></div>
-      </div>
-
-      <div class="sb-foot">
-        <button class="btn sm" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Light</button>
-        <button class="btn sm link" id="glossaryBtn" type="button">Glossary</button>
-        <button class="btn sm link" id="sbTablesLink" type="button">Data</button>
-      </div>
-    </aside>
-
-    <div class="page-scroll">
-      <main class="page ws-page" id="pageVisualizer" data-ws="visualizer">
-        <header class="page-header">
-          <div class="page-title-row">
-            <div class="page-hero-ic" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            </div>
-            <div>
-              <h1 class="page-title">SQL Visual Studio</h1>
-              <div class="page-sub">Inspect every execution clause, row transition, flaw &amp; timing live in your browser</div>
-            </div>
-          </div>
-          <div class="page-meta">
-            <span id="status">Starting SQL engine…</span>
-            <button type="button" class="btn sm" id="quizBtn" aria-pressed="false" title="Predict surviving row counts before seeing answers">Practice: Off</button>
-            <label class="switch-lbl">
-              <input type="checkbox" id="autoReset" checked>
-              <span class="switch-track" aria-hidden="true"></span>
-              <span>Reset data on run</span>
-            </label>
-          </div>
-        </header>
-
-        <section class="code-block" aria-label="SQL Editor">
-          <div class="code-block-head">
-            <div class="code-head-left">
-              <span class="code-lang">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                SQL
-              </span>
-              <span class="tag gray" id="dialectBadge">Standard SQL</span>
-              <div class="mode-switch" role="group" aria-label="Execution mode">
-                <button type="button" class="mode-btn active" id="modeRun">Run on data</button>
-                <button type="button" class="mode-btn" id="modeStruct">Structure only</button>
-              </div>
-            </div>
-            <div class="ctrl-group">
-              <button type="button" class="btn sm link" id="formatBtn" title="Format SQL">Format</button>
-              <button type="button" class="btn sm link" id="openInBuilderBtn" title="Open and edit this query visually in the Query Builder">Edit in Builder</button>
-              <button type="button" class="btn sm" id="synthBtn" hidden>Fill sample rows</button>
-              <button class="btn sm pri" id="runBtn" type="button">Visualize</button>
-            </div>
-          </div>
-          <div class="editor-wrap">
-            <div class="editor-gutter" id="sqlGutter" aria-hidden="true">1</div>
-            <div class="editor-code">
-              <pre class="editor-hl" id="sqlHl" aria-hidden="true"></pre>
-              <textarea class="editor-ta" id="sql" spellcheck="false" aria-label="SQL query input" rows="4"></textarea>
-            </div>
-          </div>
-          <div class="code-block-foot">
-            <span><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to run · <span class="kbd">←</span> / <span class="kbd">→</span> to step</span>
-            <span id="notesBanner" style="color:var(--tag-blue-fg);font-weight:500"></span>
-          </div>
-        </section>
-
-        <div id="whatIfBar"></div>
-
-        <section class="orderbar-sec" id="orderBar" aria-label="SQL execution order"></section>
-
-        <section class="plan-section" aria-label="Query execution plan">
-          <div class="sec-row">
-            <span class="sec-label">Query Plan</span>
-            <div class="ctrl-group">
-              <span style="font-size:12px;color:var(--ink-muted)">Drag canvas to pan · Ctrl+Wheel to zoom · Hover or click any card</span>
-              <button type="button" class="btn sm" id="exportBtn" title="Export SVG, PNG, or Markdown">Export</button>
-            </div>
-          </div>
-          <div class="plan-canvas" id="planCanvas"></div>
-          <div class="plan-legend">
-            <span>Dashed container = isolated temporary table · Orange dashed edge = correlated (repeats per outer row)</span>
-          </div>
-          <div class="step-strip" id="timeline" aria-label="Step strip"></div>
-        </section>
-
-        <div id="storyBox"></div>
-        <div id="traceBox"></div>
-        <div id="topBanner"></div>
-
-        <nav class="tabs" role="tablist">
-          <button class="tab-btn" role="tab" aria-selected="true" data-tab="steps">Step Detail</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="flaws">
-            Flaws <span class="tag gray" id="flawBadge">0</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tables">Tables</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="result">Result</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="compare">Compare</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="perf">Performance</button>
-        </nav>
-
-        <section class="step-panel" data-pane="steps" id="paneSteps"></section>
-        <section data-pane="flaws" id="paneFlaws" hidden></section>
-        <section data-pane="tables" id="paneTables" hidden></section>
-        <section data-pane="result" id="paneResult" hidden></section>
-        <section data-pane="compare" id="paneCompare" hidden></section>
-        <section data-pane="perf" id="panePerf" hidden></section>
-      </main>
-      <main class="page ws-page" id="pageLearn" data-ws="learn" hidden></main>
-      <main class="page ws-page" id="pageChallenges" data-ws="challenges" hidden></main>
-      <main class="page ws-page" id="pageBuilder" data-ws="builder" hidden></main>
-    </div>
-  </div>
-
-  <nav class="mob-bottom-nav" id="mobBottomNav" aria-label="Mobile workspace navigation">
-    <button type="button" class="mob-tab active" data-page="visualizer">
-      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      <span>Visualizer</span>
-    </button>
-    <button type="button" class="mob-tab" data-page="learn">
-      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      <span>Learn</span>
-    </button>
-    <button type="button" class="mob-tab" data-page="challenges">
-      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-      <span>Challenges</span>
-    </button>
-    <button type="button" class="mob-tab" data-page="builder">
-      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-      <span>Builder</span>
-    </button>
-  </nav>
-
-  <noscript>
-    <div style="max-width:760px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6">
-      <h1>SQL Visual Explainer — Interactive SQL Execution Studio</h1>
-      <p>SQL Visual Explainer runs an in-browser SQLite WebAssembly engine to visualize how SQL queries execute step by step across FROM, JOIN, WHERE, GROUP BY, HAVING, WINDOW, CTEs, and ORDER BY.</p>
-      <p>Includes 70 runnable examples, 51 SQL concepts with flashcards, 260 graded challenges &amp; Bug Hunts, interactive Crow's Foot ER diagrams across 5 datasets, and a Pipeline Visual Query Builder. Please enable JavaScript to launch the interactive studio.</p>
-    </div>
-  </noscript>
-  <div id="layer"></div>
+  <!-- Shown until the app starts, and to crawlers and visitors without JavaScript. -->
+  <main id="seo" class="seo">
+    <p class="seo-brand"><img src="favicon.svg" alt="" width="40" height="40"> <strong>SQL Visual Studio</strong> <span>the SQL Visual Explainer</span></p>
+    <h1>Write a query. Watch every row move.</h1>
+    <p>SQL Visual Studio, also called SQL Visual Explainer, replays your SQL query in the order the database really runs it: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, QUALIFY, SELECT, DISTINCT, ORDER BY and LIMIT. It runs a real SQLite engine in your browser, so nothing is sent to a server.</p>
+    <ul>
+      <li><a href="#/visualize">Visualize</a>: 70 runnable examples, step-by-step playback, flaw detection with one-click fixes, query plans, a row tracer and performance checks.</li>
+      <li><a href="#/learn">Learn</a>: 51 SQL lessons with live examples, ER diagrams and flashcards.</li>
+      <li><a href="#/practice">Practice</a>: 260 graded SQL challenges and Bug Hunts across 5 realistic datasets.</li>
+      <li><a href="#/build">Build</a>: a visual query builder for CTEs, JOINs, subqueries, window functions and set operations, with SQL import.</li>
+      <li><a href="#/data">Data</a>: sample databases with Crow's Foot ER diagrams, and import of your own CSV, SQL or SQLite files with automatic analysis.</li>
+    </ul>
+    <noscript><p class="seo-note">Please turn on JavaScript to use the interactive studio.</p></noscript>
+  </main>
+  <div id="engine-error" class="engine-error" role="alert" hidden></div>
 
   <script src="vendor/sql-wasm.js"></script>
-  <script src="js/engine/viz-core.js"></script>
-  <script src="js/engine/dialect.js"></script>
-  <script src="js/engine/structure.js"></script>
-  <script src="js/engine/model.js"></script>
-  <script src="js/data/datasets.js"></script>
-  <script src="js/data/examples.js"></script>
-  <script src="js/data/concepts.js"></script>
-  <script src="js/data/challenges-pack.js"></script>
-  <script src="js/data/challenges.js"></script>
-  <script src="js/ui/dom.js"></script>
-  <script src="js/ui/editor.js"></script>
-  <script src="js/ui/rows.js"></script>
-  <script src="js/ui/orderbar.js"></script>
-  <script src="js/ui/graph.js"></script>
-  <script src="js/ui/animate.js"></script>
-  <script src="js/ui/explainers.js"></script>
-  <script src="js/ui/flaws.js"></script>
-  <script src="js/ui/tables.js"></script>
-  <script src="js/ui/tools.js"></script>
-  <script src="js/ui/insights.js"></script>
-  <script src="js/ui/learn.js"></script>
-  <script src="js/ui/challenges.js"></script>
-  <script src="js/ui/builder.js"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/engine/viz-core.js?v=3"></script>
+  <script src="js/engine/dialect.js?v=3"></script>
+  <script src="js/engine/structure.js?v=3"></script>
+  <script src="js/engine/model.js?v=3"></script>
+  <script src="js/data/datasets.js?v=3"></script>
+  <script src="js/data/examples.js?v=3"></script>
+  <script src="js/data/concepts.js?v=3"></script>
+  <script src="js/data/challenges-pack.js?v=3"></script>
+  <script src="js/data/challenges.js?v=3"></script>
+  <script src="js/ui/builder.js?v=3"></script>
+  <script src="js/ui/helpers.js?v=3"></script>
+  <script src="vendor/preact.min.js"></script>
+  <script src="js/pages.js?v=3"></script>
+  <script src="js/runtime.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

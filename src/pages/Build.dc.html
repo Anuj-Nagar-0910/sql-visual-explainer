@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL Visual Studio — Build</title>
+<script src="./support.js"></script>
+<script src="/_blob/ef6b7be415d93d12a022ff00b4c51cb3"></script>
+<script src="/_blob/c3aabcecaeabe93e014d5431aa1f22db"></script>
+<script src="/_blob/b452677d56135124b21b7a5ae0948ff9"></script>
+<script src="/_blob/577a32f5cde1db0ec4239715b196e95c"></script>
+<script src="/_blob/a2e89cc3e6c0f8e63a6a31da97a9fbda"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f19}
+a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}.navl:hover{background:#1b2340;color:#fff !important}
+.svs{--mx:50%;--my:180px;font-family:Inter,system-ui,sans-serif}.svs button,.svs textarea,.svs input{font-family:inherit}
+.svs-bg{background:radial-gradient(640px circle at var(--mx) var(--my),rgba(99,102,241,.15),transparent 62%),linear-gradient(rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,#0b0f19}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.hd{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:rgba(16,22,42,.95);border:1px solid #2a3355;border-radius:16px;padding:14px 16px;transition:border-color .25s,box-shadow .25s}.card:hover{border-color:#3d4876;box-shadow:0 10px 30px rgba(79,70,229,.12)}
+.chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tag{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:700;letter-spacing:.03em;padding:4px 10px;border-radius:999px;border:1px solid currentColor;background:rgba(255,255,255,.03)}
+.kick{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#94a0c0}
+.btn{min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #2e3858;background:#121829;color:#cfd5e8;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s}.btn:hover{border-color:#6366f1;color:#fff;background:#1b2340}
+.btn.on{background:rgba(79,70,229,.28);border-color:#6366f1;color:#e0e7ff}
+.btn.pri{background:#4f46e5;border-color:#4f46e5;color:#fff}.btn.pri:hover{background:#4338ca}
+.rm{background:transparent;border:0;color:#94a0c0;font-size:12px;cursor:pointer;min-height:30px;padding:0 8px;border-radius:6px}.rm:hover{color:#fca5a5;background:rgba(248,113,113,.1)}
+.w220{width:220px}.w320{width:320px}.w420{width:420px;max-width:100%}.fld{background:#0d1224;color:#e6e9f5;border:1px solid #2e3858;border-radius:8px;padding:0 9px;min-height:32px;box-sizing:border-box;font-size:12.5px;min-width:0}.fld:focus{outline:2px solid #6366f1;outline-offset:-1px}
+.w80{width:80px}.w110{width:110px}.w150{width:150px}.w320{width:320px}
+.rowx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0}
+.sub{background:#0e1428;border:1px solid #232b45;border-radius:12px;padding:4px 10px;margin-top:8px}
+.mut{font-size:12px;color:#94a0c0}
+.chip{min-height:30px;padding:0 11px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid #2e3858;background:transparent;color:#b4bdd6;transition:background .2s,border-color .2s,color .2s}.chip:hover{border-color:#818cf8;color:#fff}
+.chip.on{background:rgba(52,211,153,.16);border-color:#34d399;color:#d1fae5}.chip.dash{border-style:dashed;color:#7d88a8}
+.al{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:#fde68a}
+.pkw{position:relative;display:inline-block}
+.pk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 9px 0 10px;border-radius:8px;border:1px solid #2e3858;background:#0d1224;color:#e6e9f5;font-size:12.5px;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .2s}.pk:hover{border-color:#818cf8}.pk[aria-expanded=true]{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
+.car{font-size:10px;color:#94a0c0}
+.pkl{position:absolute;top:calc(100% + 4px);left:0;z-index:80;min-width:100%;max-height:270px;overflow:auto;background:#121a33;border:1px solid #3a4570;border-radius:10px;padding:4px;box-shadow:0 18px 44px rgba(0,0,0,.55);animation:drop .16s ease-out both}
+@keyframes drop{from{opacity:0;margin-top:-6px}to{opacity:1;margin-top:0}}
+.pko{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:#e6e9f5;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;white-space:nowrap;cursor:pointer}.pko:hover{background:#26305a}.pko.on{background:#4f46e5;color:#fff}
+.pkbg{position:fixed;inset:0;z-index:75;background:transparent;border:0;cursor:default;padding:0}
+.bp{text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid #2a3355;background:rgba(16,22,42,.92);color:#e6e9f5;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}.bp:hover{transform:translateY(-3px);border-color:#6366f1;box-shadow:0 14px 34px rgba(79,70,229,.28)}
+.node{display:flex;flex-direction:column;gap:3px;min-width:132px;padding:9px 12px;border-radius:12px;border:1px solid #2e3858;background:#10162a;color:#e6e9f5;cursor:pointer;text-align:left;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}.node:hover{transform:translateY(-2px);border-color:#818cf8}
+.node.on{border-color:#818cf8;background:rgba(79,70,229,.22);box-shadow:0 0 0 3px rgba(99,102,241,.22)}
+.flow{width:38px;height:2px;align-self:center;background:repeating-linear-gradient(90deg,#818cf8 0 6px,transparent 6px 11px);background-size:22px 2px;animation:flow 1s linear infinite}
+@keyframes flow{from{background-position:0 0}to{background-position:22px 0}}
+.mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.mag:hover{box-shadow:0 0 0 6px rgba(99,102,241,.22),0 12px 30px rgba(99,102,241,.45)}
+.ghost{transition:background .2s,border-color .2s,color .2s}.ghost:hover{background:#1b2340 !important;border-color:#4f46e5 !important;color:#fff !important}
+.tour-on{position:relative;z-index:50;box-shadow:0 0 0 3px #818cf8,0 0 0 9999px rgba(4,6,14,.74) !important;border-radius:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.t{border-collapse:separate;border-spacing:0;width:100%}.t th,.t td{padding:6px 10px;border-bottom:1px solid #1e2640;text-align:left;font-size:12px;white-space:nowrap}.t th{position:sticky;top:0;background:#121a33;color:#94a0c0;font-weight:600}.t tbody tr:last-child td{border-bottom:0}
+.code{margin:0;padding:12px 14px;background:#0b1020;border:1px solid #1e2640;border-radius:12px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+.ta{display:block;width:100%;box-sizing:border-box;padding:12px 14px;background:#0b1020;border:1px solid #2e3858;border-radius:12px;color:#e6e9f5;font-size:13px;line-height:1.6;resize:vertical;outline:none}.ta:focus{border-color:#6366f1}
+.scroll{scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="svs svs-bg" onMouseMove="{{onMove}}" onKeyDown="{{onKey}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
+
+  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
+      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
+    </a>
+    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
+      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
+      <a href="Main.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Visualize</a>
+      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
+      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Build</span>
+      <a href="Data.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Data</a>
+    </nav>
+    <button type="button" class="ghost" onClick="{{replayTips}}" aria-label="Show tips for this page" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
+  </header>
+
+  <main style="max-width: 1240px; margin: 4px auto 0; display: flex; flex-direction: column; gap: 16px">
+    <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="max-width: 720px">
+        <h1 class="hd" style="font-size: 42px; line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 10px">Build a query without typing.</h1>
+        <p style="font-size: 16px; line-height: 1.6; color: #b4bdd6; margin: 0">Compose CTEs, multi-JOINs, subqueries, windows, expressions and set operations in the order the database runs them. The SQL writes itself, and the result updates on every change.</p>
+      </div>
+      <div style="font-size: 12px; color: {{engineColor}}">{{engineText}}</div>
+    </div>
+
+    <div role="group" aria-label="Dataset" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <span class="kick" style="margin-right: 4px">DATASET</span>
+      <sc-for list="{{dsChips}}" as="d" hint-placeholder-count="5">
+        <button type="button" class="{{d.cls}}" onClick="{{d.pick}}" aria-pressed="{{d.on}}" title="{{d.desc}}"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {{d.color}}; margin-right: 7px"></span>{{d.label}}</button>
+      </sc-for>
+      <a href="Data.dc.html" style="font-size: 12.5px; margin-left: 4px">Import your own data →</a>
+    </div>
+
+    <section class="{{tipcls1}}" aria-label="Blueprints" style="position: relative; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+        <span class="kick">START FROM A BLUEPRINT</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" class="{{importCls}}" onClick="{{toggleImport}}" aria-expanded="{{importOpen}}">Import SQL</button>
+          <button type="button" class="btn" onClick="{{resetBlank}}">Reset blank</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{blueprints}}" as="b" hint-placeholder-count="6">
+          <button type="button" class="bp" onClick="{{b.pick}}">
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%"><span class="hd" style="font-size: 14.5px; font-weight: 700">{{b.label}}</span><span class="mono" style="font-size: 11px; color: {{b.color}}">{{b.dsLabel}}</span></span>
+            <span style="font-size: 12.5px; line-height: 1.5; color: #94a0c0">{{b.desc}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{tip1}}" hint-placeholder-val="{{ false }}">
+        <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 1 OF 3</div>
+          <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Start from a blueprint</div>
+          <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Each blueprint loads a complete, working query you can take apart. Or press Import SQL to turn any query you already have into editable controls.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTips}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip</button><button type="button" onClick="{{nextTip}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+        </div>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{importOpen}}" hint-placeholder-val="{{ false }}">
+      <section class="card rise" aria-label="Import SQL">
+        <div class="chead">
+          <span class="kick">IMPORT EXISTING SQL INTO THE VISUAL BUILDER</span>
+          <div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{pullViz}}">Pull from Visualizer</button><button type="button" class="btn pri" onClick="{{doImport}}">Build visually</button></div>
+        </div>
+        <textarea class="ta mono" rows="5" spellcheck="false" value="{{importDraft}}" onChange="{{typeImport}}" aria-label="SQL to import" placeholder="Paste a SELECT or WITH query here to fill in the visual controls…"></textarea>
+      </section>
+    </sc-if>
+    <sc-if value="{{importMsg.show}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid {{importMsg.color}}; background: {{importMsg.bg}}; font-size: 13px; color: #e6e9f5">
+        <span>{{importMsg.text}}</span><button type="button" class="rm" onClick="{{dismissMsg}}" aria-label="Dismiss message">×</button>
+      </div>
+    </sc-if>
+
+    <section class="card" aria-label="Pipeline" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+      <span class="kick" style="margin-right: 6px">PIPELINE</span>
+      <sc-for list="{{ctes}}" as="n" hint-placeholder-count="1">
+        <span style="display: inline-flex; align-items: center; gap: 0">
+          <span style="position: relative; display: inline-flex">
+            <button type="button" class="{{n.cls}}" onClick="{{n.pick}}" aria-pressed="{{n.on}}">
+              <span class="mono" style="font-size: 10.5px; color: #94a0c0">{{n.tag}}</span>
+              <span class="mono" style="font-size: 13px; font-weight: 700">{{n.name}}</span>
+              <span class="mono" style="font-size: 11px; color: {{n.rowsColor}}">{{n.rows}}</span>
+            </button>
+            <button type="button" class="rm" onClick="{{n.del}}" aria-label="Delete this CTE" title="Delete this CTE" style="position: absolute; top: 2px; right: 2px; min-height: 22px; padding: 0 6px">×</button>
+          </span>
+          <span class="flow" aria-hidden="true"></span>
+        </span>
+      </sc-for>
+      <button type="button" class="{{mainNode.cls}}" onClick="{{mainNode.pick}}" aria-pressed="{{mainNode.on}}">
+        <span class="mono" style="font-size: 10.5px; color: #94a0c0">MAIN</span>
+        <span class="mono" style="font-size: 13px; font-weight: 700">{{mainNode.name}}</span>
+        <span class="mono" style="font-size: 11px; color: {{mainNode.rowsColor}}">{{mainNode.rows}}</span>
+      </button>
+      <button type="button" class="btn" onClick="{{addCte}}" title="Add an upstream WITH common table expression" style="margin-left: 6px">+ Add CTE</button>
+      <span class="mut" style="margin-left: auto">Click a step to edit it. Row counts update live.</span>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+      <div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+
+        <section class="{{tipcls2}}" aria-label="Add clauses" style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(79,70,229,.08); border: 1px solid #2e3a6b">
+          <span class="mono" style="font-size: 12px; font-weight: 700; color: #c7d2fe; margin-right: 4px">{{editingLabel}}</span>
+          <sc-for list="{{quick}}" as="q" hint-placeholder-count="8"><button type="button" class="{{q.cls}}" onClick="{{q.go}}">{{q.label}}</button></sc-for>
+          <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
+            <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 3</div>
+              <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Add any clause in one click</div>
+              <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">JOINs, subqueries, HAVING, window functions, CASE and date maths all land in the right place. Every card below matches one step of execution order.</p>
+              <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTips}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip</button><button type="button" onClick="{{nextTip}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+            </div>
+          </sc-if>
+        </section>
+
+        <section class="card" aria-label="FROM">
+          <div class="chead">
+            <span class="tag" style="color: #60a5fa">1 · FROM (source)</span>
+            <sc-if value="{{isCte}}" hint-placeholder-val="{{ false }}"><label class="mut" style="display: flex; align-items: center; gap: 6px">CTE name <input class="fld mono w150" value="{{cteName}}" onChange="{{typeCteName}}" placeholder="cte_name"></label></sc-if>
+            <sc-if value="{{isMain}}" hint-placeholder-val="{{ true }}"><span class="mut">Base table or upstream CTE</span></sc-if>
+          </div>
+          <div class="rowx">
+            <span class="pkw"><button type="button" class="pk mono" onClick="{{fromPk.toggle}}" aria-expanded="{{fromPk.open}}" aria-label="{{fromPk.aria}}">{{fromPk.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{fromPk.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{fromPk.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+            <input class="fld mono w150" value="{{aliasVal}}" onChange="{{typeAlias}}" onBlur="{{blurAlias}}" placeholder="Optional alias (e.g. e)" aria-label="Table alias">
+            <sc-if value="{{hasAlias}}" hint-placeholder-val="{{ false }}"><button type="button" class="rm" onClick="{{clearAlias}}">Clear</button></sc-if>
+          </div>
+        </section>
+
+        <section class="card" aria-label="JOIN">
+          <div class="chead"><span class="tag" style="color: #fb923c">2 · JOIN (combine tables)</span><button type="button" class="btn" onClick="{{addJoin}}">+ Add JOIN</button></div>
+          <sc-if value="{{noJoins}}" hint-placeholder-val="{{ true }}"><div class="mut">Click + Add JOIN to combine another table, or join a table to itself.</div></sc-if>
+          <sc-for list="{{joins}}" as="j" hint-placeholder-count="1">
+            <div class="sub rowx">
+              <span class="pkw"><button type="button" class="pk mono" onClick="{{j.type.toggle}}" aria-expanded="{{j.type.open}}" aria-label="{{j.type.aria}}">{{j.type.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{j.type.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{j.type.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{j.table.toggle}}" aria-expanded="{{j.table.open}}" aria-label="{{j.table.aria}}">{{j.table.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{j.table.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{j.table.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+              <input class="fld mono w80" value="{{j.alias}}" onChange="{{j.typeAlias}}" onBlur="{{j.blurAlias}}" placeholder="AS alias" aria-label="Join alias">
+              <sc-if value="{{j.showPair}}" hint-placeholder-val="{{ true }}"><span class="mut">ON</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{j.left.toggle}}" aria-expanded="{{j.left.open}}" aria-label="{{j.left.aria}}">{{j.left.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{j.left.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{j.left.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span>=</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{j.right.toggle}}" aria-expanded="{{j.right.open}}" aria-label="{{j.right.aria}}">{{j.right.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{j.right.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{j.right.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if>
+              <sc-if value="{{j.showExtra}}" hint-placeholder-val="{{ false }}"><span class="mut">AND</span><input class="fld mono w220" value="{{j.extraOn}}" onChange="{{j.typeExtra}}" aria-label="Extra join condition"></sc-if>
+              <sc-if value="{{j.isOnRaw}}" hint-placeholder-val="{{ false }}"><span class="mut">ON</span><input class="fld mono w320" value="{{j.onRaw}}" onChange="{{j.typeOnRaw}}" aria-label="Join condition (SQL)"></sc-if>
+              <button type="button" class="rm" onClick="{{j.del}}">Remove</button>
+            </div>
+          </sc-for>
+        </section>
+
+        <section class="card" aria-label="WHERE and subqueries">
+          <div class="chead"><span class="tag" style="color: #f87171">3 · WHERE &amp; subqueries</span><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{addWhere}}">+ Filter</button><button type="button" class="btn" onClick="{{addSub}}">+ Subquery</button></div></div>
+          <sc-if value="{{noWhere}}" hint-placeholder-val="{{ true }}"><div class="mut">All rows pass through. Add a column filter or a nested subquery filter.</div></sc-if>
+          <sc-for list="{{wheres}}" as="w" hint-placeholder-count="1">
+            <div class="rowx">
+              <sc-if value="{{w.showLogic}}" hint-placeholder-val="{{ false }}"><span class="pkw"><button type="button" class="pk mono" onClick="{{w.logic.toggle}}" aria-expanded="{{w.logic.open}}" aria-label="{{w.logic.aria}}">{{w.logic.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{w.logic.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{w.logic.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if>
+              <sc-if value="{{w.isPicked}}" hint-placeholder-val="{{ true }}"><span class="pkw"><button type="button" class="pk mono" onClick="{{w.col.toggle}}" aria-expanded="{{w.col.open}}" aria-label="{{w.col.aria}}">{{w.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{w.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{w.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{w.op.toggle}}" aria-expanded="{{w.op.open}}" aria-label="{{w.op.aria}}">{{w.op.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{w.op.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{w.op.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+              <sc-if value="{{w.showVal}}" hint-placeholder-val="{{ true }}"><input class="fld mono w150" value="{{w.val}}" onChange="{{w.typeVal}}" placeholder="value" aria-label="Filter value"></sc-if></sc-if>
+              <sc-if value="{{w.isRaw}}" hint-placeholder-val="{{ false }}"><span class="kick">SQL</span><input class="fld mono w320" value="{{w.raw}}" onChange="{{w.typeRaw}}" aria-label="Filter condition (SQL)"></sc-if>
+              <button type="button" class="rm" onClick="{{w.del}}">Remove</button>
+            </div>
+          </sc-for>
+          <sc-for list="{{subs}}" as="sq" hint-placeholder-count="0">
+            <div class="sub rowx">
+              <span class="kick">SUBQUERY</span>
+              <span class="pkw"><button type="button" class="pk mono" onClick="{{sq.col.toggle}}" aria-expanded="{{sq.col.open}}" aria-label="{{sq.col.aria}}">{{sq.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{sq.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{sq.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{sq.op.toggle}}" aria-expanded="{{sq.op.open}}" aria-label="{{sq.op.aria}}">{{sq.op.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{sq.op.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{sq.op.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+              <sc-if value="{{sq.showAgg}}" hint-placeholder-val="{{ true }}"><span class="pkw"><button type="button" class="pk mono" onClick="{{sq.agg.toggle}}" aria-expanded="{{sq.agg.open}}" aria-label="{{sq.agg.aria}}">{{sq.agg.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{sq.agg.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{sq.agg.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if>
+              <span class="mut">FROM</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{sq.tbl.toggle}}" aria-expanded="{{sq.tbl.open}}" aria-label="{{sq.tbl.aria}}">{{sq.tbl.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{sq.tbl.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{sq.tbl.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{sq.scol.toggle}}" aria-expanded="{{sq.scol.open}}" aria-label="{{sq.scol.aria}}">{{sq.scol.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{sq.scol.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{sq.scol.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+              <button type="button" class="rm" onClick="{{sq.del}}">Remove</button>
+            </div>
+          </sc-for>
+        </section>
+
+        <section class="card" aria-label="GROUP BY, aggregates and HAVING">
+          <div class="chead"><span class="tag" style="color: #c084fc">4 · GROUP BY, aggregates &amp; HAVING</span><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{addAgg}}">+ Aggregate</button><button type="button" class="btn" onClick="{{addHaving}}">+ HAVING</button></div></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+            <span class="mut" style="margin-right: 2px">Group by:</span>
+            <sc-for list="{{groupChips}}" as="g" hint-placeholder-count="6"><button type="button" class="{{g.cls}}" onClick="{{g.toggle}}" aria-pressed="{{g.on}}" title="{{g.title}}">{{g.label}}</button></sc-for>
+          </div>
+          <sc-for list="{{aggs}}" as="a" hint-placeholder-count="0">
+            <div class="rowx">
+              <span class="pkw"><button type="button" class="pk mono" onClick="{{a.fn.toggle}}" aria-expanded="{{a.fn.open}}" aria-label="{{a.fn.aria}}">{{a.fn.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{a.fn.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{a.fn.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{a.col.toggle}}" aria-expanded="{{a.col.open}}" aria-label="{{a.col.aria}}">{{a.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{a.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{a.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="mut">AS</span>
+              <input class="fld mono w110" value="{{a.alias}}" onChange="{{a.typeAlias}}" aria-label="Aggregate alias">
+              <button type="button" class="rm" onClick="{{a.del}}">Remove</button>
+            </div>
+          </sc-for>
+          <sc-for list="{{havs}}" as="h" hint-placeholder-count="0">
+            <div class="sub rowx">
+              <span class="kick">HAVING</span>
+              <sc-if value="{{h.isPicked}}" hint-placeholder-val="{{ true }}"><span class="pkw"><button type="button" class="pk mono" onClick="{{h.fn.toggle}}" aria-expanded="{{h.fn.open}}" aria-label="{{h.fn.aria}}">{{h.fn.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{h.fn.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{h.fn.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{h.col.toggle}}" aria-expanded="{{h.col.open}}" aria-label="{{h.col.aria}}">{{h.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{h.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{h.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{h.op.toggle}}" aria-expanded="{{h.op.open}}" aria-label="{{h.op.aria}}">{{h.op.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{h.op.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{h.op.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+              <input class="fld mono w80" value="{{h.val}}" onChange="{{h.typeVal}}" placeholder="threshold" aria-label="HAVING threshold"></sc-if>
+              <sc-if value="{{h.isRaw}}" hint-placeholder-val="{{ false }}"><input class="fld mono w320" value="{{h.raw}}" onChange="{{h.typeRaw}}" aria-label="HAVING condition (SQL)"></sc-if>
+              <button type="button" class="rm" onClick="{{h.del}}">Remove</button>
+            </div>
+          </sc-for>
+        </section>
+
+        <sc-if value="{{showWin}}" hint-placeholder-val="{{ false }}">
+          <section class="card rise" aria-label="Window functions and QUALIFY">
+            <div class="chead"><span class="tag" style="color: #2dd4bf">WINDOW OVER() &amp; QUALIFY</span><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{addWin}}">+ Window</button><button type="button" class="{{qualCls}}" onClick="{{toggleQual}}">{{qualLabel}}</button></div></div>
+            <sc-for list="{{wins}}" as="wn" hint-placeholder-count="1">
+              <div class="sub rowx">
+                <span class="pkw"><button type="button" class="pk mono" onClick="{{wn.fn.toggle}}" aria-expanded="{{wn.fn.open}}" aria-label="{{wn.fn.aria}}">{{wn.fn.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{wn.fn.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{wn.fn.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                <sc-if value="{{wn.showCol}}" hint-placeholder-val="{{ false }}"><span class="pkw"><button type="button" class="pk mono" onClick="{{wn.col.toggle}}" aria-expanded="{{wn.col.open}}" aria-label="{{wn.col.aria}}">{{wn.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{wn.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{wn.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if>
+                <span class="mut">PARTITION</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{wn.part.toggle}}" aria-expanded="{{wn.part.open}}" aria-label="{{wn.part.aria}}">{{wn.part.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{wn.part.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{wn.part.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                <span class="mut">ORDER</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{wn.ord.toggle}}" aria-expanded="{{wn.ord.open}}" aria-label="{{wn.ord.aria}}">{{wn.ord.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{wn.ord.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{wn.ord.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{wn.dir.toggle}}" aria-expanded="{{wn.dir.open}}" aria-label="{{wn.dir.aria}}">{{wn.dir.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{wn.dir.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{wn.dir.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                <span class="mut">AS</span><input class="fld mono w80" value="{{wn.alias}}" onChange="{{wn.typeAlias}}" aria-label="Window alias">
+                <button type="button" class="rm" onClick="{{wn.del}}">Remove</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{showQual}}" hint-placeholder-val="{{ false }}">
+              <div class="sub rowx">
+                <span class="kick">QUALIFY</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{qual.alias.toggle}}" aria-expanded="{{qual.alias.open}}" aria-label="{{qual.alias.aria}}">{{qual.alias.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{qual.alias.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{qual.alias.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{qual.op.toggle}}" aria-expanded="{{qual.op.open}}" aria-label="{{qual.op.aria}}">{{qual.op.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{qual.op.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{qual.op.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                <input class="fld mono w80" value="{{qual.val}}" onChange="{{qual.typeVal}}" placeholder="1" aria-label="QUALIFY value">
+              </div>
+            </sc-if>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{showExpr}}" hint-placeholder-val="{{ false }}">
+          <section class="card rise" aria-label="Expressions">
+            <div class="chead"><span class="tag" style="color: #fbbf24">EXPRESSIONS (CASE, MATH &amp; DATE/TIME)</span><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{addExpr}}">+ Expression</button><button type="button" class="btn" onClick="{{addDate}}">+ Date/Time</button></div></div>
+            <sc-for list="{{exprs}}" as="x" hint-placeholder-count="1">
+              <div class="sub rowx">
+                <span class="pkw"><button type="button" class="pk mono" onClick="{{x.kind.toggle}}" aria-expanded="{{x.kind.open}}" aria-label="{{x.kind.aria}}">{{x.kind.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.kind.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.kind.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                <sc-if value="{{x.isCase}}" hint-placeholder-val="{{ true }}">
+                  <span class="pkw"><button type="button" class="pk mono" onClick="{{x.col.toggle}}" aria-expanded="{{x.col.open}}" aria-label="{{x.col.aria}}">{{x.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{x.cop.toggle}}" aria-expanded="{{x.cop.open}}" aria-label="{{x.cop.aria}}">{{x.cop.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.cop.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.cop.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                  <input class="fld mono w80" value="{{x.thresh}}" onChange="{{x.typeThresh}}" placeholder="100" aria-label="Threshold">
+                  <span class="mut">THEN</span><input class="fld mono w80" value="{{x.thenVal}}" onChange="{{x.typeThen}}" placeholder="High" aria-label="THEN value">
+                  <span class="mut">ELSE</span><input class="fld mono w80" value="{{x.elseVal}}" onChange="{{x.typeElse}}" placeholder="Low" aria-label="ELSE value">
+                </sc-if>
+                <sc-if value="{{x.isCoal}}" hint-placeholder-val="{{ false }}">
+                  <span class="pkw"><button type="button" class="pk mono" onClick="{{x.col.toggle}}" aria-expanded="{{x.col.open}}" aria-label="{{x.col.aria}}">{{x.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="mut">fallback →</span><input class="fld mono w110" value="{{x.fb}}" onChange="{{x.typeFb}}" placeholder="N/A" aria-label="Fallback value">
+                </sc-if>
+                <sc-if value="{{x.isMath}}" hint-placeholder-val="{{ false }}">
+                  <span class="pkw"><button type="button" class="pk mono" onClick="{{x.lfn.toggle}}" aria-expanded="{{x.lfn.open}}" aria-label="{{x.lfn.aria}}">{{x.lfn.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.lfn.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.lfn.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{x.col.toggle}}" aria-expanded="{{x.col.open}}" aria-label="{{x.col.aria}}">{{x.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{x.mop.toggle}}" aria-expanded="{{x.mop.open}}" aria-label="{{x.mop.aria}}">{{x.mop.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.mop.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.mop.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{x.rmode.toggle}}" aria-expanded="{{x.rmode.open}}" aria-label="{{x.rmode.aria}}">{{x.rmode.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.rmode.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.rmode.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                  <sc-if value="{{x.rIsVal}}" hint-placeholder-val="{{ false }}"><input class="fld mono w80" value="{{x.rval}}" onChange="{{x.typeRval}}" placeholder="100" aria-label="Number"></sc-if>
+                  <sc-if value="{{x.rIsCol}}" hint-placeholder-val="{{ true }}"><span class="pkw"><button type="button" class="pk mono" onClick="{{x.rcol.toggle}}" aria-expanded="{{x.rcol.open}}" aria-label="{{x.rcol.aria}}">{{x.rcol.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.rcol.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.rcol.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if>
+                </sc-if>
+                <sc-if value="{{x.isDt}}" hint-placeholder-val="{{ false }}">
+                  <span class="pkw"><button type="button" class="pk mono" onClick="{{x.dtfn.toggle}}" aria-expanded="{{x.dtfn.open}}" aria-label="{{x.dtfn.aria}}">{{x.dtfn.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.dtfn.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.dtfn.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{x.col.toggle}}" aria-expanded="{{x.col.open}}" aria-label="{{x.col.aria}}">{{x.col.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.col.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.col.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+                  <sc-if value="{{x.isDiff}}" hint-placeholder-val="{{ false }}"><span class="mut">to</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{x.col2.toggle}}" aria-expanded="{{x.col2.open}}" aria-label="{{x.col2.aria}}">{{x.col2.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.col2.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.col2.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if>
+                  <sc-if value="{{x.isAdd}}" hint-placeholder-val="{{ false }}"><span class="mut">+days</span><input class="fld mono w80" type="number" value="{{x.dtNum}}" onChange="{{x.typeDtNum}}" aria-label="Days to add"></sc-if>
+                </sc-if>
+                <sc-if value="{{x.isCustom}}" hint-placeholder-val="{{ false }}">
+                  <input class="fld mono w320" value="{{x.raw}}" onChange="{{x.typeRaw}}" placeholder="e.g. SUM(a.total_bill) * 1.0 / d.consultation_fee" aria-label="Custom SQL expression">
+                </sc-if>
+                <span class="mut">AS</span><input class="fld mono w110" value="{{x.alias}}" onChange="{{x.typeAlias}}" aria-label="Expression alias">
+                <button type="button" class="rm" onClick="{{x.del}}">Remove</button>
+              </div>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <section class="card" aria-label="SELECT">
+          <div class="chead"><span class="tag" style="color: #4ade80">5 · SELECT columns</span><button type="button" class="{{distinctCls}}" onClick="{{toggleDistinct}}" aria-pressed="{{distinctOn}}">{{distinctLabel}}</button></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+            <sc-for list="{{selChips}}" as="c" hint-placeholder-count="6"><button type="button" class="{{c.cls}}" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" title="{{c.title}}">{{c.label}}</button></sc-for>
+            <sc-for list="{{aliasBadges}}" as="ab" hint-placeholder-count="0"><span class="al">{{ab}}</span></sc-for>
+          </div>
+          <sc-if value="{{grouped}}" hint-placeholder-val="{{ false }}"><div class="mut" style="margin-top: 8px; line-height: 1.5">Solid chips are in GROUP BY: click to show or hide them in SELECT. Dashed chips are not grouped: click one to add it to GROUP BY so it can be selected.</div></sc-if>
+        </section>
+
+        <sc-if value="{{showSet}}" hint-placeholder-val="{{ false }}">
+          <section class="card rise" aria-label="Set operation">
+            <div class="chead"><span class="tag" style="color: #a78bfa">SET OPERATION (UNION / INTERSECT / EXCEPT)</span><button type="button" class="rm" onClick="{{rmSet}}">Remove</button></div>
+            <div class="rowx"><span class="pkw"><button type="button" class="pk mono" onClick="{{setOp.toggle}}" aria-expanded="{{setOp.open}}" aria-label="{{setOp.aria}}">{{setOp.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{setOp.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{setOp.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <sc-if value="{{setPicked}}" hint-placeholder-val="{{ true }}"><span class="mut">SELECT * FROM</span> <span class="pkw"><button type="button" class="pk mono" onClick="{{setTbl.toggle}}" aria-expanded="{{setTbl.open}}" aria-label="{{setTbl.aria}}">{{setTbl.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{setTbl.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{setTbl.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span></sc-if><sc-if value="{{setIsRaw}}" hint-placeholder-val="{{ false }}"><input class="fld mono w420" value="{{setRaw}}" onChange="{{typeSetRaw}}" aria-label="Second query (SQL)"></sc-if></div>
+          </section>
+        </sc-if>
+
+        <section class="card" aria-label="ORDER BY and LIMIT">
+          <div class="chead"><span class="tag" style="color: #f59e0b">6 · ORDER BY &amp; LIMIT</span></div>
+          <div class="rowx">
+            <span class="pkw"><button type="button" class="pk mono" onClick="{{ordCol.toggle}}" aria-expanded="{{ordCol.open}}" aria-label="{{ordCol.aria}}">{{ordCol.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{ordCol.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{ordCol.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{ordDir.toggle}}" aria-expanded="{{ordDir.open}}" aria-label="{{ordDir.aria}}">{{ordDir.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{ordDir.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{ordDir.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
+            <sc-if value="{{hasSort}}" hint-placeholder-val="{{ false }}"><span class="mut">then by</span><input class="fld mono w150" value="{{ordMore}}" onChange="{{typeOrdMore}}" placeholder="e.g. name ASC" aria-label="More sort columns (SQL)"></sc-if>
+            <span class="mut" style="margin-left: 8px">LIMIT</span><input class="fld mono w80" type="number" min="0" value="{{limitVal}}" onChange="{{typeLimit}}" aria-label="Row limit (0 means no limit)">
+            <span class="mut">OFFSET</span><input class="fld mono w80" type="number" min="0" value="{{offsetVal}}" onChange="{{typeOffset}}" aria-label="Rows to skip before the limit">
+            <span class="mut">0 = no limit</span>
+          </div>
+        </section>
+
+        <section class="card" aria-label="ER diagram" style="padding: 0">
+          <button type="button" onClick="{{toggleEr}}" aria-expanded="{{erOpen}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: transparent; border: 0; color: #e6e9f5; cursor: pointer; text-align: left">
+            <span style="font-size: 13px; font-weight: 700">{{erTitle}}</span><span class="mut">{{erToggle}}</span>
+          </button>
+          <sc-if value="{{erOpen}}" hint-placeholder-val="{{ true }}">
+            <div style="padding: 0 12px 12px">
+              <dc-import name="ErDiagram" ds-id="{{erDs}}" compact="{{ true }}" extra-tables="{{erExtra}}" extra-rels="{{erRels}}" selected="{{erSel}}" on-pick="{{erPick}}" pick-hint="Click a column to add it to SELECT. Columns from another table add a JOIN for you." hint-size="100%,400px"></dc-import>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+                <span class="mut" style="align-self: center">Peek at rows:</span>
+                <sc-for list="{{peekChips}}" as="pc" hint-placeholder-count="3"><button type="button" class="{{pc.cls}}" onClick="{{pc.pick}}"><span class="mono">{{pc.name}}</span> <span style="color: #94a0c0">{{pc.count}}</span></button></sc-for>
+              </div>
+              <sc-if value="{{peek.show}}" hint-placeholder-val="{{ false }}">
+                <div class="scroll" style="margin-top: 10px; overflow: auto; max-height: 240px; border: 1px solid #1e2640; border-radius: 10px">
+                  <table class="t mono"><thead><tr><sc-for list="{{peek.cols}}" as="pcol"><th scope="col">{{pcol}}</th></sc-for></tr></thead>
+                  <tbody><sc-for list="{{peek.rows}}" as="pr"><tr><sc-for list="{{pr}}" as="pv"><td style="color: {{pv.fg}}; font-style: {{pv.fs}}">{{pv.t}}</td></sc-for></tr></sc-for></tbody></table>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+
+      <aside class="{{tipcls3}}" aria-label="Generated SQL and result" style="flex: 1 1 440px; min-width: 0; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px">
+        <section class="card">
+          <div class="chead">
+            <span class="kick">GENERATED SQL</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-if value="{{showScope}}" hint-placeholder-val="{{ false }}"><button type="button" class="{{scopeCls}}" onClick="{{toggleScope}}">{{scopeLabel}}</button></sc-if>
+              <button type="button" class="btn" onClick="{{copy}}">{{copyLabel}}</button>
+            </div>
+          </div>
+          <pre class="code mono scroll"><sc-for list="{{sqlLines}}" as="ln" hint-placeholder-count="6"><span style="display: block"><sc-for list="{{ln}}" as="tk"><span style="color: {{tk.c}}">{{tk.t}}</span></sc-for>&#8203;</span></sc-for></pre>
+          <a href="Main.dc.html" class="mag" onClick="{{toViz}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Visualize step-by-step</a>
+        </section>
+        <section class="card" style="padding: 0; overflow: hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #1e2640">
+            <span class="kick">{{prevKicker}}</span><span class="hd" style="font-size: 14px; font-weight: 700; color: {{prevCountColor}}">{{prevCount}}</span>
+          </div>
+          <sc-if value="{{prevErr.show}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin: 12px 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid #7f1d1d; background: rgba(248,113,113,.08); color: #fecaca; font-size: 13px; line-height: 1.5">{{prevErr.text}}</div></sc-if>
+          <sc-if value="{{prevOk}}" hint-placeholder-val="{{ true }}">
+            <div class="scroll" style="overflow: auto; max-height: 420px">
+              <table class="t mono"><thead><tr><sc-for list="{{prevCols}}" as="rc" hint-placeholder-count="3"><th scope="col">{{rc}}</th></sc-for></tr></thead>
+              <tbody><sc-for list="{{prevRows}}" as="rr" hint-placeholder-count="6"><tr><sc-for list="{{rr}}" as="rv"><td style="color: {{rv.fg}}; font-style: {{rv.fs}}">{{rv.t}}</td></sc-for></tr></sc-for></tbody></table>
+            </div>
+            <sc-if value="{{prevMore}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 8px 16px">Showing the first 12 rows.</div></sc-if>
+          </sc-if>
+        </section>
+        <sc-if value="{{tip3}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; top: 40px; right: calc(100% + 16px); z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 3 OF 3</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">The SQL writes itself</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Every change rewrites the SQL and re-runs it on the sample data. Copy it, or press Visualize step-by-step to watch the database run it.</p>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTips}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Got it</button></div>
+          </div>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{pkOpen}}" hint-placeholder-val="{{ false }}"><button type="button" class="pkbg" onClick="{{closePk}}" aria-label="Close list" tabindex="-1"></button></sc-if>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; padding: 12px 18px; border-radius: 12px; background: #fff; color: #141a2e; font-size: 14px; font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,.5)">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  static DS_COLOR = { hr: '#818cf8', shop: '#fbbf24', web: '#38bdf8', fintech: '#34d399', hospital: '#f472b6', custom: '#fb923c' };
+  static WHERE_OPS = ['=', '!=', '>', '<', '>=', '<=', 'LIKE', 'IS NULL', 'IS NOT NULL'];
+  static SUB_OPS = ['>', '<', '>=', '<=', '=', 'IN', 'NOT IN', 'EXISTS', 'NOT EXISTS'];
+  static SUB_AGG = ['AVG', 'MAX', 'MIN', 'COUNT'];
+  static AGG_FNS = ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'];
+  static HAV_OPS = ['>', '>=', '=', '<', '<=', '!='];
+  static WIN_FNS = ['RANK', 'DENSE_RANK', 'ROW_NUMBER', 'SUM', 'AVG', 'COUNT', 'LAG', 'LEAD'];
+  static QUAL_OPS = ['<=', '<', '=', '>=', '>'];
+  static EX_KINDS = [['CASE', 'CASE WHEN'], ['COALESCE', 'COALESCE'], ['MATH', 'Math / Ratio'], ['DATETIME', 'Date / Time'], ['CUSTOM', 'Custom SQL']];
+  static CASE_OPS = ['>=', '>', '=', '<', '<=', 'IS NULL'];
+  static MATH_L = [['', '(raw)'], ['SUM', 'SUM'], ['AVG', 'AVG'], ['COUNT', 'COUNT'], ['MIN', 'MIN'], ['MAX', 'MAX']];
+  static MATH_OPS = ['/', '*', '+', '-'];
+  static DT_FNS = [['DATE_TRUNC_MONTH', "DATE_TRUNC('month')"], ['DATE_TRUNC_WEEK', "DATE_TRUNC('week')"], ['DATE_FORMAT_YM', "DATE_FORMAT('%Y-%m')"], ['YEAR', 'YEAR()'], ['MONTH', 'MONTH()'], ['MONTHNAME', 'MONTHNAME()'], ['DAYNAME', 'DAYNAME()'], ['QUARTER', 'QUARTER()'], ['HOUR', 'HOUR()'], ['DATEDIFF', 'DATEDIFF(end, start)'], ['DATE_ADD_DAYS', 'DATE_ADD(+N days)']];
+  static SET_OPS = ['UNION', 'UNION ALL', 'INTERSECT', 'EXCEPT'];
+  static KW = new Set('SELECT FROM WHERE AND OR NOT JOIN LEFT RIGHT INNER OUTER FULL CROSS ON AS GROUP BY ORDER HAVING LIMIT OFFSET WITH DISTINCT UNION ALL INTERSECT EXCEPT CASE WHEN THEN ELSE END OVER PARTITION QUALIFY IN EXISTS IS NULL LIKE DESC ASC INTERVAL DAY BETWEEN'.split(' '));
+  static sid(s, fb) { const c = String(s == null ? '' : s).trim().replace(/[^a-zA-Z0-9_]/g, '_'); return c || (fb !== undefined ? fb : 'col'); }
+  static same(a) { return a.map(x => [x, x]); }
+  static cell(v) { return v == null ? { t: 'NULL', fg: '#6b7599', fs: 'italic' } : { t: typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v), fg: '#dfe4f3', fs: 'normal' }; }
+  static hl(sql) {
+    return String(sql || '').split('\n').map(line => {
+      const out = []; const re = /('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(\s*\()?|(\s+)|([^\sA-Za-z0-9_']+)/g; let m;
+      while ((m = re.exec(line))) {
+        let c = '#cfd5e8';
+        if (m[1]) c = '#86efac'; else if (m[2]) c = '#fbbf24';
+        else if (m[3]) { const up = m[3].toUpperCase(); if (Component.KW.has(up)) c = '#a5b4fc'; else if (m[4]) c = '#f0abfc'; }
+        else if (m[6]) c = '#7d88a8';
+        const last = out[out.length - 1];
+        if (last && (last.c === c || m[5])) last.t += m[0]; else out.push({ t: m[0], c });
+      }
+      return out;
+    });
+  }
+
+  constructor(props) {
+    super(props);
+    let seen = false;
+    try { seen = window.localStorage.getItem('svs-tip-build') === '1'; } catch (e) {}
+    this._pm = new Map(); this._tc = {}; this._eng = {};
+    this.state = { ready: false, v: 0, scope: 'full', importOpen: false, importDraft: '', importMsg: null, pk: '', tip: seen ? 0 : 1, toast: '', erOpen: true, peek: '' };
+    this.bs = null;
+    this.ensureState();
+  }
+  componentDidMount() {
+    const go = () => {
+      if (!window.initSqlJs || !window.SQLViz || !window.VizDialect || !window.VizDatasets || !window.VizBuilder) { this._t = setTimeout(go, 120); return; }
+      this.ensureState();
+      window.initSqlJs().then(SQL => { this.SQL = SQL; this._tc = {}; this._pm.clear(); this.boot(); }).catch(e => this.setState({ engineErr: String(e && e.message || e) }));
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._tt); }
+  ensureState() { if (!this.bs && window.VizBuilder && window.VizDatasets) this.bs = window.VizBuilder.createBlankState('hr', this.ctx()); }
+  say(msg) { clearTimeout(this._tt); this.setState({ toast: msg }); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+
+  /* ---------- data access (same contract the site's builder uses) ---------- */
+  userSql() { try { return window.localStorage.getItem('svs-user-sql') || ''; } catch (e) { return ''; } }
+  builtIn() { const D = window.VizDatasets; const set = new Set(); D.ORDER.forEach(id => (D.DATASETS[id].tables || []).forEach(t => set.add(t))); return set; }
+  engine(ds) {
+    if (!this._eng[ds]) {
+      const D = window.VizDatasets, E = window.SQLViz.makeEngine(this.SQL);
+      if (ds === 'custom') { E.exec(D.seedFor(D.ORDER)); const u = this.userSql(); if (u) { try { E.exec(u); } catch (e) {} } }
+      else E.exec(D.seedFor(D.ORDER));
+      this._eng[ds] = E;
+    }
+    return this._eng[ds];
+  }
+  regexTables(ds) {
+    const d = (window.VizDatasets.DATASETS || {})[ds]; if (!d) return [];
+    const out = [], re = /CREATE TABLE (\w+) \(([^;]*?)\);/g; let m;
+    while ((m = re.exec(d.sql))) {
+      const name = m[1], blk = new RegExp('INSERT INTO ' + name + ' VALUES\\n([\\s\\S]*?);').exec(d.sql);
+      out.push({ name, cols: m[2].split(/,\s*/).map(c => { const p = c.trim().split(/\s+/); return { name: p[0], type: (p[1] || '').toUpperCase(), pk: /PRIMARY KEY/i.test(c) }; }), count: blk ? (blk[1].match(/^\s*\(/gm) || []).length : 0 });
+    }
+    return out.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  }
+  tables(ds) {
+    const k = ds + (this.SQL ? '|e' : '|r');
+    if (this._tc[k]) return this._tc[k];
+    let out = [];
+    if (this.SQL) {
+      let all = this.engine(ds).tables();
+      if (ds === 'custom') { const bi = this.builtIn(); all = all.filter(t => !bi.has(t.name)); }
+      else { const own = new Set(((window.VizDatasets.DATASETS || {})[ds] || {}).tables || []); all = all.filter(t => own.has(t.name)); }
+      out = all.map(t => ({ name: t.name, cols: t.cols.map(c => ({ name: c.name, type: String(c.type || '').toUpperCase(), pk: !!c.pk })), count: t.count }));
+    } else out = this.regexTables(ds);
+    this._tc[k] = out; return out;
+  }
+  preview(ds, sql) {
+    if (!this.SQL) return { error: 'Starting the SQL engine…' };
+    if (!sql || !String(sql).trim()) return { error: 'Empty query' };
+    const key = ds + '\u0001' + sql; if (this._pm.has(key)) return this._pm.get(key);
+    let out;
+    try {
+      const E = this.engine(ds), tr = window.VizDialect.toSqlite(String(sql).replace(/;\s*$/, ''));
+      if (Array.isArray(tr.unsupported) && tr.unsupported.length) out = { error: tr.unsupported.join('; ') };
+      else {
+        const res = window.SQLViz.analyze(tr.sql, E);
+        const st = res.statements && res.statements[0];
+        if (res.parseError) out = { error: res.parseError.message || 'Parse error' };
+        else if (!st) out = { error: 'No statement produced' };
+        else if (st.error) out = { error: st.error.title || st.error.message || st.error.raw || String(st.error), detail: st.error.detail || '' };
+        else out = st.result || { error: 'No result' };
+      }
+    } catch (e) { out = { error: e && e.message ? e.message : String(e) }; }
+    if (this._pm.size > 500) this._pm.clear();
+    this._pm.set(key, out); return out;
+  }
+  ctx() { return { getTablesForDataset: ds => this.tables(ds), runPreview: (ds, sql) => this.preview(ds, sql), getVisualizerSql: () => this.lastViz() }; }
+  lastViz() { try { const l = JSON.parse(window.localStorage.getItem('svs-last') || 'null'); return l && l.sql ? l.sql : ''; } catch (e) { return ''; } }
+  inferRels(tables) {
+    const pk = {}; tables.forEach(t => t.cols.forEach(c => { if (c.pk) pk[c.name] = t.name; }));
+    const rels = []; tables.forEach(t => t.cols.forEach(c => { const tg = pk[c.name]; if (tg && tg !== t.name && !c.pk) rels.push({ from: t.name + '.' + c.name, to: tg + '.' + c.name, label: 'links to', fromCard: '0..N', toCard: '1' }); }));
+    return rels;
+  }
+  relations() { const bs = this.bs; if (bs.dsId === 'custom') return this.inferRels(this.tables('custom')); const d = window.VizDatasets.DATASETS[bs.dsId]; return (d && d.relations) || []; }
+
+  /* ---------- boot: hand-offs from Visualize and Data ---------- */
+  boot() {
+    let to = null, bd = null;
+    try { to = JSON.parse(window.localStorage.getItem('svs-to-build') || 'null'); window.localStorage.removeItem('svs-to-build'); } catch (e) {}
+    try { bd = JSON.parse(window.localStorage.getItem('svs-build-ds') || 'null'); window.localStorage.removeItem('svs-build-ds'); } catch (e) {}
+    const D = window.VizDatasets, VB = window.VizBuilder;
+    let msg = null;
+    if (to && to.sql) {
+      const fb = to.ds === 'custom' || D.DATASETS[to.ds] ? to.ds : 'hr';
+      const p = VB.parseSqlToBuilderState(to.sql, fb, this.ctx());
+      if (p && p.state) { this.bs = p.state; msg = this.importNote(p, to.sql, 'Imported your Visualizer query into the builder'); }
+      else { this.setState({ importOpen: true, importDraft: to.sql }); msg = { ok: false, text: (p && p.error) || 'Could not import that query.' }; }
+    } else if (bd && bd.ds) {
+      this.bs = VB.createBlankState(bd.ds, this.ctx());
+      if (bd.table && this.tables(bd.ds).some(t => t.name === bd.table)) this.resetTable(this.bs.main, bd.table, -1);
+      msg = { ok: true, text: 'Building on ' + (bd.ds === 'custom' ? 'your data' : D.DATASETS[bd.ds].label) + (bd.table ? ' · ' + bd.table : '') + '.' };
+    } else {
+      this.bs = VB.createBlankState(this.bs ? this.bs.dsId : 'hr', this.ctx());
+    }
+    this.setState({ ready: true, importMsg: msg, v: this.state.v + 1 });
+  }
+
+  /* ---------- the site's builder helpers, ported 1:1 ---------- */
+  blk() { const bs = this.bs; if (bs.activeBlockIdx >= 0 && bs.ctes[bs.activeBlockIdx]) return bs.ctes[bs.activeBlockIdx]; bs.activeBlockIdx = -1; return bs.main; }
+  outCols(blk) {
+    const bs = this.bs, VB = window.VizBuilder, S = Component.sid, idx = bs.ctes.indexOf(blk);
+    const r = this.preview(bs.dsId, idx >= 0 ? VB.generateActiveCtePreviewSql(bs, idx) : VB.generateSql(bs));
+    if (r && Array.isArray(r.cols) && r.cols.length) return r.cols.slice();
+    const cols = [];
+    if (blk.groupBy && blk.groupBy.length) { const hid = blk.hiddenGroupCols || []; blk.groupBy.forEach(g => { if (!hid.includes(g)) cols.push(g.includes('.') ? g.split('.').pop() : g); }); }
+    else (blk.selectCols || []).forEach(c => cols.push(c.includes('.') ? c.split('.').pop() : c));
+    (blk.exprs || []).forEach(ex => cols.push(S(ex.alias, 'expr_val')));
+    (blk.aggs || []).forEach(a => cols.push(S(a.alias, 'agg_val')));
+    (blk.windows || []).forEach(w => cols.push(S(w.alias, 'win_val')));
+    return cols;
+  }
+  choices(idx) {
+    const bs = this.bs, S = Component.sid, out = [];
+    (idx < 0 ? bs.ctes : bs.ctes.slice(0, idx)).forEach((cte, i) => out.push({ name: S(cte.name, 'cte_' + (i + 1)), isCte: true, rows: null, cols: this.outCols(cte).map(c => ({ name: c, type: 'CTE' })) }));
+    this.tables(bs.dsId).forEach(t => out.push({ name: t.name, isCte: false, rows: t.count != null ? t.count : 0, cols: t.cols || [] }));
+    return out;
+  }
+  availFor(blk, idx) {
+    const S = Component.sid, choices = this.choices(idx), byName = {}; choices.forEach(c => { byName[c.name] = c; });
+    const avail = [], seen = new Set(), add = fq => { if (!seen.has(fq)) { seen.add(fq); avail.push({ col: fq }); } };
+    const base = byName[blk.table], baseRef = S(blk.tableAlias, '') || blk.table;
+    if (base) base.cols.forEach(c => add(base.isCte && !blk.tableAlias ? c.name : baseRef + '.' + c.name));
+    (blk.joins || []).forEach(j => { if (!j || j.enabled === false || !j.table) return; const ji = byName[j.table], jRef = S(j.alias, '') || j.table; if (ji) ji.cols.forEach(c => add(ji.isCte && !j.alias ? c.name : jRef + '.' + c.name)); });
+    return { avail, byName, choices };
+  }
+  findRel(l, r) {
+    for (const rel of this.relations()) {
+      const [fT, fC] = rel.from.split('.'), [tT, tC] = rel.to.split('.');
+      if (fT === l && tT === r) return { leftCol: fC, rightCol: tC };
+      if (tT === l && fT === r) return { leftCol: tC, rightCol: fC };
+    }
+    return null;
+  }
+  resetTable(blk, t, idx) {
+    blk.table = t; blk.tableAlias = '';
+    const info = this.choices(idx).find(c => c.name === t);
+    blk.selectCols = info ? info.cols.map(c => info.isCte ? c.name : t + '.' + c.name) : [];
+    blk.joins = []; blk.where = []; blk.subqueries = []; blk.groupBy = []; blk.hiddenGroupCols = []; blk.aggs = []; blk.having = []; blk.exprs = []; blk.windows = [];
+    blk.qualify = { enabled: false, winAlias: '', op: '<=', val: '2' }; blk.orderBy = { col: '', dir: 'DESC' };
+  }
+  addJoin(targetName) {
+    const S = Component.sid, blk = this.blk(), idx = this.bs.activeBlockIdx, ch = this.choices(idx);
+    const target = (targetName && ch.find(c => c.name === targetName)) || ch.find(c => c.name !== blk.table) || ch[0];
+    if (!target) return '';
+    const rel = this.findRel(blk.table, target.name), self = target.name === blk.table, baseRef = S(blk.tableAlias, '') || blk.table;
+    const jAlias = self ? 't' + (blk.joins.length + 2) : '', jRef = jAlias || target.name;
+    const baseInfo = ch.find(c => c.name === blk.table);
+    blk.joins.push({ type: self ? 'LEFT' : 'INNER', table: target.name, alias: jAlias,
+      leftCol: rel ? baseRef + '.' + rel.leftCol : baseRef + '.' + ((baseInfo && baseInfo.cols[0] && baseInfo.cols[0].name) || 'id'),
+      rightCol: rel ? jRef + '.' + rel.rightCol : jRef + '.' + ((target.cols[0] && target.cols[0].name) || 'id') });
+    return jRef;
+  }
+  addSub() {
+    const blk = this.blk(), { avail, choices } = this.availFor(blk, this.bs.activeBlockIdx);
+    const num = avail.find(a => /salary|amount|price|quantity|cnt|views/i.test(a.col)) || avail[0], t0 = choices[0];
+    const subCol = t0 && num ? num.col.split('.').pop() : ((t0 && t0.cols[0] && t0.cols[0].name) || 'id');
+    blk.subqueries.push({ logic: 'AND', mode: 'scalar', col: num ? num.col : '', op: '>', aggFn: 'AVG', subTable: blk.table || (t0 && t0.name) || '', subCol, subWhereCol: '', subWhereOp: '=', subWhereVal: '' });
+  }
+  addHaving() {
+    const blk = this.blk();
+    if (!blk.groupBy.length && !blk.aggs.length) { const { avail } = this.availFor(blk, this.bs.activeBlockIdx); if (avail.length) blk.groupBy.push(avail[0].col); blk.aggs.push({ fn: 'COUNT', col: '*', alias: 'cnt' }); }
+    blk.having.push({ fn: 'COUNT', col: '*', op: '>=', val: '2', logic: 'AND' });
+  }
+  addWin() {
+    const S = Component.sid, blk = this.blk(), { avail } = this.availFor(blk, this.bs.activeBlockIdx);
+    const part = avail[0] ? avail[0].col : '', ord = avail[1] ? avail[1].col : (blk.aggs[0] ? S(blk.aggs[0].alias, 'cnt') : part), n = blk.windows.length + 1;
+    blk.windows.push({ fn: 'RANK', col: '', partitionBy: part, orderByCol: ord, orderByDir: 'DESC', frame: '', alias: n === 1 ? 'rnk' : 'rnk_' + n });
+  }
+  addExpr() {
+    const blk = this.blk(), { avail } = this.availFor(blk, this.bs.activeBlockIdx), first = avail[0] ? avail[0].col : '';
+    const nums = avail.filter(a => /salary|amount|price|quantity|balance|bill|fee|score/i.test(a.col)), slot = blk.exprs.length % 3, n = blk.exprs.length + 1;
+    if (nums.length >= 2 && slot === 2) blk.exprs.push({ kind: 'MATH', leftFn: '', col: nums[0].col, op: '/', rightMode: 'col', rightCol: nums[1].col, round2: true, alias: 'ratio_' + n });
+    else if (nums.length && slot === 0) blk.exprs.push({ kind: 'CASE', col: nums[0].col, op: '>=', thresh: '100', thenVal: 'High', elseVal: 'Standard', alias: 'tier_' + n });
+    else blk.exprs.push({ kind: 'COALESCE', col: first, fallback: 'N/A', alias: 'clean_' + n });
+  }
+  addDate() {
+    const blk = this.blk(), { avail } = this.availFor(blk, this.bs.activeBlockIdx);
+    const admit = avail.find(a => /admit_date$/i.test(a.col)), dis = avail.find(a => /discharge_date$/i.test(a.col)), tcol = avail.find(a => /view_time|tx_time/i.test(a.col)), dcol = avail.find(a => /date|time/i.test(a.col)) || avail[0];
+    if (admit && dis) blk.exprs.push({ kind: 'DATETIME', dtFn: 'DATEDIFF', col: admit.col, col2: dis.col, alias: 'stay_days' });
+    else if (tcol) blk.exprs.push({ kind: 'DATETIME', dtFn: 'HOUR', col: tcol.col, alias: 'hour_of_day' });
+    else if (dcol) blk.exprs.push({ kind: 'DATETIME', dtFn: 'DATE_TRUNC_MONTH', col: dcol.col, alias: 'month_bucket' });
+  }
+  toggleQual() {
+    const blk = this.blk();
+    if (!blk.windows.length) this.addWin();
+    blk.qualify.enabled = !blk.qualify.enabled;
+    if (!blk.qualify.winAlias && blk.windows.length) blk.qualify.winAlias = Component.sid(blk.windows[0].alias, 'rnk');
+  }
+  mut(fn) { fn(); this.setState({ v: this.state.v + 1, pk: '' }); }
+  pk(key, cur, opts, choose, aria) {
+    const open = this.state.pk === key, m = opts.find(o => o[0] === cur);
+    return { label: m ? m[1] : (cur ? String(cur) : '(choose)'), open, aria: aria || 'Choose a value', toggle: () => this.setState({ pk: open ? '' : key }),
+      opts: open ? opts.map(o => ({ label: o[1], cls: o[0] === cur ? 'pko on' : 'pko', pick: () => this.mut(() => choose(o[0])) })) : [] };
+  }
+  // Runs the pasted SQL and the rebuilt SQL side by side, so the message says whether the result is the same.
+  importNote(p, raw, lead) {
+    const notes = (p.warnings || []).slice();
+    const a = this.preview(p.state.dsId, raw), b = this.preview(p.state.dsId, window.VizBuilder.generateSql(p.state));
+    let check = '';
+    if (!a.error && !b.error) {
+      const same = a.total === b.total && JSON.stringify(a.cols) === JSON.stringify(b.cols) && JSON.stringify(a.rows) === JSON.stringify(b.rows);
+      check = same ? 'Same result as your SQL (' + b.total + ' row' + (b.total === 1 ? '' : 's') + ')' : 'Check the result: your SQL gives ' + a.total + ' row(s), the built query gives ' + b.total;
+    } else if (!a.error && b.error) check = 'The built query does not run yet: ' + b.error;
+    else if (a.error) check = 'Your SQL does not run on ' + (p.state.dsId === 'custom' ? 'your data' : ((window.VizDatasets.DATASETS[p.state.dsId] || {}).label || p.state.dsId)) + ': ' + a.error;
+    const parts = [check].concat(notes).filter(Boolean).map(x => String(x).replace(/[.\s]+$/, ''));
+    return { ok: !b.error, text: lead + (parts.length ? '. ' + parts.join('. ') : '') + '.' };
+  }
+  importNow(raw) {
+    const p = window.VizBuilder.parseSqlToBuilderState(raw, this.bs.dsId, this.ctx());
+    if (p && p.state) { this.bs = p.state; this.setState({ importOpen: false, importDraft: raw, importMsg: this.importNote(p, raw, 'Imported into the builder'), v: this.state.v + 1, pk: '', peek: '' }); this.say('SQL imported into the visual builder'); }
+    else this.setState({ importMsg: { ok: false, text: (p && p.error) || 'Could not parse that SQL.' } });
+  }
+  erPick(table, col) {
+    const S = Component.sid, blk = this.blk();
+    this.mut(() => {
+      let ref = null;
+      if (blk.table === table) ref = S(blk.tableAlias, '') || blk.table;
+      else { const j = blk.joins.find(x => x.table === table); if (j) ref = S(j.alias, '') || j.table; }
+      let added = '';
+      if (!ref) { if (!this.choices(this.bs.activeBlockIdx).some(c => c.name === table)) return; ref = this.addJoin(table); added = ' (added a JOIN to ' + table + ')'; }
+      const fq = ref + '.' + col;
+      if (blk.groupBy.length) { if (!blk.groupBy.includes(fq)) blk.groupBy.push(fq); blk.hiddenGroupCols = blk.hiddenGroupCols.filter(x => x !== fq); }
+      else if (!blk.selectCols.includes(fq)) blk.selectCols.push(fq);
+      this._say = 'Added ' + fq + ' to SELECT' + added;
+    });
+    if (this._say) { this.say(this._say); this._say = ''; }
+  }
+
+  renderVals() {
+    const s = this.state, C = Component, S = C.sid, D = window.VizDatasets || { DATASETS: {}, ORDER: [] }, VB = window.VizBuilder;
+    const common = {
+      toast: s.toast, pkOpen: !!s.pk, closePk: () => this.setState({ pk: '' }),
+      onKey: e => { if (e.key === 'Escape' && s.pk) this.setState({ pk: '' }); },
+      onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
+      magMove: e => { const b = e.currentTarget, r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px)'; },
+      magLeave: e => { e.currentTarget.style.transform = ''; },
+      tip1: s.tip === 1, tip2: s.tip === 2, tip3: s.tip === 3, tipcls1: s.tip === 1 ? 'tour-on' : '', tipcls2: s.tip === 2 ? 'tour-on' : '', tipcls3: s.tip === 3 ? 'tour-on' : '',
+      nextTip: () => this.setState({ tip: s.tip + 1 }), endTips: () => { try { window.localStorage.setItem('svs-tip-build', '1'); } catch (e) {} this.setState({ tip: 0 }); }, replayTips: () => this.setState({ tip: 1 }),
+      engineText: s.engineErr ? 'The SQL engine did not start: ' + s.engineErr : (this.SQL ? 'Running on the real SQLite engine' : 'Starting the SQL engine…'), engineColor: s.engineErr ? '#fca5a5' : (this.SQL ? '#6ee7b7' : '#94a0c0')
+    };
+    this.ensureState();
+    if (!this.bs) return Object.assign(common, { dsChips: [], blueprints: [], ctes: [], mainNode: { cls: 'node', name: '…', rows: '', rowsColor: '#94a0c0' }, quick: [], joins: [], wheres: [], subs: [], groupChips: [], aggs: [], havs: [], wins: [], exprs: [], selChips: [], aliasBadges: [], peekChips: [], peek: { show: false }, sqlLines: [], prevCols: [], prevRows: [], prevErr: { show: true, text: 'Loading…' }, importMsg: { show: false }, qual: {} });
+
+    const bs = this.bs, blk = this.blk(), idx = bs.activeBlockIdx, isCte = idx >= 0;
+    const { avail, byName, choices } = this.availFor(blk, idx);
+    const colOpts = avail.map(a => [a.col, a.col]);
+    const aliases = [].concat((blk.exprs || []).map(ex => S(ex.alias, 'expr_val')), (blk.aggs || []).map(a => S(a.alias, 'agg_val')), (blk.windows || []).map(w => S(w.alias, 'win_val')));
+    const aliasOpts = aliases.map(a => [a, a]);
+    const K = (p) => 'b' + idx + ':' + p;
+    const mut = fn => () => this.mut(fn);
+    const typ = (fn) => e => { fn(e.target.value); this.setState({ v: s.v + 1 }); };
+
+    // dataset chips
+    const userT = this.SQL && this.userSql() ? this.tables('custom') : [];
+    const dsIds = D.ORDER.concat(userT.length ? ['custom'] : []);
+    const dsChips = dsIds.map(id => { const on = bs.dsId === id, d = D.DATASETS[id] || {}; return { label: id === 'custom' ? 'Your data' : d.label, desc: id === 'custom' ? userT.map(t => t.name).join(', ') : d.desc, color: C.DS_COLOR[id] || '#818cf8', on, cls: on ? 'btn on' : 'btn',
+      pick: () => { this.bs = VB.createBlankState(id, this.ctx()); this.setState({ v: s.v + 1, pk: '', peek: '', importMsg: null, scope: 'full' }); } }; });
+    const blueprints = VB.BLUEPRINTS.map(b => ({ label: b.label, desc: b.desc, dsLabel: (D.DATASETS[b.dsId] || {}).label || b.dsId, color: C.DS_COLOR[b.dsId] || '#818cf8',
+      pick: () => { this.bs = JSON.parse(JSON.stringify(b.state)); this.setState({ v: s.v + 1, pk: '', peek: '', importMsg: null, scope: 'full' }); this.say('Loaded blueprint: ' + b.label); } }));
+
+    // pipeline
+    const genFull = VB.generateSql(bs);
+    const cnt = r => r.error ? 'err' : r.total + ' rows';
+    const ctes = bs.ctes.map((cte, i) => { const r = this.preview(bs.dsId, VB.generateActiveCtePreviewSql(bs, i)), on = idx === i; return { tag: 'CTE ' + (i + 1), name: S(cte.name, 'cte_' + (i + 1)), rows: cnt(r), rowsColor: r.error ? '#fca5a5' : '#6ee7b7', on, cls: on ? 'node on' : 'node',
+      del: mut(() => { const rem = S(bs.ctes[i].name, 'cte_' + (i + 1)); bs.ctes.splice(i, 1); if (bs.main.table === rem) { const t = this.tables(bs.dsId); this.resetTable(bs.main, t[0] ? t[0].name : '', -1); } bs.activeBlockIdx = -1; }) }; });
+    const mainR = this.preview(bs.dsId, genFull);
+    const mainNode = { name: bs.main.table || 'Query', rows: cnt(mainR), rowsColor: mainR.error ? '#fca5a5' : '#6ee7b7', on: idx === -1, cls: idx === -1 ? 'node on' : 'node', pick: () => { bs.activeBlockIdx = -1; this.setState({ v: s.v + 1, pk: '', peek: '' }); } };
+    const addCte = () => { this.mut(() => { const t = this.tables(bs.dsId), ch = t.find(x => x.name === bs.main.table) || t[0], ft = ch ? ch.name : ''; const nb = VB.emptyBlock(ft); nb.name = 'step_' + (bs.ctes.length + 1); nb.selectCols = ch ? ch.cols.map(c => ft + '.' + c.name) : []; bs.ctes.push(nb); bs.activeBlockIdx = bs.ctes.length - 1; }); this.setState({ scope: 'full' }); };
+
+    // quick-add bar
+    const q = (label, on, fn) => ({ label, cls: on ? 'btn on' : 'btn', go: mut(fn) });
+    const hasQual = !!(blk.qualify && blk.qualify.enabled), hasSet = !!(bs.setOp && bs.setOp.enabled);
+    const quick = [q('+ JOIN', blk.joins.length > 0, () => this.addJoin()), q('+ Subquery', blk.subqueries.length > 0, () => this.addSub()), q('+ HAVING', blk.having.length > 0, () => this.addHaving()), q('+ Window OVER()', blk.windows.length > 0, () => this.addWin()), q('+ Expr / Math / CASE', blk.exprs.length > 0, () => this.addExpr()), q('+ Date / Time', false, () => this.addDate()), q('+ QUALIFY', hasQual, () => this.toggleQual())];
+    if (!isCte) quick.push(q('+ UNION / Set Op', hasSet, () => { bs.setOp.enabled = !bs.setOp.enabled; if (bs.setOp.enabled && !bs.setOp.table) bs.setOp.table = blk.table; }));
+
+    // FROM
+    const fromPk = this.pk(K('from'), blk.table, choices.map(c => [c.name, (c.isCte ? '[CTE] ' : '') + c.name + (c.rows != null ? ' (' + c.rows + ' rows)' : ' (upstream)')]), v => this.resetTable(blk, v, idx), 'Source table');
+    const renameBase = (val) => { const o = S(blk.tableAlias, '') || blk.table; blk.tableAlias = val; const n = S(blk.tableAlias, '') || blk.table; VB.renameQualifierInBlock(blk, o, n); };
+
+    // JOIN
+    const joins = blk.joins.map((j, i) => {
+      const ji = byName[j.table] || choices[0], jRef = S(j.alias, '') || j.table;
+      const rename = val => { const o = S(j.alias, '') || j.table; j.alias = val; const n = S(j.alias, '') || j.table; VB.renameQualifierInBlock(blk, o, n); };
+      const rawL = j.leftCol, leftCur = (avail.find(a => a.col === rawL || a.col.split('.').pop() === rawL) || {}).col || rawL;
+      const rOpts = (ji ? ji.cols : []).map(c => [jRef + '.' + c.name, jRef + '.' + c.name]);
+      const rightCur = (rOpts.find(o => o[0] === j.rightCol || o[0].split('.').pop() === j.rightCol) || [j.rightCol])[0];
+      return {
+        type: this.pk(K('jt' + i), ['LEFT', 'RIGHT', 'FULL', 'CROSS'].indexOf(j.type) >= 0 ? j.type : 'INNER', [['INNER', 'INNER JOIN'], ['LEFT', 'LEFT JOIN'], ['RIGHT', 'RIGHT JOIN'], ['FULL', 'FULL JOIN'], ['CROSS', 'CROSS JOIN']], v => { j.type = v; }, 'Join type'),
+        showPair: j.type !== 'CROSS' && !j.onRaw, isOnRaw: j.type !== 'CROSS' && !!j.onRaw, onRaw: j.onRaw || '', typeOnRaw: typ(v => { j.onRaw = v; }),
+        showExtra: j.type !== 'CROSS' && !j.onRaw && !!(j.extraOn && String(j.extraOn).length), extraOn: j.extraOn || '', typeExtra: typ(v => { j.extraOn = v; }),
+        table: this.pk(K('jtb' + i), j.table, choices.map(c => [c.name, (c.isCte ? '[CTE] ' : '') + c.name]), v => {
+          j.table = v; const rel = this.findRel(blk.table, v), baseRef = S(blk.tableAlias, '') || blk.table; j.alias = v === blk.table ? (j.alias || 't' + (i + 2)) : ''; const r2 = j.alias || v;
+          if (rel) { j.leftCol = baseRef + '.' + rel.leftCol; j.rightCol = r2 + '.' + rel.rightCol; } else { const inf = choices.find(c => c.name === v); j.rightCol = r2 + '.' + ((inf && inf.cols[0] && inf.cols[0].name) || 'id'); }
+        }, 'Join table'),
+        alias: j.alias || '', typeAlias: typ(rename), blurAlias: e => { rename(String(e.target.value).trim()); this.setState({ v: s.v + 1 }); },
+        left: this.pk(K('jl' + i), leftCur, colOpts, v => { j.leftCol = v; }, 'Left join column'),
+        right: this.pk(K('jr' + i), rightCur, rOpts, v => { j.rightCol = v; }, 'Right join column'),
+        del: mut(() => blk.joins.splice(i, 1))
+      };
+    });
+
+    // WHERE + subqueries
+    const wheres = blk.where.map((w, i) => ({
+      isRaw: w.raw != null, isPicked: w.raw == null, raw: w.raw || '', typeRaw: typ(v => { w.raw = v; }),
+      showLogic: i > 0, logic: this.pk(K('wl' + i), w.logic === 'OR' ? 'OR' : 'AND', C.same(['AND', 'OR']), v => { w.logic = v; }, 'AND or OR'),
+      col: this.pk(K('wc' + i), w.col, colOpts, v => { w.col = v; }, 'Filter column'),
+      op: this.pk(K('wo' + i), w.op, C.same(C.WHERE_OPS), v => { w.op = v; }, 'Filter operator'),
+      showVal: w.op !== 'IS NULL' && w.op !== 'IS NOT NULL', val: w.val == null ? '' : String(w.val), typeVal: typ(v => { w.val = v; }), del: mut(() => blk.where.splice(i, 1))
+    }));
+    const subs = blk.subqueries.map((sq, i) => {
+      const si = byName[sq.subTable] || choices[0];
+      return {
+        col: this.pk(K('sc' + i), sq.col, colOpts, v => { sq.col = v; }, 'Outer column'),
+        op: this.pk(K('so' + i), sq.op, C.same(C.SUB_OPS), v => { sq.op = v; sq.mode = (v === 'IN' || v === 'NOT IN') ? 'in' : (v === 'EXISTS' || v === 'NOT EXISTS' ? 'exists' : 'scalar'); }, 'Subquery operator'),
+        showAgg: ['IN', 'NOT IN', 'EXISTS', 'NOT EXISTS'].indexOf(sq.op) < 0,
+        agg: this.pk(K('sa' + i), sq.aggFn || 'AVG', C.same(C.SUB_AGG), v => { sq.aggFn = v; }, 'Subquery aggregate'),
+        tbl: this.pk(K('st' + i), sq.subTable, choices.map(c => [c.name, c.name]), v => { sq.subTable = v; const inf = choices.find(c => c.name === v); if (inf && inf.cols.length) sq.subCol = inf.cols[0].name; }, 'Subquery table'),
+        scol: this.pk(K('ss' + i), sq.subCol, (si ? si.cols : []).map(c => [c.name, c.name]), v => { sq.subCol = v; }, 'Subquery column'),
+        del: mut(() => blk.subqueries.splice(i, 1))
+      };
+    });
+
+    // GROUP BY / aggregates / HAVING
+    const groupChips = avail.map(a => { const on = blk.groupBy.includes(a.col); return { label: a.col.split('.').pop(), title: a.col, on, cls: on ? 'chip on' : 'chip', toggle: mut(() => { if (on) { blk.groupBy = blk.groupBy.filter(x => x !== a.col); blk.hiddenGroupCols = blk.hiddenGroupCols.filter(x => x !== a.col); } else blk.groupBy.push(a.col); }) }; });
+    const starOpts = [['*', '* (all rows)']].concat(colOpts);
+    const aggs = blk.aggs.map((a, i) => ({ fn: this.pk(K('af' + i), a.fn, C.same(C.AGG_FNS), v => { a.fn = v; }, 'Aggregate function'), col: this.pk(K('ac' + i), a.col, starOpts, v => { a.col = v; }, 'Aggregate column'), alias: a.alias || '', typeAlias: typ(v => { a.alias = v; }), del: mut(() => blk.aggs.splice(i, 1)) }));
+    const havs = blk.having.map((h, i) => ({ isRaw: h.raw != null, isPicked: h.raw == null, raw: h.raw || '', typeRaw: typ(v => { h.raw = v; }), fn: this.pk(K('hf' + i), h.fn, C.same(C.AGG_FNS), v => { h.fn = v; }, 'HAVING function'), col: this.pk(K('hc' + i), h.col, [['*', '*']].concat(colOpts), v => { h.col = v; }, 'HAVING column'), op: this.pk(K('ho' + i), h.op, C.same(C.HAV_OPS), v => { h.op = v; }, 'HAVING operator'), val: h.val == null ? '' : String(h.val), typeVal: typ(v => { h.val = v; }), del: mut(() => blk.having.splice(i, 1)) }));
+
+    // windows + QUALIFY
+    const winColOpts = colOpts.concat(aliasOpts);
+    const wins = blk.windows.map((w, i) => ({
+      fn: this.pk(K('wf' + i), w.fn, C.same(C.WIN_FNS), v => { w.fn = v; if (!w.col) w.col = '*'; }, 'Window function'),
+      showCol: ['RANK', 'DENSE_RANK', 'ROW_NUMBER'].indexOf(w.fn) < 0,
+      col: this.pk(K('wm' + i), w.col, winColOpts, v => { w.col = v; }, 'Window column'),
+      part: this.pk(K('wp' + i), w.partitionBy || '', [['', '(Entire Result)']].concat(colOpts), v => { w.partitionBy = v; }, 'Partition by'),
+      ord: this.pk(K('wo' + i), w.orderByCol || '', [['', '(None)']].concat(winColOpts), v => { w.orderByCol = v; }, 'Window order'),
+      dir: this.pk(K('wd' + i), w.orderByDir === 'ASC' ? 'ASC' : 'DESC', C.same(['DESC', 'ASC']), v => { w.orderByDir = v; }, 'Window sort direction'),
+      alias: w.alias || '', typeAlias: typ(v => { w.alias = v; }),
+      del: mut(() => { blk.windows.splice(i, 1); if (!blk.windows.length) blk.qualify.enabled = false; })
+    }));
+    const qual = { alias: this.pk(K('qa'), blk.qualify.winAlias, blk.windows.map(w => [S(w.alias, 'rnk'), S(w.alias, 'rnk')]), v => { blk.qualify.winAlias = v; }, 'QUALIFY window'), op: this.pk(K('qo'), blk.qualify.op, C.same(C.QUAL_OPS), v => { blk.qualify.op = v; }, 'QUALIFY operator'), val: blk.qualify.val == null ? '' : String(blk.qualify.val), typeVal: typ(v => { blk.qualify.val = v; }) };
+
+    // expressions
+    const exprs = blk.exprs.map((ex, i) => {
+      const kind = ex.kind || 'CASE', dt = ex.dtFn || 'DATE_TRUNC_MONTH';
+      return {
+        kind: this.pk(K('xk' + i), kind, C.EX_KINDS, v => {
+          ex.kind = v; if (!ex.col && avail[0]) ex.col = avail[0].col;
+          if (v === 'MATH' && !ex.op) { ex.op = '/'; ex.rightMode = 'col'; ex.rightCol = ex.col; ex.round2 = true; }
+          if (v === 'DATETIME' && !ex.dtFn) { const dc = avail.find(a => /date|time/i.test(a.col)); if (dc) ex.col = dc.col; ex.dtFn = 'DATE_TRUNC_MONTH'; ex.col2 = ex.col; ex.dtNum = 7; }
+          if (v === 'CUSTOM' && !ex.raw) ex.raw = ex.col || '*';
+        }, 'Expression kind'),
+        isCase: kind === 'CASE', isCoal: kind === 'COALESCE', isMath: kind === 'MATH', isDt: kind === 'DATETIME', isCustom: kind === 'CUSTOM',
+        col: this.pk(K('xc' + i), ex.col, colOpts, v => { ex.col = v; }, 'Expression column'),
+        cop: this.pk(K('xo' + i), ex.op, C.same(C.CASE_OPS), v => { ex.op = v; }, 'CASE operator'),
+        thresh: ex.thresh == null ? '' : String(ex.thresh), typeThresh: typ(v => { ex.thresh = v; }),
+        thenVal: ex.thenVal == null ? '' : String(ex.thenVal), typeThen: typ(v => { ex.thenVal = v; }),
+        elseVal: ex.elseVal == null ? '' : String(ex.elseVal), typeElse: typ(v => { ex.elseVal = v; }),
+        fb: ex.fallback == null ? '' : String(ex.fallback), typeFb: typ(v => { ex.fallback = v; }),
+        lfn: this.pk(K('xl' + i), ex.leftFn || '', C.MATH_L, v => { ex.leftFn = v; }, 'Left function'),
+        mop: this.pk(K('xm' + i), ex.op || '/', C.same(C.MATH_OPS), v => { ex.op = v; }, 'Math operator'),
+        rmode: this.pk(K('xr' + i), ex.rightMode === 'val' ? 'val' : 'col', [['col', 'Column'], ['val', 'Number']], v => { ex.rightMode = v; }, 'Right side'),
+        rIsVal: ex.rightMode === 'val', rIsCol: ex.rightMode !== 'val',
+        rval: ex.rightVal != null ? String(ex.rightVal) : '1', typeRval: typ(v => { ex.rightVal = v; }),
+        rcol: this.pk(K('xrc' + i), ex.rightCol || ex.col, colOpts, v => { ex.rightCol = v; }, 'Right column'),
+        dtfn: this.pk(K('xd' + i), dt, C.DT_FNS, v => { ex.dtFn = v; }, 'Date function'),
+        isDiff: dt === 'DATEDIFF', isAdd: dt === 'DATE_ADD_DAYS',
+        col2: this.pk(K('xc2' + i), ex.col2 || ex.col, colOpts, v => { ex.col2 = v; }, 'End date column'),
+        dtNum: ex.dtNum != null ? String(ex.dtNum) : '7', typeDtNum: typ(v => { ex.dtNum = Number(v || 0); }),
+        raw: ex.raw || '', typeRaw: typ(v => { ex.raw = v; }),
+        alias: ex.alias || '', typeAlias: typ(v => { ex.alias = v; }),
+        del: mut(() => blk.exprs.splice(i, 1))
+      };
+    });
+
+    // SELECT
+    const grouped = blk.groupBy.length > 0;
+    const selChips = grouped
+      ? avail.map(a => { const short = a.col.split('.').pop(); if (blk.groupBy.includes(a.col)) { const vis = !blk.hiddenGroupCols.includes(a.col); return { label: short, title: a.col + ' (in GROUP BY)', on: vis, cls: vis ? 'chip on' : 'chip', toggle: mut(() => { if (vis) blk.hiddenGroupCols.push(a.col); else blk.hiddenGroupCols = blk.hiddenGroupCols.filter(x => x !== a.col); }) }; }
+          return { label: short, title: 'Not in GROUP BY: click to add it to GROUP BY so it can be selected', on: false, cls: 'chip dash', toggle: mut(() => { if (!blk.groupBy.includes(a.col)) blk.groupBy.push(a.col); }) }; })
+      : avail.map(a => { const on = blk.selectCols.includes(a.col); return { label: a.col.split('.').pop(), title: a.col, on, cls: on ? 'chip on' : 'chip', toggle: mut(() => { if (on) { if (blk.selectCols.length > 1 || blk.aggs.length || blk.exprs.length || blk.windows.length) blk.selectCols = blk.selectCols.filter(x => x !== a.col); } else blk.selectCols.push(a.col); }) }; });
+
+    // ORDER / LIMIT / set op
+    const ordCol = this.pk(K('oc'), blk.orderBy.col || '', [['', 'No sort']].concat(colOpts, aliasOpts), v => { blk.orderBy.col = v; }, 'Sort column');
+    const ordDir = this.pk(K('od'), blk.orderBy.dir === 'ASC' ? 'ASC' : 'DESC', C.same(['DESC', 'ASC']), v => { blk.orderBy.dir = v; }, 'Sort direction');
+    const setOp = this.pk('setop', bs.setOp.op, C.same(C.SET_OPS), v => { bs.setOp.op = v; }, 'Set operation');
+    const setTbl = this.pk('settbl', bs.setOp.table, choices.map(c => [c.name, c.name]), v => { bs.setOp.table = v; }, 'Set operation table');
+
+    // ER diagram + peek
+    const isCustom = bs.dsId === 'custom', refMap = {};
+    refMap[S(blk.tableAlias, '') || blk.table] = blk.table; blk.joins.forEach(j => { refMap[S(j.alias, '') || j.table] = j.table; });
+    const used = new Set(), mark = c => { if (!c || c === '*') return; const p = String(c).split('.'); if (p.length === 2 && refMap[p[0]]) used.add(refMap[p[0]] + '.' + p[1]); else if (p.length === 1) used.add(blk.table + '.' + p[0]); };
+    (grouped ? blk.groupBy.filter(g => !blk.hiddenGroupCols.includes(g)) : blk.selectCols).forEach(mark);
+    blk.where.forEach(w => mark(w.col)); blk.joins.forEach(j => { mark(j.leftCol); mark(j.rightCol); }); blk.aggs.forEach(a => mark(a.col)); mark(blk.orderBy.col);
+    const dsTables = this.tables(bs.dsId);
+    let peek = { show: false, cols: [], rows: [] };
+    if (s.peek && this.SQL) { const r = this.engine(bs.dsId).run('SELECT * FROM "' + s.peek.replace(/"/g, '""') + '" LIMIT 50'); if (!r.error) peek = { show: true, cols: r.cols, rows: r.rows.map(row => row.map(C.cell)) }; }
+    const dsLabel = isCustom ? 'Your data' : ((D.DATASETS[bs.dsId] || {}).label || bs.dsId);
+
+    // preview
+    const showCte = isCte && s.scope === 'cte';
+    const sql = showCte ? VB.generateActiveCtePreviewSql(bs, idx) : genFull;
+    const pr = showCte ? this.preview(bs.dsId, sql) : mainR;
+    const msg = s.importMsg;
+
+    return Object.assign(common, {
+      dsChips, blueprints, importOpen: s.importOpen, importCls: s.importOpen ? 'btn on' : 'btn', importDraft: s.importDraft,
+      toggleImport: () => this.setState({ importOpen: !s.importOpen, importDraft: !s.importOpen && !s.importDraft ? genFull : s.importDraft, pk: '' }),
+      resetBlank: () => { this.bs = VB.createBlankState(bs.dsId, this.ctx()); this.setState({ v: s.v + 1, pk: '', importMsg: null, scope: 'full' }); },
+      typeImport: e => this.setState({ importDraft: e.target.value }),
+      pullViz: () => { const t = this.lastViz(); if (t) this.setState({ importDraft: t, importMsg: null }); else this.setState({ importMsg: { ok: false, text: 'Nothing to pull yet. Run a query in Visualize first.' } }); },
+      doImport: () => this.importNow(s.importDraft),
+      importMsg: msg ? { show: true, text: msg.text, color: msg.ok ? '#3b5bdb' : '#7f1d1d', bg: msg.ok ? 'rgba(59,91,219,.12)' : 'rgba(248,113,113,.08)' } : { show: false, text: '', color: '', bg: '' },
+      dismissMsg: () => this.setState({ importMsg: null }),
+      ctes: ctes.map((n, i) => Object.assign(n, { pick: () => { bs.activeBlockIdx = i; this.setState({ v: s.v + 1, pk: '', peek: '' }); } })),
+      mainNode, addCte,
+      editingLabel: isCte ? 'Editing CTE: ' + S(blk.name, 'cte_' + (idx + 1)) : 'Editing main query', quick,
+      isCte, isMain: !isCte, cteName: blk.name || '', typeCteName: typ(v => { blk.name = v; }),
+      fromPk, aliasVal: blk.tableAlias || '', hasAlias: !!blk.tableAlias, typeAlias: typ(renameBase),
+      blurAlias: e => { renameBase(String(e.target.value).trim()); this.setState({ v: s.v + 1 }); },
+      clearAlias: mut(() => { const o = S(blk.tableAlias, '') || blk.table; blk.tableAlias = ''; VB.renameQualifierInBlock(blk, o, blk.table); }),
+      joins, noJoins: !joins.length, addJoin: mut(() => this.addJoin()),
+      wheres, subs, noWhere: !wheres.length && !subs.length,
+      addWhere: mut(() => blk.where.push({ col: avail[0] ? avail[0].col : '', op: '=', val: '', logic: 'AND' })), addSub: mut(() => this.addSub()),
+      groupChips, aggs, havs, addAgg: mut(() => blk.aggs.push({ fn: 'COUNT', col: '*', alias: 'cnt_' + (blk.aggs.length + 1) })), addHaving: mut(() => this.addHaving()),
+      showWin: blk.windows.length > 0 || hasQual, wins, addWin: mut(() => this.addWin()), qualCls: hasQual ? 'btn on' : 'btn', qualLabel: hasQual ? 'QUALIFY: ON' : '+ QUALIFY', toggleQual: mut(() => this.toggleQual()),
+      showQual: hasQual && blk.windows.length > 0, qual,
+      showExpr: blk.exprs.length > 0, exprs, addExpr: mut(() => this.addExpr()), addDate: mut(() => this.addDate()),
+      distinctOn: !!blk.distinct, distinctCls: blk.distinct ? 'btn on' : 'btn', distinctLabel: blk.distinct ? 'DISTINCT: ON' : 'DISTINCT', toggleDistinct: mut(() => { blk.distinct = !blk.distinct; }),
+      selChips, aliasBadges: aliases, grouped,
+      showSet: !isCte && hasSet, setOp, setTbl, rmSet: mut(() => { bs.setOp.enabled = false; }),
+      ordCol, ordDir, limitVal: String(blk.limit || 0), typeLimit: typ(v => { blk.limit = Math.max(0, Number(v || 0)); }),
+      hasSort: !!blk.orderBy.col, ordMore: blk.orderBy.more || '', typeOrdMore: typ(v => { blk.orderBy.more = v; }),
+      offsetVal: String(blk.offset || 0), typeOffset: typ(v => { blk.offset = Math.max(0, Math.trunc(Number(v || 0))); }),
+      setIsRaw: !!bs.setOp.raw, setPicked: !bs.setOp.raw, setRaw: bs.setOp.raw || '', typeSetRaw: typ(v => { bs.setOp.raw = v; }),
+      erOpen: s.erOpen, toggleEr: () => this.setState({ erOpen: !s.erOpen }), erToggle: s.erOpen ? 'Hide' : 'Show',
+      erTitle: dsLabel + ' schema & ER diagram · ' + dsTables.length + ' tables', erDs: isCustom ? 'custom' : bs.dsId, erExtra: isCustom ? dsTables : null, erRels: isCustom ? this.inferRels(dsTables) : null,
+      erSel: Array.from(used), erPick: (t, c) => this.erPick(t, c),
+      peekChips: dsTables.map(t => ({ name: t.name, count: t.count, cls: s.peek === t.name ? 'btn on' : 'btn', pick: () => this.setState({ peek: s.peek === t.name ? '' : t.name }) })), peek,
+      showScope: isCte, scopeCls: showCte ? 'btn on' : 'btn', scopeLabel: showCte ? 'Viewing active CTE' : 'Viewing full query', toggleScope: () => this.setState({ scope: s.scope === 'cte' ? 'full' : 'cte' }),
+      copyLabel: 'Copy SQL', copy: () => { try { navigator.clipboard.writeText(genFull); } catch (e) {} this.say('Copied SQL to clipboard'); },
+      toViz: () => { try { window.localStorage.setItem('svs-handoff', JSON.stringify({ sql: genFull, ds: bs.dsId, from: 'Build' })); } catch (e) {} },
+      sqlLines: C.hl(sql),
+      prevKicker: showCte ? 'CTE PREVIEW' : 'LIVE RESULT PREVIEW', prevCount: pr.error ? (this.SQL ? 'error' : '') : pr.total + (pr.total === 1 ? ' row' : ' rows'), prevCountColor: pr.error ? '#fca5a5' : '#6ee7b7',
+      prevErr: { show: !!pr.error, text: pr.error ? pr.error + (pr.detail ? '. ' + pr.detail : '') : '' }, prevOk: !pr.error,
+      prevCols: pr.error ? [] : pr.cols, prevRows: pr.error ? [] : pr.rows.slice(0, 12).map(r => r.map(C.cell)), prevMore: !pr.error && pr.total > 12
+    });
+  }
+}
+</script>
+</body>
+</html>

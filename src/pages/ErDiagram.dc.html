@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ER diagram (Crow's Foot)</title>
+<script src="./support.js"></script>
+<script src="/_blob/577a32f5cde1db0ec4239715b196e95c"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.erc{transition:background .15s}.erc:hover{background:rgba(99,102,241,.22) !important}
+.ert{transition:box-shadow .25s,border-color .25s,transform .25s}
+.erz{transition:background .2s}.erz:hover{background:#1b2340 !important}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #e6e9f5; background: #0d1224; border: 1px solid #1e2640; border-radius: 16px; overflow: hidden">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1e2640">
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #94a0c0">{{heading}}</span>
+    <span style="display: flex; align-items: center; gap: 6px">
+      <span style="font-size: 11px; color: #94a0c0">{{hint}}</span>
+      <button type="button" class="erz" onClick="{{zoomOut}}" aria-label="Zoom out" style="width: 28px; height: 28px; border: 1px solid #2e3858; border-radius: 8px; background: #121829; color: #e6e9f5; cursor: pointer">−</button>
+      <span style="font-size: 11px; color: #94a0c0; min-width: 34px; text-align: center">{{zoomPct}}</span>
+      <button type="button" class="erz" onClick="{{zoomIn}}" aria-label="Zoom in" style="width: 28px; height: 28px; border: 1px solid #2e3858; border-radius: 8px; background: #121829; color: #e6e9f5; cursor: pointer">+</button>
+    </span>
+  </div>
+  <div style="overflow: auto; max-height: {{maxH}}">
+    <div style="width: {{outerW}}px; height: {{outerH}}px; position: relative">
+      <div style="position: absolute; left: 0; top: 0; width: {{W}}px; height: {{H}}px; transform: scale({{zoom}}); transform-origin: 0 0">
+        <svg width="{{W}}" height="{{H}}" style="position: absolute; inset: 0" aria-hidden="true">
+          <sc-for list="{{lines}}" as="l" hint-placeholder-count="4"><path d="{{l.d}}" fill="none" stroke="{{l.c}}" stroke-width="{{l.w}}" stroke-linecap="round" style="transition: stroke .2s"></path></sc-for>
+          <sc-for list="{{rings}}" as="r" hint-placeholder-count="2"><circle cx="{{r.x}}" cy="{{r.y}}" r="3.8" fill="#0d1224" stroke="{{r.c}}" stroke-width="1.6"></circle></sc-for>
+          <sc-for list="{{labels}}" as="t" hint-placeholder-count="2"><text x="{{t.x}}" y="{{t.y}}" text-anchor="middle" font-size="10.5" fill="{{t.c}}" font-family="Inter, sans-serif" style="paint-order: stroke; stroke: #0d1224; stroke-width: 4px">{{t.s}}</text></sc-for>
+        </svg>
+        <sc-for list="{{boxes}}" as="b" hint-placeholder-count="2">
+          <div class="ert" onMouseEnter="{{b.enter}}" onMouseLeave="{{leave}}" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px; background: #121829; border: 1px solid {{b.bd}}; border-radius: 12px; overflow: hidden; box-shadow: {{b.sh}}">
+            <div style="display: flex; justify-content: space-between; align-items: center; height: 38px; padding: 0 12px; background: {{b.head}}; border-bottom: 1px solid #232b45">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700">{{b.name}}</span>
+              <span style="font-size: 11px; color: #94a0c0">{{b.count}}</span>
+            </div>
+            <sc-for list="{{b.cols}}" as="c" hint-placeholder-count="4">
+              <button type="button" class="erc" onClick="{{c.pick}}" title="{{c.tip}}" style="display: flex; align-items: center; gap: 6px; width: 100%; height: 24px; padding: 0 10px; border: 0; background: {{c.bg}}; color: {{c.fg}}; cursor: {{c.cur}}; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+                <span style="width: 22px; flex: none; font-size: 9px; font-weight: 700; color: {{c.kc}}">{{c.key}}</span>
+                <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span>
+                <span style="font-size: 10px; color: #7380a3">{{c.type}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dsId":{"editor":"enum","options":["hr","shop","web","fintech","hospital"],"default":"hr"},"compact":{"editor":"boolean","default":false},"extraTables":{"editor":null},"extraRels":{"editor":null},"selected":{"editor":null},"onPick":{"editor":null},"pickHint":{"editor":null},"$preview":{"width":760,"height":520}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { hover: '', zoom: 1 }; }
+  schema(dsId, extra, extraRels) {
+    const key = dsId + '|' + JSON.stringify(extra || null) + JSON.stringify(extraRels || null);
+    if (this._k === key) return this._s;
+    const DS = (window.VizDatasets && window.VizDatasets.DATASETS) || {};
+    const ds = DS[dsId];
+    let tables = [], rels = [];
+    if (ds) {
+      const re = /CREATE TABLE (\w+) \(([^;]*?)\);/g; let m;
+      while ((m = re.exec(ds.sql))) {
+        const name = m[1];
+        const cols = m[2].split(/,\s*/).map(c => { const p = c.trim().split(/\s+/); return { name: p[0], type: (p[1] || '').toUpperCase(), pk: /PRIMARY KEY/i.test(c) }; });
+        const blk = new RegExp('INSERT INTO ' + name + ' VALUES\\n([\\s\\S]*?);').exec(ds.sql);
+        tables.push({ name, cols, count: blk ? (blk[1].match(/^\s*\(/gm) || []).length : 0 });
+      }
+      rels = (ds.relations || []).slice();
+    }
+    (extra || []).forEach(t => tables.push(t));
+    (extraRels || []).forEach(r => rels.push(r));
+    this._k = key; this._s = { tables, rels };
+    return this._s;
+  }
+  renderVals() {
+    const p = this.props, s = this.state, compact = !!p.compact;
+    const { tables, rels } = this.schema(p.dsId || 'hr', p.extraTables, p.extraRels);
+    const n = tables.length, cw = compact ? 190 : 214, gap = compact ? 84 : 110, rowH = 24, headH = 38, pad = 40;
+    const ncol = n <= 2 ? Math.max(n, 1) : n <= 4 ? 2 : 3;
+    const fk = {}; rels.forEach(r => { fk[r.from] = r.to; });
+    const sel = new Set(p.selected || []);
+    const pos = {}; let y = 24, rowMax = 0;
+    tables.forEach((t, i) => {
+      const c = i % ncol; if (c === 0 && i > 0) { y += rowMax + 56; rowMax = 0; }
+      const h = headH + t.cols.length * rowH + 4; rowMax = Math.max(rowMax, h);
+      pos[t.name] = { x: pad + c * (cw + gap), y, h, t };
+    });
+    const W = pad * 2 + ncol * cw + (ncol - 1) * gap + 30, H = y + rowMax + 30;
+    const colY = (tn, cn) => { const b = pos[tn]; if (!b) return null; const i = b.t.cols.findIndex(c => c.name === cn); return b.y + headH + (i < 0 ? 0 : i) * rowH + rowH / 2; };
+    const lines = [], rings = [], labels = [];
+    const glyph = (bx, by, d, card, col) => {
+      const many = /N/.test(card), zero = /^0/.test(card);
+      if (many) { const tip = bx + d * 11; lines.push({ d: 'M' + bx + ' ' + (by - 6) + ' L' + tip + ' ' + by + ' M' + bx + ' ' + (by + 6) + ' L' + tip + ' ' + by + ' M' + bx + ' ' + by + ' L' + tip + ' ' + by, c: col, w: 1.6 }); }
+      if (!many && !zero) { [6, 11].forEach(o => lines.push({ d: 'M' + (bx + d * o) + ' ' + (by - 6) + ' V' + (by + 6), c: col, w: 1.6 })); return; }
+      if (zero) rings.push({ x: bx + d * (many ? 17 : 14), y: by, c: col });
+      if (!zero || !many) lines.push({ d: 'M' + (bx + d * (many ? 15 : 6)) + ' ' + (by - 6) + ' V' + (by + 6), c: col, w: 1.6 });
+    };
+    rels.forEach(r => {
+      const [ft, fc] = r.from.split('.'), [tt, tc] = r.to.split('.');
+      const A = pos[ft], B = pos[tt]; if (!A || !B) return;
+      const hot = s.hover && (s.hover === ft || s.hover === tt);
+      const col = hot ? '#a5b4fc' : '#4b5a8c', w = hot ? 2.2 : 1.5;
+      const y1 = colY(ft, fc), y2 = colY(tt, tc);
+      let x1, x2, d1, d2;
+      if (A === B || Math.abs(A.x - B.x) < 2) { x1 = A.x + cw; x2 = B.x + cw; d1 = 1; d2 = 1; }
+      else if (A.x < B.x) { x1 = A.x + cw; x2 = B.x; d1 = 1; d2 = -1; }
+      else { x1 = A.x; x2 = B.x + cw; d1 = -1; d2 = 1; }
+      const bend = A === B ? 46 : Math.max(40, Math.abs(x2 - x1) / 2);
+      lines.push({ d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + d1 * bend) + ' ' + y1 + ' ' + (x2 + d2 * bend) + ' ' + y2 + ' ' + x2 + ' ' + y2, c: col, w });
+      glyph(x1, y1, d1, r.fromCard || '0..N', col); glyph(x2, y2, d2, r.toCard || '1', col);
+      if (!compact && r.label) labels.push({ x: ((x1 + x2) / 2 + (A === B ? 40 : 0)).toFixed(0), y: ((y1 + y2) / 2 - 5).toFixed(0), s: r.label, c: hot ? '#c7d2fe' : '#7380a3' });
+    });
+    const boxes = tables.map(t => {
+      const b = pos[t.name], hot = s.hover === t.name;
+      return { name: t.name, x: b.x, y: b.y, w: cw, count: t.count != null ? t.count + ' rows' : '', bd: hot ? '#818cf8' : '#2a3355', sh: hot ? '0 10px 30px rgba(79,70,229,.3)' : 'none', head: hot ? '#1b2448' : '#151c33',
+        enter: () => this.setState({ hover: t.name }),
+        cols: t.cols.map(c => { const q = t.name + '.' + c.name, isFk = !!fk[q], on = sel.has(q);
+          return { name: c.name, type: c.type, key: c.pk ? 'PK' : isFk ? 'FK' : '', kc: c.pk ? '#fcd34d' : '#7dd3fc', bg: on ? 'rgba(52,211,153,.18)' : 'transparent', fg: on ? '#d1fae5' : '#cfd5e8', cur: p.onPick ? 'pointer' : 'default',
+            tip: (c.pk ? 'Primary key. ' : '') + (isFk ? 'Foreign key → ' + fk[q] + '. ' : '') + (p.onPick ? (p.pickHint || 'Click to use this column') : ''),
+            pick: () => { if (p.onPick) p.onPick(t.name, c.name); } }; }) };
+    });
+    const z = s.zoom;
+    return { boxes, lines, rings, labels, W, H, zoom: z, outerW: Math.round(W * z), outerH: Math.round(H * z), zoomPct: Math.round(z * 100) + '%', maxH: compact ? '420px' : '640px',
+      heading: 'ER DIAGRAM · ' + n + ' TABLES · ' + rels.length + ' LINKS', hint: p.onPick ? (p.pickHint || 'Click a column to use it') : 'Hover a table to trace its links',
+      leave: () => this.setState({ hover: '' }), zoomIn: () => this.setState({ zoom: Math.min(1.6, +(z + 0.1).toFixed(2)) }), zoomOut: () => this.setState({ zoom: Math.max(0.5, +(z - 0.1).toFixed(2)) }) };
+  }
+}
+</script>
+</body>
+</html>

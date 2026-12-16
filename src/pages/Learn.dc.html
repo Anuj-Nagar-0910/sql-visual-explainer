@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL Visual Studio — Learn</title>
+<script src="./support.js"></script>
+<script src="/_blob/ef6b7be415d93d12a022ff00b4c51cb3"></script>
+<script src="/_blob/c3aabcecaeabe93e014d5431aa1f22db"></script>
+<script src="/_blob/b452677d56135124b21b7a5ae0948ff9"></script>
+<script src="/_blob/f77595338a78dcb7e37c2247d80578b4"></script>
+<script src="/_blob/577a32f5cde1db0ec4239715b196e95c"></script>
+<script src="/_blob/c0e786be6ded7e36c1616272f99db550"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f19}
+a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}.navl:hover{background:#1b2340;color:#fff !important}
+.svs{--mx:50%;--my:180px;font-family:Inter,system-ui,sans-serif}.svs button,.svs input{font-family:inherit}
+.svs-bg{background:radial-gradient(640px circle at var(--mx) var(--my),rgba(99,102,241,.15),transparent 62%),linear-gradient(rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,#0b0f19}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.hd{font-family:'Space Grotesk',Inter,sans-serif}
+.chip{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}.chip:hover{transform:translateY(-2px);border-color:#6366f1 !important;background:#1b2340 !important}
+.ghost{transition:background .2s,border-color .2s,color .2s}.ghost:hover{background:#1b2340 !important;border-color:#4f46e5 !important;color:#fff !important}
+.mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.mag:hover{box-shadow:0 0 0 6px rgba(99,102,241,.22),0 12px 30px rgba(99,102,241,.45)}
+@media (min-width:1000px){.stick{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}}
+.tour-on{position:relative;z-index:50;box-shadow:0 0 0 3px #818cf8,0 0 0 9999px rgba(4,6,14,.74) !important;border-radius:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes rise2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.rise2{animation:rise2 .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fall{to{transform:translateY(26px) rotate(24deg);opacity:.2}}@keyframes fall2{to{transform:translateY(26px) rotate(24deg);opacity:.2}}.drop{animation:fall .9s .6s cubic-bezier(.55,0,.85,.35) both;box-shadow:0 0 0 2px #f87171}.drop2{animation:fall2 .9s .6s cubic-bezier(.55,0,.85,.35) both;box-shadow:0 0 0 2px #f87171}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(129,140,248,.5)}50%{box-shadow:0 0 0 7px rgba(129,140,248,0)}}.pulse{animation:pulse 2.2s infinite}
+.flip{transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}.tilt{transition:transform .15s ease-out}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}.t th,.t td{padding:7px 10px;border-bottom:1px solid #1e2640;text-align:left;font-size:12px;white-space:nowrap}.t tbody tr:last-child td{border-bottom:0}
+@media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
+
+  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
+      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
+    </a>
+    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
+      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Learn <span style="font-size: 12px; opacity: .8">51</span></span>
+      <a href="Main.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Visualize</a>
+      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
+      <a href="Build.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Build</a>
+      <a href="Data.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Data</a>
+    </nav>
+    <button type="button" class="ghost" onClick="{{replayTips}}" aria-label="Show tips for this page" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
+  </header>
+
+  <main style="max-width: 1240px; margin: 16px auto 0">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px">
+      <div class="rise" style="flex: 1 1 520px">
+        <h1 class="hd" style="font-size: 46px; line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 12px">SQL Concept Atlas</h1>
+        <p style="font-size: 17px; line-height: 1.6; color: #b4bdd6; margin: 0; max-width: 620px">51 lessons in 10 topics. Each one shows the idea as a diagram, the syntax pattern, the common trap, a live example on real tables, and the ER diagram of the tables it uses.</p>
+      </div>
+      <div class="rise" style="display: flex; align-items: center; gap: 18px; padding: 16px 20px; background: rgba(16,22,42,.92); border: 1px solid #2a3355; border-radius: 18px">
+        <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="28" fill="none" stroke="#232b45" stroke-width="7"></circle><circle cx="34" cy="34" r="28" fill="none" stroke="#818cf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{bigDash}}" transform="rotate(-90 34 34)" style="transition: stroke-dasharray .6s"></circle></svg>
+        <div>
+          <div class="hd" style="font-size: 24px; font-weight: 700">{{doneCount}} <span style="font-size: 15px; color: #94a0c0; font-weight: 500">of 51 learned</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+            <button type="button" class="mag" onClick="{{continueNext}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="min-height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: #4f46e5; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer">Continue →</button>
+            <button type="button" class="ghost" onClick="{{toggleReview}}" style="min-height: 38px; padding: 0 14px; border: 1px solid #2e3858; border-radius: 10px; background: transparent; color: #cfd5e8; font-size: 13px; cursor: pointer">{{reviewLabel}}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="{{tip1cls}}" aria-label="Learning path" style="flex: 999 1 540px; min-width: 0; position: relative">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px">
+          <label style="flex: 1 1 260px; display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 46px; background: rgba(16,22,42,.92); border: 1px solid #2a3355; border-radius: 12px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a0c0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+            <input type="text" value="{{q}}" onChange="{{typeQ}}" placeholder="Search 51 concepts: NULL, JOIN, RANK…" aria-label="Search concepts" style="flex: 1; background: transparent; border: 0; outline: none; color: #e6e9f5; font-size: 15px">
+          </label>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+            <sc-for list="{{topicFilters}}" as="tf" hint-placeholder-count="4">
+              <button type="button" class="ghost" onClick="{{tf.pick}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{tf.bg}}; border: 1px solid {{tf.bd}}; color: {{tf.fg}}">{{tf.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="position: relative">
+          <div aria-hidden="true" style="position: absolute; left: 25px; top: 26px; bottom: 26px; width: 2px; background: #2a3355"></div>
+          <sc-for list="{{topics}}" as="t" hint-placeholder-count="10">
+            <div style="display: flex; gap: 16px; padding: 10px 0 18px; position: relative">
+              <svg width="52" height="52" viewBox="0 0 52 52" style="flex: none; background: #0b0f19; border-radius: 50%" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="#121829" stroke="#232b45" stroke-width="5"></circle><circle cx="26" cy="26" r="20" fill="none" stroke="{{t.color}}" stroke-width="5" stroke-linecap="round" stroke-dasharray="{{t.dash}}" transform="rotate(-90 26 26)"></circle><text x="26" y="30.5" text-anchor="middle" font-size="12" font-weight="700" fill="#e6e9f5" font-family="Inter, sans-serif">{{t.num}}</text></svg>
+              <div style="flex: 1; min-width: 0">
+                <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px">
+                  <h2 class="hd" style="margin: 0; font-size: 19px">{{t.title}}</h2>
+                  <span style="font-size: 12px; color: #94a0c0">{{t.doneN}}/{{t.total}} learned</span>
+                </div>
+                <p style="margin: 4px 0 10px; font-size: 13px; color: #94a0c0; line-height: 1.5">{{t.desc}}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-for list="{{t.items}}" as="c" hint-placeholder-count="5">
+                    <button type="button" class="chip" onClick="{{c.pick}}" style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 8px; border-radius: 999px; font-size: 13px; text-align: left; cursor: pointer; background: {{c.bg}}; border: 1px solid {{c.bd}}; color: {{c.fg}}">
+                      <span class="{{c.pulse}}" style="display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; flex: none; background: {{c.dotBg}}; border: 2px solid {{c.dotBd}}">
+                        <sc-if value="{{c.done}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0b0f19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+                      </span>{{c.title}}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}"><p style="color: #94a0c0; padding-left: 68px">No concept matches “{{q}}”.</p></sc-if>
+        </div>
+        <sc-if value="{{tip1}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; top: 70px; right: 12px; z-index: 60; width: 340px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 1 OF 2</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Your learning path</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">51 concepts in 10 topics, easiest first. A ticked circle means learned, and each ring fills as you finish a topic. Search or filter by topic.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTips}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip</button><button type="button" onClick="{{nextTip}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <aside class="stick {{tip2cls}}" aria-label="Lesson" style="flex: 1 1 460px; min-width: 0; align-self: flex-start">
+        <sc-if value="{{lessonView}}" hint-placeholder-val="{{ true }}">
+          <div class="{{riseCls}}" style="background: rgba(16,22,42,.97); border: 1px solid #2a3355; border-radius: 20px; padding: 22px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em; color: {{cur.color}}">{{cur.topicTitle}}</span>
+              <span style="display: flex; align-items: center; gap: 6px">
+                <button type="button" class="ghost" onClick="{{prevLesson}}" aria-label="Previous lesson" style="width: 30px; height: 30px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #cfd5e8; cursor: pointer">‹</button>
+                <span style="font-size: 12px; color: #94a0c0">{{cur.no}} / 51</span>
+                <button type="button" class="ghost" onClick="{{nextLesson}}" aria-label="Next lesson" style="width: 30px; height: 30px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #cfd5e8; cursor: pointer">›</button>
+              </span>
+            </div>
+            <h2 class="hd" style="font-size: 25px; line-height: 1.2; margin: 10px 0 8px">{{cur.title}}</h2>
+            <p style="font-size: 15px; line-height: 1.6; color: #cfd5e8; margin: 0 0 16px">{{cur.tagline}}</p>
+
+            <div style="background: #0d1224; border: 1px solid #1e2640; border-radius: 14px; padding: 18px 14px; margin-bottom: 14px">
+              <sc-if value="{{dg.flow}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px">
+                  <sc-for list="{{dg.items}}" as="it" hint-placeholder-count="5"><span class="{{it.cls}}" style="display: flex; align-items: center; gap: 6px; animation-delay: {{it.delay}}"><span class="mono" style="padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(99,102,241,.18); border: 1px solid #4f46e5; color: #c7d2fe">{{it.s}}</span><span style="color: #4b5578; font-size: 13px">{{it.arrow}}</span></span></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{dg.transform}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px">
+                  <span class="mono {{riseCls}}" style="padding: 8px 12px; border-radius: 10px; font-size: 13px; background: #121829; border: 1px solid #2e3858">{{dg.left}}</span>
+                  <span class="mono {{riseCls}}" style="font-size: 12px; font-weight: 700; color: #a5b4fc; animation-delay: .2s">{{dg.mid}} →</span>
+                  <span class="mono {{riseCls}}" style="padding: 8px 12px; border-radius: 10px; font-size: 13px; background: rgba(52,211,153,.14); border: 1px solid #34d399; color: #d1fae5; animation-delay: .4s">{{dg.right}}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{dg.compare}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px">
+                  <span class="{{riseCls}}" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; background: {{dg.lbg}}; border: 1px solid {{dg.lbd}}">{{dg.left}}</span>
+                  <span style="color: #94a0c0">vs</span>
+                  <span class="{{riseCls}}" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; background: {{dg.rbg}}; border: 1px solid {{dg.rbd}}; animation-delay: .25s">{{dg.right}}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{dg.truth}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; justify-content: center; gap: 9px; min-height: 46px; align-items: center"><sc-for list="{{dg.dots}}" as="d" hint-placeholder-count="8"><span class="{{d.cls}}" style="width: 16px; height: 16px; border-radius: 50%; background: {{d.c}}"></span></sc-for></div>
+                <div style="display: flex; justify-content: center; gap: 18px; font-size: 12px; margin-top: 6px"><span style="color: #6ee7b7">● {{dg.kept}}</span><span style="color: #fca5a5">● {{dg.dropped}}</span></div>
+              </sc-if>
+              <sc-if value="{{dg.venn}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+                  <svg width="200" height="110" viewBox="0 0 200 110" aria-hidden="true"><defs><clipPath id="vennL"><circle cx="78" cy="55" r="46"></circle></clipPath></defs>
+                    <circle cx="78" cy="55" r="46" fill="{{dg.lf}}" stroke="#818cf8" stroke-width="2"></circle>
+                    <circle cx="122" cy="55" r="46" fill="{{dg.rf}}" stroke="#fb923c" stroke-width="2"></circle>
+                    <circle cx="122" cy="55" r="46" fill="{{dg.mf}}" clip-path="url(#vennL)"></circle>
+                    <text x="52" y="59" font-size="12" fill="#e6e9f5" font-family="Inter">A</text><text x="142" y="59" font-size="12" fill="#e6e9f5" font-family="Inter">B</text>
+                  </svg>
+                  <span class="mono" style="font-size: 12px; color: #c7d2fe">{{dg.joinType}} JOIN keeps the shaded part</span>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #94a0c0; margin-bottom: 6px">SYNTAX PATTERN</div>
+            <pre class="mono" style="margin: 0 0 14px; padding: 12px 14px; background: #0d1224; border: 1px solid #1e2640; border-radius: 10px; font-size: 13px; line-height: 1.6; color: #e6e9f5; white-space: pre-wrap">{{cur.syntax}}</pre>
+
+            <div style="display: flex; gap: 12px; padding: 14px; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.35); border-radius: 12px; margin-bottom: 16px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path></svg>
+              <div><div style="font-size: 13px; font-weight: 700; color: #fcd34d; margin-bottom: 4px">Common trap</div><div style="font-size: 14px; line-height: 1.55; color: #e9dcc0">{{cur.trap}}</div></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px"><span style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #94a0c0">LIVE EXAMPLE · {{cur.dsLabel}}</span><span style="font-size: 12px; color: #94a0c0">{{live.count}}</span></div>
+            <pre class="mono" style="margin: 0 0 8px; padding: 12px 14px; background: #0d1224; border: 1px solid #1e2640; border-radius: 10px; font-size: 12.5px; line-height: 1.6; color: #c7d2fe; white-space: pre-wrap">{{cur.sql}}</pre>
+            <div style="border: 1px solid #1e2640; border-radius: 10px; overflow: auto; max-height: 220px; margin-bottom: 14px">
+              <sc-if value="{{live.ok}}" hint-placeholder-val="{{ false }}">
+                <table class="t mono">
+                  <thead><tr><sc-for list="{{live.cols}}" as="col" hint-placeholder-count="3"><th scope="col" style="color: #94a0c0; font-weight: 600; background: #121a33; position: sticky; top: 0">{{col}}</th></sc-for></tr></thead>
+                  <tbody><sc-for list="{{live.rows}}" as="r" hint-placeholder-count="4"><tr><sc-for list="{{r}}" as="cell"><td style="color: #cfd5e8">{{cell}}</td></sc-for></tr></sc-for></tbody>
+                </table>
+              </sc-if>
+              <sc-if value="{{live.msg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px; font-size: 13px; color: #94a0c0">{{live.msg}}</p></sc-if>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">
+              <a href="Main.dc.html" onClick="{{handoff}}" class="mag" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: 12px; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Visualize this example</a>
+              <button type="button" class="ghost" onClick="{{toggleDone}}" style="min-height: 42px; padding: 0 16px; border: 1px solid {{doneBd}}; border-radius: 12px; background: transparent; color: {{doneFg}}; font-size: 14px; font-weight: 600; cursor: pointer">{{doneLabel}}</button>
+              <button type="button" class="ghost" onClick="{{toggleEr}}" style="min-height: 42px; padding: 0 16px; border: 1px solid #2e3858; border-radius: 12px; background: transparent; color: #cfd5e8; font-size: 14px; cursor: pointer">{{erLabel}}</button>
+            </div>
+            <sc-if value="{{showEr}}" hint-placeholder-val="{{ false }}">
+              <dc-import name="ErDiagram" ds-id="{{cur.ds}}" compact="{{ true }}" hint-size="100%,360px"></dc-import>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{review}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; margin-bottom: 10px">FLASHCARD STUDY MODE · {{cardNo}} OF {{cardTotal}}</div>
+          <div style="perspective: 1200px">
+            <div class="tilt" onMouseMove="{{tiltMove}}" onMouseLeave="{{tiltLeave}}">
+              <button type="button" onClick="{{flipCard}}" aria-label="Flip card" class="flip" style="display: block; width: 100%; height: 360px; position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; color: #e6e9f5; text-align: left; transform: {{flipT}}">
+                <span class="face" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 28px; border-radius: 20px; background: rgba(22,29,56,.98); border: 1px solid #3a4677; box-sizing: border-box">
+                  <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em; color: {{card.color}}">{{card.topicTitle}}</span>
+                  <span><span style="display: block; font-size: 15px; color: #94a0c0; margin-bottom: 10px">What does this mean?</span><span class="hd" style="display: block; font-size: 28px; line-height: 1.2; font-weight: 700">{{card.title}}</span></span>
+                  <span style="font-size: 13px; color: #94a0c0">Click to flip</span>
+                </span>
+                <span class="face" style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 26px; border-radius: 20px; background: #f8f9ff; color: #141a2e; transform: rotateY(180deg); box-sizing: border-box; overflow: auto">
+                  <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #4f46e5">ANSWER</span>
+                  <span style="font-size: 17px; line-height: 1.5; font-weight: 600">{{card.tagline}}</span>
+                  <span class="mono" style="font-size: 12.5px; color: #3b4260; background: #eef0fb; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap">{{card.syntax}}</span>
+                  <span style="font-size: 13px; line-height: 1.55; color: #6b4a00; background: #fff7e0; border-radius: 10px; padding: 10px">Trap: {{card.trap}}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 16px">
+            <button type="button" class="ghost" onClick="{{cardPrev}}" style="flex: 1; min-height: 48px; border: 1px solid #2e3858; border-radius: 12px; background: transparent; color: #cfd5e8; font-size: 15px; cursor: pointer">‹ Prev</button>
+            <button type="button" class="ghost" onClick="{{cardAgain}}" style="flex: 1; min-height: 48px; border: 1px solid #2e3858; border-radius: 12px; background: transparent; color: #cfd5e8; font-size: 15px; cursor: pointer">Again later</button>
+            <button type="button" class="mag" onClick="{{cardGot}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="flex: 1; min-height: 48px; border: 0; border-radius: 12px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer">Got it</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="margin-top: 14px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 2</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">See it, run it, check the tables</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">This card stays beside you as you scroll. It shows the diagram, syntax, trap and a live example on real data. Open the ER diagram to see how the tables connect.</p>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTips}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Got it</button></div>
+          </div>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let seen = false, done = {};
+    try { seen = window.localStorage.getItem('svs-tip-learn') === '1'; const d = JSON.parse(window.localStorage.getItem('svs-learned') || 'null'); if (d) done = d; } catch (e) {}
+    const nC = ((window.VizConcepts || {}).CONCEPTS || []).length; let first = 0; while (first < nC - 1 && done[first]) first++;
+    this.state = { done, sel: first, anim: 0, review: false, flipped: false, card: 0, q: '', topic: 'all', tip: seen ? 0 : 1, showEr: true, ready: false };
+  }
+  componentDidMount() {
+    const go = () => {
+      if (!window.initSqlJs || !window.SQLViz || !window.VizDatasets) { this._t = setTimeout(go, 120); return; }
+      window.initSqlJs().then(SQL => {
+        this.E = window.SQLViz.makeEngine(SQL);
+        this.E.exec(window.VizDatasets.seedFor(window.VizDatasets.ORDER));
+        this.base = this.E.db.export(); this._live = {};
+        this.setState({ ready: true });
+      }).catch(() => this.setState({ ready: false }));
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  data() {
+    if (this._d) return this._d;
+    const VC = window.VizConcepts || { TOPICS: [], CONCEPTS: [] };
+    const COLOR = { foundations: '#818cf8', filtering: '#f87171', joins: '#fb923c', grouping: '#c084fc', windows: '#34d399', ctes: '#38bdf8', expressions: '#fbbf24', datetime: '#60a5fa', setops: '#f472b6', performance: '#a3e635' };
+    const topics = VC.TOPICS.map(t => ({ id: t.id, title: t.title, desc: t.desc, color: COLOR[t.id] || '#818cf8' }));
+    const tmap = {}; topics.forEach(t => { tmap[t.id] = t; });
+    const DS = (window.VizDatasets && window.VizDatasets.DATASETS) || {};
+    const concepts = VC.CONCEPTS.map((c, i) => ({ i, topic: c.topic, title: c.title, tagline: c.tagline, trap: c.trap, syntax: c.syntax, sql: c.sql || '', diagram: c.diagram || {}, ds: (c.ds && c.ds[0]) || 'hr', dsLabel: ((DS[(c.ds && c.ds[0]) || 'hr'] || {}).label || '').toUpperCase(), color: (tmap[c.topic] || {}).color || '#818cf8', topicTitle: ((tmap[c.topic] || {}).title || '').toUpperCase() }));
+    if (concepts.length) this._d = { topics, concepts };
+    return { topics, concepts };
+  }
+  live(c) {
+    if (!this.E) return { ok: false, msg: 'Starting the SQL engine…', count: '' };
+    if (this._live[c.i]) return this._live[c.i];
+    let out;
+    try {
+      this.E.replace(this.base);
+      const tr = window.VizDialect ? window.VizDialect.toSqlite(c.sql) : { sql: c.sql };
+      const m = window.VizModel.buildModel(window.SQLViz.analyze(tr.sql || c.sql, this.E));
+      const r = m.finalResult;
+      if (r && r.cols && !r.error) out = { ok: true, cols: r.cols, rows: (r.rows || []).slice(0, 50).map(row => row.map(v => v == null ? 'NULL' : String(v))), count: r.total + (r.total === 1 ? ' row' : ' rows') };
+      else out = { ok: false, msg: (m.errors && m.errors[0] && m.errors[0].message) || (r && r.error) || 'This example changes data (UPDATE / DELETE). Open it in the Visualizer to watch each step; data resets afterwards.', count: '' };
+    } catch (e) { out = { ok: false, msg: 'Error: ' + (e.message || e), count: '' }; }
+    this._live[c.i] = out; return out;
+  }
+  diagram(c, sfx) {
+    const d = c.diagram || {}, k = d.kind;
+    const TONE = { gray: ['rgba(148,160,192,.12)', '#4b5578'], pink: ['rgba(244,114,182,.14)', '#f472b6'], green: ['rgba(52,211,153,.14)', '#34d399'], blue: ['rgba(56,189,248,.14)', '#38bdf8'], red: ['rgba(248,113,113,.14)', '#f87171'], orange: ['rgba(251,146,60,.14)', '#fb923c'], purple: ['rgba(192,132,252,.14)', '#c084fc'], yellow: ['rgba(251,191,36,.14)', '#fbbf24'] };
+    const base = { flow: false, transform: false, compare: false, truth: false, venn: false };
+    if (k === 'flow') return Object.assign(base, { flow: true, items: (d.items || []).map((s, i, a) => ({ s, arrow: i < a.length - 1 ? '→' : '', cls: 'rise' + sfx, delay: (i * 0.08) + 's' })) });
+    if (k === 'transform') return Object.assign(base, { transform: true, left: d.left, mid: d.mid, right: d.right });
+    if (k === 'compare') { const L = d.left || {}, R = d.right || {}, lt = TONE[L.tone] || TONE.gray, rt = TONE[R.tone] || TONE.pink; return Object.assign(base, { compare: true, left: L.tag, right: R.tag, lbg: lt[0], lbd: lt[1], rbg: rt[0], rbd: rt[1] }); }
+    if (k === 'truth') return Object.assign(base, { truth: true, kept: d.kept, dropped: d.dropped, dots: ['#34d399', '#34d399', '#f87171', '#34d399', '#94a0c0', '#34d399', '#f87171', '#34d399'].map(c2 => ({ c: c2, cls: c2 === '#34d399' ? 'rise' + sfx : 'drop' + sfx })) });
+    if (k === 'venn') { const j = String(d.joinType || 'INNER').toUpperCase(), on = 'rgba(99,102,241,.45)', off = 'rgba(99,102,241,.06)'; return Object.assign(base, { venn: true, joinType: j, lf: (j === 'LEFT' || j === 'FULL' || j === 'CROSS') ? on : off, rf: (j === 'RIGHT' || j === 'FULL' || j === 'CROSS') ? 'rgba(251,146,60,.4)' : 'rgba(251,146,60,.06)', mf: 'rgba(165,180,252,.7)' }); }
+    return Object.assign(base, { flow: true, items: [{ s: c.title, arrow: '', cls: '', delay: '0s' }] });
+  }
+  save(done) { try { window.localStorage.setItem('svs-learned', JSON.stringify(done)); } catch (e) {} }
+  endTips() { try { window.localStorage.setItem('svs-tip-learn', '1'); } catch (e) {} this.setState({ tip: 0 }); }
+  pick(i) { this.setState({ sel: i, anim: this.state.anim + 1, review: false }); }
+  renderVals() {
+    const s = this.state, d = this.data(), C = d.concepts;
+    if (!C.length) return { topics: [], topicFilters: [], noMatch: false, q: '', doneCount: 0, bigDash: '0 176', cur: {}, dg: {}, live: {}, lessonView: false, review: false, tip1: false, tip2: false };
+    const q = s.q.trim().toLowerCase();
+    const doneCount = Object.keys(s.done).filter(k => s.done[k]).length;
+    const topicFilters = [{ id: 'all', title: 'All (' + C.length + ')' }].concat(d.topics.map(t => ({ id: t.id, title: t.title }))).map(t => ({ label: t.title, bg: s.topic === t.id ? 'rgba(79,70,229,.22)' : 'transparent', bd: s.topic === t.id ? '#6366f1' : '#2e3858', fg: s.topic === t.id ? '#e0e7ff' : '#b4bdd6', pick: () => this.setState({ topic: t.id }) }));
+    const topics = d.topics.map((t, ti) => {
+      const all = C.filter(c => c.topic === t.id);
+      const items = (s.topic === 'all' || s.topic === t.id ? all : []).filter(c => !q || (c.title + ' ' + c.tagline + ' ' + c.syntax).toLowerCase().includes(q)).map(c => {
+        const done = !!s.done[c.i], sel = c.i === s.sel;
+        return { title: c.title, done, pick: () => this.pick(c.i), pulse: sel ? 'pulse' : '', bg: sel ? 'rgba(79,70,229,.22)' : 'rgba(16,22,42,.92)', bd: sel ? '#818cf8' : '#2a3355', fg: sel ? '#ffffff' : '#cfd5e8', dotBg: done ? t.color : 'transparent', dotBd: done ? t.color : sel ? '#818cf8' : '#4b5578' };
+      });
+      const doneN = all.filter(c => s.done[c.i]).length, circ = 2 * Math.PI * 20;
+      return { title: t.title, desc: t.desc, color: t.color, num: String(ti + 1), doneN, total: all.length, items, dash: (circ * doneN / Math.max(1, all.length)).toFixed(1) + ' ' + circ.toFixed(1) };
+    }).filter(t => t.items.length);
+    const cur = C[s.sel], sfx = s.anim % 2 ? '2' : '';
+    const queue = C.filter(c => !s.done[c.i]), cardList = queue.length ? queue : C;
+    const card = cardList[((s.card % cardList.length) + cardList.length) % cardList.length];
+    const big = 2 * Math.PI * 28;
+    const next = () => { const n = C.find(c => c.i > s.sel && !s.done[c.i]) || C.find(c => !s.done[c.i]); if (n) this.pick(n.i); };
+    const setDone = (i, v) => { const nd = Object.assign({}, s.done, { [i]: v }); this.save(nd); this.setState({ done: nd }); };
+    return {
+      topics, topicFilters, noMatch: topics.length === 0, q: s.q, doneCount,
+      bigDash: (big * doneCount / C.length).toFixed(1) + ' ' + big.toFixed(1),
+      cur: Object.assign({}, cur, { no: cur.i + 1 }), dg: this.diagram(cur, sfx), riseCls: 'rise' + sfx, live: this.live(cur),
+      lessonView: !s.review, review: s.review, reviewLabel: s.review ? 'Back to lesson' : 'Flashcards',
+      showEr: s.showEr, erLabel: s.showEr ? 'Hide ER diagram' : 'Show ER diagram',
+      card, cardNo: ((s.card % cardList.length) + cardList.length) % cardList.length + 1, cardTotal: cardList.length, flipT: s.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+      doneLabel: s.done[cur.i] ? 'Learned ✓' : 'Mark as learned', doneBd: s.done[cur.i] ? '#34d399' : '#2e3858', doneFg: s.done[cur.i] ? '#6ee7b7' : '#cfd5e8',
+      tip1: s.tip === 1, tip2: s.tip === 2, tip1cls: s.tip === 1 ? 'tour-on' : '', tip2cls: s.tip === 2 ? 'tour-on' : '',
+      onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
+      magMove: e => { const b = e.currentTarget, r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px)'; },
+      magLeave: e => { e.currentTarget.style.transform = ''; },
+      tiltMove: e => { const b = e.currentTarget, r = b.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; b.style.transform = 'rotateX(' + (-y * 10).toFixed(1) + 'deg) rotateY(' + (x * 12).toFixed(1) + 'deg)'; },
+      tiltLeave: e => { e.currentTarget.style.transform = ''; },
+      typeQ: e => this.setState({ q: e.target.value }),
+      toggleReview: () => this.setState({ review: !s.review, flipped: false }),
+      toggleEr: () => this.setState({ showEr: !s.showEr }),
+      continueNext: next, nextLesson: () => this.pick((s.sel + 1) % C.length), prevLesson: () => this.pick((s.sel - 1 + C.length) % C.length),
+      toggleDone: () => setDone(cur.i, !s.done[cur.i]),
+      handoff: () => { try { window.localStorage.setItem('svs-handoff', JSON.stringify({ sql: cur.sql, ds: cur.ds, from: 'Learn: ' + cur.title })); } catch (e) {} },
+      flipCard: () => this.setState({ flipped: !s.flipped }),
+      cardPrev: () => this.setState({ card: s.card - 1, flipped: false }),
+      cardAgain: () => this.setState({ card: s.card + 1, flipped: false }),
+      cardGot: () => { setDone(card.i, true); this.setState({ flipped: false }); },
+      replayTips: () => this.setState({ tip: 1, review: false }),
+      nextTip: () => this.setState({ tip: 2 }),
+      endTips: () => this.endTips()
+    };
+  }
+}
+</script>
+</body>
+</html>

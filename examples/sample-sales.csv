@@ -1,0 +1,61 @@
+order_id,order_date,customer,region,city,product,category,quantity,unit_price,discount,payment_method,status
+1001,2025-01-03,Vikram Singh,North,Jaipur,Monitor 24in,Electronics,1,10642.28,0.1,Cash,delivered
+1002,2025-01-05,Rahul Verma,North,Delhi,Monitor 24in,Electronics,1,11190.88,0.05,UPI,delivered
+1003,2025-01-07,Ishaan Nair,South,Kochi,Water Bottle,Home,2,464.18,0,UPI,delivered
+1004,2025-01-12,Rohan Das,East,Kolkata,Water Bottle,Home,3,433.38,0,Cash,delivered
+1005,2025-01-14,Rahul Verma,North,Delhi,Bookshelf,Furniture,1,4538.90,,Card,delivered
+1006,2025-01-17,Rahul Verma,North,Delhi,Bookshelf,Furniture,1,4672.00,0.15,UPI,delivered
+1007,2025-01-19,Vikram Singh,North,Jaipur,Noise-Cancelling Headphones,Electronics,1,6244.23,0,UPI,shipped
+1008,2025-01-22,Aarav Mehta,West,Mumbai,USB-C Charger,Electronics,1,1299.85,0.05,Card,delivered
+1009,2025-01-27,Aarav Mehta,West,Mumbai,Office Chair,Furniture,1,8631.55,0.05,UPI,delivered
+1010,2025-01-28,Rahul Verma,North,Delhi,Laptop Stand,Accessories,2,1562.65,0,Card,delivered
+1011,2025-01-31,Diya Sharma,North,Delhi,Wireless Mouse,Electronics,3,791.18,0,Card,returned
+1012,2025-02-04,Vikram Singh,North,Jaipur,Notebook Pack,Stationery,4,245.55,0.05,,delivered
+1013,2025-02-07,Ishaan Nair,South,Kochi,Office Chair,Furniture,1,8659.46,0,UPI,delivered
+1014,2025-02-10,Priya Bose,East,Kolkata,Bookshelf,Furniture,1,4775.70,0.05,Card,cancelled
+1015,2025-02-12,Priya Bose,East,Kolkata,USB-C Charger,Electronics,1,1291.08,0,Card,shipped
+1016,2025-02-16,Arjun Patel,West,Ahmedabad,Bookshelf,Furniture,1,4775.18,0.05,UPI,shipped
+1017,2025-02-20,Rohan Das,,Kolkata,Water Bottle,Home,2,432.06,0,UPI,delivered
+1018,2025-02-22,Tara Menon,South,Hyderabad,Notebook Pack,Stationery,4,261.08,0.1,UPI,delivered
+1019,2025-02-24,Arjun Patel,West,Ahmedabad,Wireless Mouse,Electronics,1,799.50,0,Card,delivered
+1020,2025-02-27,Kabir Rao,South,Bengaluru,Notebook Pack,Stationery,4,239.91,0,Card,delivered
+1021,2025-03-03,Neha Joshi,West,Pune,Laptop Stand,Accessories,3,1554.89,0,Cash,returned
+1022,2025-03-06,Rohan Das,East,Kolkata,Bookshelf,Furniture,1,4568.50,0.1,Card,delivered
+1023,2025-03-08,Arjun Patel,West,Ahmedabad,Backpack,Accessories,1,1899.54,,UPI,delivered
+1024,2025-03-13,Ishaan Nair,South,Kochi,Water Bottle,Home,2,434.82,0,UPI,delivered
+1025,2025-03-16,Vikram Singh,North,Jaipur,Backpack,Accessories,3,1816.04,0,Card,delivered
+1026,2025-03-19,Rahul Verma,North,Delhi,Office Chair,Furniture,1,8298.71,0.05,Card,shipped
+1027,2025-03-22,Meera Iyer,South,Chennai,Backpack,Accessories,1,1959.49,0.15,UPI,delivered
+1028,2025-03-25,Tara Menon,South,Hyderabad,Wireless Mouse,Electronics,1,813.45,0,Card,shipped
+1029,2025-03-26,Aarav Mehta,West,Mumbai,Notebook Pack,Stationery,2,239.49,0,,cancelled
+1030,2025-03-31,Vikram Singh,North,Jaipur,Backpack,Accessories,3,1893.94,0,Card,delivered
+1031,2025-04-01,Tara Menon,South,Hyderabad,Noise-Cancelling Headphones,Electronics,1,5775.13,0,Cash,delivered
+1032,2025-04-05,Neha Joshi,West,Pune,Laptop Stand,Accessories,2,1557.49,0.15,UPI,delivered
+1033,2025-04-09,Meera Iyer,South,Chennai,Office Chair,Furniture,1,8096.78,0.1,UPI,cancelled
+1034,2025-04-12,Meera Iyer,South,Chennai,Gel Pens (10),Stationery,3,187.57,0,Card,delivered
+1035,2025-04-14,Rahul Verma,North,Delhi,Bookshelf,Furniture,1,4529.02,0.15,UPI,cancelled
+1036,2025-04-17,Rohan Das,East,Kolkata,Bookshelf,Furniture,1,4454.03,0,Card,returned
+1037,2025-04-21,Ishaan Nair,South,Kochi,Water Bottle,Home,1,460.29,0.15,Card,delivered
+1038,2025-04-22,Sara Khan,West,Pune,Notebook Pack,Stationery,4,255.75,,UPI,delivered
+1039,2025-04-26,Aarav Mehta,West,Mumbai,Notebook Pack,Stationery,3,251.91,0,UPI,delivered
+1040,2025-04-29,Sara Khan,West,Pune,Backpack,Accessories,1,1969.02,0.05,Card,delivered
+1041,2025-05-02,Neha Joshi,West,Pune,Noise-Cancelling Headphones,Electronics,1,5942.56,0,Card,delivered
+1042,2025-05-06,Tara Menon,South,Hyderabad,Wireless Mouse,Electronics,1,766.73,0.15,Card,returned
+1043,2025-05-08,Priya Bose,East,Kolkata,Backpack,Accessories,1,1947.92,0.1,Card,cancelled
+1044,2025-05-10,Priya Bose,,Kolkata,Backpack,Accessories,3,1860.27,0.1,Card,delivered
+1045,2025-05-16,Rahul Verma,North,Delhi,Gel Pens (10),Stationery,3,181.29,0,Cash,shipped
+1046,2025-05-19,Rohan Das,East,Kolkata,USB-C Charger,Electronics,3,1271.25,0,UPI,delivered
+1047,2025-05-22,Priya Bose,East,Kolkata,Notebook Pack,Stationery,2,236.89,0,Card,delivered
+1048,2025-05-25,Diya Sharma,North,Delhi,Noise-Cancelling Headphones,Electronics,1,6093.89,0,Card,delivered
+1049,2025-05-28,Aarav Mehta,West,Mumbai,Water Bottle,Home,1,442.18,0.15,Card,delivered
+1050,2025-05-31,Vikram Singh,North,Jaipur,Wireless Mouse,Electronics,2,819.94,0.1,UPI,shipped
+1051,2025-06-03,Tara Menon,South,Hyderabad,USB-C Charger,Electronics,3,1275.05,,UPI,delivered
+1052,2025-06-04,Aarav Mehta,West,Mumbai,Backpack,Accessories,2,1981.78,0,UPI,delivered
+1053,2025-06-08,Rahul Verma,North,Delhi,Monitor 24in,Electronics,1,11342.64,0.15,Cash,shipped
+1054,2025-06-10,Rahul Verma,North,Delhi,Bookshelf,Furniture,1,4748.83,0.05,UPI,returned
+1055,2025-06-14,Tara Menon,South,Hyderabad,Backpack,Accessories,1,1957.05,0.05,Card,delivered
+1056,2025-06-18,Priya Bose,East,Kolkata,Water Bottle,Home,2,437.15,0,UPI,shipped
+1057,2025-06-19,Arjun Patel,West,Ahmedabad,Noise-Cancelling Headphones,Electronics,1,5723.30,0,,delivered
+1058,2025-06-22,Sara Khan,West,Pune,USB-C Charger,Electronics,1,1269.73,0.05,UPI,delivered
+1059,2025-06-25,Diya Sharma,North,Delhi,USB-C Charger,Electronics,2,1269.25,0,UPI,delivered
+1060,2025-06-30,Vikram Singh,North,Jaipur,"Desk Lamp, LED",Home,1,1051.13,0,Card,delivered

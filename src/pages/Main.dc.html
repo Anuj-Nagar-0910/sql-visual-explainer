@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL Visual Studio — Visualize</title>
+<script src="./support.js"></script>
+<script src="/_blob/ef6b7be415d93d12a022ff00b4c51cb3"></script>
+<script src="/_blob/c3aabcecaeabe93e014d5431aa1f22db"></script>
+<script src="/_blob/b452677d56135124b21b7a5ae0948ff9"></script>
+<script src="/_blob/f77595338a78dcb7e37c2247d80578b4"></script>
+<script src="/_blob/b4dfbebf46bce30f11830beff430cd35"></script>
+<script src="/_blob/577a32f5cde1db0ec4239715b196e95c"></script>
+<script src="/_blob/cf68a25845729228b456699a802f0610"></script>
+<script src="/_blob/569348e82f39fa7f7fea9d69e237aee4"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f19}
+a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}.navl:hover{background:#1b2340;color:#fff !important}
+.svs{--mx:50%;--my:180px;font-family:Inter,system-ui,sans-serif}.svs button,.svs input,.svs textarea{font-family:inherit}
+.svs-bg{background:radial-gradient(640px circle at var(--mx) var(--my),rgba(99,102,241,.16),transparent 62%),linear-gradient(rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,#0b0f19}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.hd{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:rgba(16,22,42,.94);border:1px solid #2a3355;border-radius:18px}
+.ghost{transition:background .2s,border-color .2s,color .2s}.ghost:hover{background:#1b2340 !important;border-color:#4f46e5 !important;color:#fff !important}
+.mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.mag:hover{box-shadow:0 0 0 6px rgba(99,102,241,.22),0 12px 30px rgba(99,102,241,.45)}
+.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}.lift:hover{transform:translateY(-3px);border-color:#6366f1 !important;box-shadow:0 12px 28px rgba(79,70,229,.25)}
+.tour-on{position:relative;z-index:50;box-shadow:0 0 0 3px #818cf8,0 0 0 9999px rgba(4,6,14,.74) !important;border-radius:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes rise2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.rise2{animation:rise2 .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fall{to{transform:translateY(22px) rotate(24deg);opacity:.2}}@keyframes fall2{to{transform:translateY(22px) rotate(24deg);opacity:.2}}.drop{animation:fall .9s .5s cubic-bezier(.55,0,.85,.35) both;box-shadow:0 0 0 2px #f87171}.drop2{animation:fall2 .9s .5s cubic-bezier(.55,0,.85,.35) both;box-shadow:0 0 0 2px #f87171}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}@keyframes pop2{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}.pop2{animation:pop2 .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(129,140,248,.5)}50%{box-shadow:0 0 0 7px rgba(129,140,248,0)}}.pulse{animation:pulse 2.2s infinite}
+.t{border-collapse:separate;border-spacing:0;width:100%}.t th,.t td{padding:6px 10px;border-bottom:1px solid #1e2640;text-align:left;font-size:12px;white-space:nowrap}.t th{position:sticky;top:0;background:#121a33;z-index:1}.t tbody tr:last-child td{border-bottom:0}
+.ed{width:100%;box-sizing:border-box;resize:vertical;background:#0b1020;color:#e6e9f5;border:1px solid #232b45;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;outline:none;tab-size:4}.ed:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
+.svs input[type=range]{accent-color:#818cf8;width:100%;height:26px;cursor:grab}
+.scroll{scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 80px; position: relative">
+
+  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
+      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
+    </a>
+    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
+      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
+      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Visualize</span>
+      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
+      <a href="Build.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Build</a>
+      <a href="Data.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Data</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button type="button" class="ghost" onClick="{{openPal}}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>70 examples</button>
+      <button type="button" class="ghost" onClick="{{openGlos}}" style="min-height: 44px; padding: 0 14px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 14px; cursor: pointer">Glossary</button>
+      <button type="button" class="ghost" onClick="{{startTour}}" aria-label="Take the tour" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
+    </div>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto">
+    <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+      <div style="max-width: 880px; margin: 28px auto 26px">
+        <div class="rise" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #232b45; border-radius: 999px; background: rgba(18,24,41,.8); font-size: 13px; color: #b4bdd6"><span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399"></span>Runs 100% in your browser · SQLite · 5 practice databases</div>
+        <h1 class="hd rise" style="font-size: 54px; line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 12px; animation-delay: .06s">Write a query.<br><span style="color: #a5b4fc">Watch every row move.</span></h1>
+        <p class="rise" style="font-size: 18px; line-height: 1.6; color: #b4bdd6; margin: 0; max-width: 640px; animation-delay: .12s">SQL Visual Studio replays your query in the order the database really runs it, clause by clause and row by row. Then it checks it for mistakes.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{fromLabel}}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; align-items: center; gap: 10px; margin: 0 auto 12px; max-width: {{qMax}}; padding: 10px 14px; border-radius: 12px; background: rgba(79,70,229,.14); border: 1px solid #4f46e5; font-size: 13px; color: #c7d2fe">Opened from {{fromLabel}}<button type="button" onClick="{{clearFrom}}" aria-label="Dismiss" style="margin-left: auto; background: none; border: 0; color: #c7d2fe; font-size: 16px; cursor: pointer">×</button></div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start">
+      <section class="card rise {{tc1}}" aria-label="Your query" style="flex: {{qFlex}}; max-width: {{qMax}}; min-width: 0; padding: 16px; box-sizing: border-box">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px">
+          <sc-for list="{{dsChips}}" as="d" hint-placeholder-count="5">
+            <button type="button" class="ghost" onClick="{{d.pick}}" title="{{d.desc}}" style="min-height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{d.bg}}; border: 1px solid {{d.bd}}; color: {{d.fg}}">{{d.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
+          <div role="group" aria-label="Mode" style="display: flex; padding: 3px; background: #0b1020; border: 1px solid #232b45; border-radius: 10px">
+            <button type="button" onClick="{{modeRun}}" aria-pressed="{{isRunMode}}" style="min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: {{runBg}}; color: {{runFg}}">Run on data</button>
+            <button type="button" onClick="{{modeStruct}}" aria-pressed="{{isStructMode}}" style="min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: {{stBg}}; color: {{stFg}}">Structure only</button>
+          </div>
+          <span title="Detected SQL dialect. PostgreSQL, SQL Server, Oracle, MySQL, Snowflake and BigQuery syntax is translated for SQLite." style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{dialectBg}}; color: {{dialectFg}}; border: 1px solid {{dialectBd}}">{{dialect}}</span>
+        </div>
+        <textarea class="ed mono" rows="{{edRows}}" value="{{sql}}" onChange="{{typeSql}}" onKeyDown="{{edKey}}" onSelect="{{caretAt}}" onClick="{{caretAt}}" spellcheck="false" aria-label="SQL query"></textarea>
+        <sc-if value="{{notes}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.35); font-size: 12px; line-height: 1.5; color: #bae6fd">{{notes}}</div></sc-if>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <button type="button" class="ghost" onClick="{{formatIt}}" style="min-height: 38px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 10px; background: transparent; color: #cfd5e8; font-size: 13px; cursor: pointer">Format</button>
+            <a href="Build.dc.html" onClick="{{toBuilder}}" class="ghost" style="display: flex; align-items: center; min-height: 38px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 10px; color: #cfd5e8; font-size: 13px; text-decoration: none">Edit in Builder</a>
+            <button type="button" class="ghost" onClick="{{openPal}}" style="min-height: 38px; padding: 0 12px; border: 1px dashed #2e3858; border-radius: 10px; background: transparent; color: #b4bdd6; font-size: 13px; cursor: pointer">Examples…</button>
+          </div>
+          <button type="button" class="mag" onClick="{{runIt}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 13px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>{{runLabel}}</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: #94a0c0">
+          <button type="button" role="switch" aria-checked="{{autoReset}}" onClick="{{toggleReset}}" style="display: flex; align-items: center; gap: 7px; background: none; border: 0; padding: 0; color: #b4bdd6; font-size: 12px; cursor: pointer; min-height: 28px"><span data-nomap="1" style="width: 28px; height: 16px; border-radius: 999px; position: relative; background: {{resetTrack}}"><span style="position: absolute; top: 2px; left: {{resetKnob}}; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s"></span></span>Reset data on run</button>
+          <button type="button" role="switch" aria-checked="{{quiz}}" onClick="{{toggleQuiz}}" style="display: flex; align-items: center; gap: 7px; background: none; border: 0; padding: 0; color: #b4bdd6; font-size: 12px; cursor: pointer; min-height: 28px"><span data-nomap="1" style="width: 28px; height: 16px; border-radius: 999px; position: relative; background: {{quizTrack}}"><span style="position: absolute; top: 2px; left: {{quizKnob}}; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s"></span></span>Practice: predict before peeking</button>
+          <span style="align-self: center">Ctrl + Enter runs</span>
+        </div>
+        <sc-if value="{{banner.show}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: {{banner.bg}}; border: 1px solid {{banner.bd}}">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: {{banner.fg}}"><span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; background: {{banner.bd}}; color: #0b0f19">{{banner.tag}}</span>{{banner.title}}</div>
+            <div style="font-size: 12.5px; line-height: 1.55; color: #cfd5e8; margin-top: 6px">{{banner.detail}}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+              <sc-if value="{{banner.canFix}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{banner.fix}}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Apply fix</button></sc-if>
+              <sc-if value="{{banner.canStruct}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fillSample}}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Fill sample rows</button><button type="button" onClick="{{modeStruct}}" style="min-height: 32px; padding: 0 12px; border: 1px solid #cfd5e8; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">Show structure only</button></sc-if>
+              <sc-if value="{{banner.canSeeAll}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{openFlaws}}" style="min-height: 32px; padding: 0 12px; border: 1px solid #cfd5e8; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">See all {{flawCount}} flaws</button></sc-if>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{structBanner}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(192,132,252,.1); border: 1px solid rgba(192,132,252,.45); font-size: 12.5px; line-height: 1.55; color: #e9d5ff">Structure only: no rows were read, so you see the shape of the query. <button type="button" onClick="{{fillSample}}" style="margin-left: 4px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Fill sample rows</button> <button type="button" onClick="{{modeRun}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #e9d5ff; border-radius: 8px; background: transparent; color: #e9d5ff; font-size: 12px; cursor: pointer">Run on data</button></div>
+        </sc-if>
+        <sc-if value="{{whatIfOn}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.45); font-size: 12.5px; line-height: 1.55; color: #fde68a">What-if: running without <b>{{whatIfList}}</b>. {{whatIfDelta}} <button type="button" onClick="{{keepWhatIf}}" style="margin-left: 4px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Keep this version</button> <button type="button" onClick="{{clearWhatIf}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #fde68a; border-radius: 8px; background: transparent; color: #fde68a; font-size: 12px; cursor: pointer">Turn all clauses back on</button></div>
+        </sc-if>
+        <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #1e2640">
+            <span style="font-size: 13px; color: #94a0c0">Start here</span>
+            <sc-for list="{{starters}}" as="x" hint-placeholder-count="3">
+              <button type="button" class="ghost" onClick="{{x.pick}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; background: transparent; border: 1px solid #2e3858; color: #cfd5e8">{{x.t}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{tour1}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 1 OF 4</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Your query lives here</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Pick one of the 5 databases, type SQL or open one of the 70 examples. Write in PostgreSQL, SQL Server, Oracle or MySQL style if you like: it is translated for you.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourRun}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Run it for me</button></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
+        <section class="card rise {{tc2}}" aria-label="Execution order" style="flex: 999 1 560px; min-width: 0; padding: 16px 18px; box-sizing: border-box; animation-delay: .06s">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0">EXECUTION ORDER</div>
+              <div style="font-size: 13px; color: #b4bdd6; margin-top: 3px">The database runs these 12 stages in this order. Lit ones are in your query.</div>
+            </div>
+            <button type="button" class="ghost" onClick="{{toggleWritten}}" style="min-height: 34px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 9px; background: transparent; color: #cfd5e8; font-size: 12px; cursor: pointer">{{writtenLabel}}</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 12px">
+            <sc-for list="{{orderBar}}" as="o" hint-placeholder-count="12">
+              <button type="button" onClick="{{o.pick}}" title="{{o.desc}}" style="position: relative; text-align: left; min-height: 48px; padding: 6px 8px; border-radius: 10px; cursor: pointer; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; opacity: {{o.op}}">
+                <span class="mono" style="display: block; font-size: 10px; opacity: .75">#{{o.n}}</span>
+                <span style="display: block; font-size: 11.5px; font-weight: 700">{{o.label}}</span>
+                <sc-if value="{{o.count}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; right: 6px; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: rgba(0,0,0,.35)">{{o.count}}</span></sc-if>
+                <sc-if value="{{o.flaw}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; bottom: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: {{o.flaw}}"></span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{written}}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0b1020; border: 1px solid #232b45; font-size: 12.5px; line-height: 1.7">
+              <div><span style="color: #94a0c0">You wrote:</span> <span class="mono" style="color: #e6e9f5">{{writtenOrder}}</span></div>
+              <div><span style="color: #94a0c0">It runs:</span> <span class="mono" style="color: #a5b4fc">{{runOrder}}</span></div>
+            </div>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px">
+            <button type="button" class="ghost" onClick="{{prevStep}}" aria-label="Previous step" style="width: 38px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #e6e9f5; cursor: pointer">‹</button>
+            <button type="button" class="ghost" onClick="{{togglePlay}}" style="min-width: 76px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #e6e9f5; font-size: 13px; font-weight: 600; cursor: pointer">{{playLabel}}</button>
+            <button type="button" onClick="{{cycleSpeed}}" aria-label="Playback speed {{speedLabel}}" title="Playback speed" style="min-width: 52px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #b4bdd6; font-size: 12.5px; font-weight: 600; cursor: pointer" class="ghost mono">{{speedLabel}}</button>
+            <button type="button" class="ghost" onClick="{{nextStep}}" aria-label="Next step" style="width: 38px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #e6e9f5; cursor: pointer">›</button>
+            <input type="range" min="0" max="{{maxStep}}" step="1" value="{{step}}" onChange="{{scrub}}" aria-label="Scrub through execution steps">
+            <span style="flex: none; font-size: 12px; color: #94a0c0">{{stepNo}} / {{stepCount}}</span>
+          </div>
+          <div class="scroll" style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; max-height: 214px; overflow-y: auto; padding-right: 4px">
+            <sc-for list="{{stepList}}" as="sl" hint-placeholder-count="5">
+              <button type="button" onClick="{{sl.pick}}" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 9px; cursor: pointer; text-align: left; background: {{sl.bg}}; border: 1px solid {{sl.bd}}; color: #e6e9f5">
+                <span class="mono" style="font-size: 11px; color: #94a0c0; width: 22px">{{sl.n}}</span>
+                <span style="font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: {{sl.cbg}}; color: {{sl.color}}; flex: none">{{sl.clause}}</span>
+                <span class="mono" style="font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0">{{sl.title}}</span>
+                <sc-if value="{{sl.block}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; color: #6ee7b7; flex: none">{{sl.block}}</span></sc-if>
+                <span style="font-size: 11.5px; color: #94a0c0; flex: none">{{sl.io}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{tour2}}" hint-placeholder-val="{{ false }}">
+            <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 18px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 2 OF 4</div>
+              <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Written order vs run order</div>
+              <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">You write SELECT first, but the database runs FROM first and SELECT 8th. Press Play, drag the slider, click a stage or use the ← → keys.</p>
+              <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
+      <section class="{{tc3}}" aria-label="Current step" tabindex="0" onKeyDown="{{stepKey}}" style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; outline: none">
+        <div class="card {{riseCls}}" style="flex: 1 1 320px; min-width: 0; padding: 20px; box-sizing: border-box; align-self: flex-start">
+          <sc-if value="{{st.block}}" hint-placeholder-val="{{ false }}"><div style="display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.45); color: #6ee7b7">{{st.block}}</div></sc-if>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: {{st.cbg}}; color: {{st.color}}">{{st.clause}}</span>
+            <span style="font-size: 12px; color: #94a0c0">Step {{stepNo}} of {{stepCount}} · {{st.stageName}}</span>
+          </div>
+          <h2 class="hd mono" style="font-size: 20px; line-height: 1.3; margin: 12px 0 8px; word-break: break-word">{{st.title}}</h2>
+          <p style="margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: #dfe4f3">{{st.caption}}</p>
+          <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px">
+            <span class="hd" style="font-size: 30px; font-weight: 700">{{st.rowsIn}}</span><span style="color: #94a0c0">→</span><span class="hd" style="font-size: 30px; font-weight: 700; color: {{st.outFg}}">{{st.rowsOut}}</span><span style="font-size: 13px; color: #94a0c0">rows</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; margin-bottom: 14px">
+            <sc-for list="{{st.dots}}" as="dt" hint-placeholder-count="12"><span class="{{dt.cls}}" style="width: 11px; height: 11px; border-radius: 50%; background: {{dt.c}}"></span></sc-for>
+          </div>
+          <sc-for list="{{st.detail}}" as="dl" hint-placeholder-count="2"><p style="margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: #b4bdd6">{{dl}}</p></sc-for>
+          <sc-for list="{{st.flaws}}" as="fl" hint-placeholder-count="1">
+            <div style="margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: {{fl.bg}}; border: 1px solid {{fl.bd}}; font-size: 12.5px; line-height: 1.5"><b style="color: {{fl.fg}}">{{fl.tag}} · {{fl.title}}</b><br><span style="color: #cfd5e8">{{fl.fix}}</span></div>
+          </sc-for>
+          <div style="margin-top: 12px; font-size: 12px; color: #6b7599">Tip: click this area and use ← → to move between steps.</div>
+        </div>
+
+        <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <sc-if value="{{quizOpen}}" hint-placeholder-val="{{ false }}">
+            <div class="card rise" style="padding: 22px; border-color: #4f46e5">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #a5b4fc">PREDICT BEFORE PEEKING</span>
+                <span style="font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(79,70,229,.2); color: #c7d2fe">Score {{quizC}} / {{quizT}}</span>
+              </div>
+              <div class="hd" style="font-size: 20px; margin: 10px 0 14px">{{st.rowsIn}} rows go into <span class="mono" style="color: #a5b4fc">{{st.clause}}</span>. How many come out?</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{quizChoices}}" as="qc" hint-placeholder-count="4"><button type="button" class="ghost" onClick="{{qc.pick}}" style="min-width: 86px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #2e3858; background: #121829; color: #e6e9f5; font-size: 15px; font-weight: 600; cursor: pointer">{{qc.label}}</button></sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{quizResult}}" hint-placeholder-val="{{ false }}">
+            <div class="rise" style="padding: 12px 16px; border-radius: 12px; font-size: 13.5px; background: {{quizResBg}}; border: 1px solid {{quizResBd}}; color: #e6e9f5">{{quizResult}}</div>
+          </sc-if>
+          <sc-if value="{{showPanes}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{st.venn}}" hint-placeholder-val="{{ false }}">
+              <div class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 18px">
+                <svg width="150" height="84" viewBox="0 0 200 110" aria-hidden="true"><defs><clipPath id="vennM"><circle cx="78" cy="55" r="46"></circle></clipPath></defs><circle cx="78" cy="55" r="46" fill="{{st.vl}}" stroke="#818cf8" stroke-width="2"></circle><circle cx="122" cy="55" r="46" fill="{{st.vr}}" stroke="#fb923c" stroke-width="2"></circle><circle cx="122" cy="55" r="46" fill="rgba(165,180,252,.7)" clip-path="url(#vennM)"></circle><text x="48" y="59" font-size="13" fill="#e6e9f5" font-family="Inter">L</text><text x="144" y="59" font-size="13" fill="#e6e9f5" font-family="Inter">R</text></svg>
+                <div style="flex: 1; min-width: 220px">
+                  <div class="hd" style="font-size: 17px; font-weight: 700">{{st.joinType}} JOIN</div>
+                  <div style="font-size: 13px; line-height: 1.6; color: #b4bdd6; margin-top: 4px">{{st.joinStats}}</div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{st.structure}}" hint-placeholder-val="{{ false }}">
+              <div class="card" style="padding: 18px">
+                <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #c084fc">STRUCTURE ONLY</div>
+                <div class="hd" style="font-size: 18px; margin: 6px 0">{{st.structText}}</div>
+                <div style="font-size: 13px; color: #b4bdd6">No rows are read in this mode. Use Fill sample rows to make tables with test data and watch real rows move.</div>
+              </div>
+            </sc-if>
+            <sc-for list="{{panes}}" as="p" hint-placeholder-count="1">
+              <div>
+                <sc-if value="{{p.op}}" hint-placeholder-val="{{ false }}"><div style="text-align: center; margin: 0 0 10px"><span class="mono" style="padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(244,114,182,.15); border: 1px solid #f472b6; color: #fbcfe8">{{p.op}}</span></div></sc-if>
+                <div class="card" style="overflow: hidden">
+                  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #1e2640">
+                    <span style="font-size: 13px; font-weight: 700; color: {{p.tfg}}">{{p.title}}</span>
+                    <span style="font-size: 12px; color: #94a0c0">{{p.sub}}</span>
+                  </div>
+                  <div class="scroll" style="overflow: auto; max-height: {{p.maxH}}">
+                    <table class="t mono">
+                      <thead><tr><sc-for list="{{p.cols}}" as="pc" hint-placeholder-count="4"><th scope="col" style="color: {{pc.fg}}; font-weight: 600">{{pc.label}}</th></sc-for></tr></thead>
+                      <tbody><sc-for list="{{p.rows}}" as="pr" hint-placeholder-count="5"><tr style="background: {{pr.bg}}"><sc-for list="{{pr.cells}}" as="ce"><td style="color: {{ce.fg}}; font-style: {{ce.fs}}; text-decoration: {{ce.deco}}; font-weight: {{ce.fw}}">{{ce.t}}</td></sc-for></tr></sc-for></tbody>
+                    </table>
+                  </div>
+                  <sc-if value="{{p.more}}" hint-placeholder-val="{{ false }}"><button type="button" class="ghost" onClick="{{toggleAll}}" style="display: block; width: 100%; min-height: 36px; border: 0; border-top: 1px solid #1e2640; background: transparent; color: #a5b4fc; font-size: 12.5px; cursor: pointer">{{p.more}}</button></sc-if>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{noPanes}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 18px; font-size: 13.5px; color: #b4bdd6">{{noPanes}}</div></sc-if>
+          </sc-if>
+        </div>
+        <sc-if value="{{tour3}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; top: 20px; right: 20px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 3 OF 4</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Every dot is a row</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Each step shows the rows going in and out. Rows a filter drops fall away and are crossed out in the table, with TRUE / FALSE / UNKNOWN for each one.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <section class="card {{tc4}}" aria-label="Go deeper" style="margin-top: 18px; padding: 8px 8px 18px">
+        <div role="tablist" class="scroll" style="display: flex; gap: 4px; overflow-x: auto; padding: 4px; border-bottom: 1px solid #1e2640">
+          <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="9">
+            <button type="button" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; background: {{tb.bg}}; color: {{tb.fg}}">{{tb.label}}<sc-if value="{{tb.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 1px 7px; border-radius: 999px; background: {{tb.bbg}}; color: #0b0f19">{{tb.badge}}</span></sc-if></button>
+          </sc-for>
+        </div>
+        <div style="padding: 16px 12px 0">
+
+          <sc-if value="{{tabPlan}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px">
+              <div style="font-size: 13px; color: #b4bdd6">Query plan: tables feed temporary tables (CTEs) and subqueries, which feed the main query. Click any step to jump to it.</div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                <button type="button" class="ghost" onClick="{{zoomOut}}" aria-label="Zoom out" style="width: 34px; height: 34px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; cursor: pointer">−</button>
+                <span style="font-size: 12px; color: #94a0c0; width: 40px; text-align: center">{{zoomPct}}</span>
+                <button type="button" class="ghost" onClick="{{zoomIn}}" aria-label="Zoom in" style="width: 34px; height: 34px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; cursor: pointer">+</button>
+                <button type="button" class="ghost" onClick="{{zoomFit}}" style="min-height: 34px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">Fit</button>
+                <span style="width: 1px; height: 22px; background: #2e3858; margin: 0 4px"></span>
+                <a href="{{mdHref}}" download="sql-walkthrough.md" class="ghost" style="display: flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; color: #e6e9f5; font-size: 12px; text-decoration: none">Markdown walkthrough</a>
+                <a href="{{svgHref}}" download="query-plan.svg" class="ghost" style="display: flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; color: #e6e9f5; font-size: 12px; text-decoration: none">SVG</a>
+                <button type="button" class="ghost" onClick="{{exportPng}}" style="min-height: 34px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">PNG</button>
+              </div>
+            </div>
+            <div class="scroll" style="overflow: auto; height: 470px; border: 1px solid #1e2640; border-radius: 14px; background: radial-gradient(circle, #1f2846 1px, transparent 1.2px) 0 0/18px 18px, #0b1020">
+              <div style="position: relative; width: {{plan.wz}}px; height: {{plan.hz}}px">
+                <div style="position: absolute; left: 0; top: 0; width: {{plan.W}}px; height: {{plan.H}}px; transform: scale({{zoom}}); transform-origin: 0 0">
+                  <svg width="{{plan.W}}" height="{{plan.H}}" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+                    <defs><marker id="arrM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6366f1"></path></marker></defs>
+                    <sc-for list="{{plan.edges}}" as="eg" hint-placeholder-count="2"><path d="{{eg.d}}" fill="none" stroke="{{eg.c}}" stroke-width="2" stroke-dasharray="{{eg.dash}}" marker-end="url(#arrM)"></path></sc-for>
+                  </svg>
+                  <sc-for list="{{plan.nodes}}" as="nd" hint-placeholder-count="2">
+                    <div style="position: absolute; left: {{nd.x}}px; top: {{nd.y}}px; width: {{nd.w}}px; height: {{nd.h}}px; box-sizing: border-box; padding: 10px; border-radius: 14px; background: #121a33; border: 1.5px solid {{nd.c}}; box-shadow: 0 10px 30px rgba(0,0,0,.35)">
+                      <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px"><span style="font-size: 10px; font-weight: 700; letter-spacing: .08em; color: {{nd.c}}">{{nd.kind}}</span><span style="font-size: 11px; color: #94a0c0">{{nd.rows}}</span></div>
+                      <div class="mono" style="font-size: 13px; font-weight: 700; margin: 3px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{nd.label}}</div>
+                      <sc-for list="{{nd.steps}}" as="sp"><button type="button" onClick="{{sp.pick}}" style="display: flex; justify-content: space-between; gap: 6px; width: 100%; height: 22px; margin-bottom: 4px; padding: 0 7px; border-radius: 6px; cursor: pointer; font-size: 11px; align-items: center; background: {{sp.bg}}; border: 1px solid {{sp.bd}}; color: #e6e9f5"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{sp.label}}</span><span style="color: #94a0c0; flex: none">{{sp.rows}}</span></button></sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{tabFlaws}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{noFlaws}}" hint-placeholder-val="{{ false }}"><div style="padding: 18px; border-radius: 12px; background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.4); color: #a7f3d0; font-size: 14px">No flaws found. The checker looks for NULL traps, risky NOT IN, LEFT JOIN filters that cancel the join, LIMIT without ORDER BY, ties with ROW_NUMBER, needless DISTINCT and more.</div></sc-if>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{flaws}}" as="f" hint-placeholder-count="2">
+                <div style="padding: 14px 16px; border-radius: 14px; background: {{f.bg}}; border: 1px solid {{f.bd}}">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: {{f.bd}}; color: #0b0f19">{{f.tag}}</span><span style="font-size: 14px; font-weight: 700; color: {{f.fg}}">{{f.title}}</span><span class="mono" style="font-size: 11px; color: #94a0c0">{{f.where}}</span></div>
+                  <p style="margin: 8px 0 6px; font-size: 13px; line-height: 1.6; color: #dfe4f3">{{f.detail}}</p>
+                  <p style="margin: 0 0 10px; font-size: 13px; line-height: 1.6; color: #a7f3d0">Fix: {{f.fix}}</p>
+                  <sc-if value="{{f.diff}}" hint-placeholder-val="{{ false }}">
+                    <div class="mono" style="margin-bottom: 10px; border-radius: 10px; overflow: hidden; font-size: 12px; border: 1px solid #232b45">
+                      <div style="padding: 7px 10px; background: rgba(248,113,113,.12); color: #fecaca; white-space: pre-wrap">− {{f.before}}</div>
+                      <div style="padding: 7px 10px; background: rgba(52,211,153,.12); color: #bbf7d0; white-space: pre-wrap">+ {{f.after}}</div>
+                    </div>
+                  </sc-if>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-if value="{{f.hasStep}}" hint-placeholder-val="{{ false }}"><button type="button" class="ghost" onClick="{{f.jump}}" style="min-height: 32px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">Show the step</button></sc-if>
+                    <sc-if value="{{f.canFix}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{f.apply}}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Apply fix</button><button type="button" class="ghost" onClick="{{f.compare}}" style="min-height: 32px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">Compare before / after</button></sc-if>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{tabTables}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px">
+              <div style="font-size: 13px; color: #b4bdd6">ER diagram (Crow's Foot) of <b style="color: #e6e9f5">{{dsLabel}}</b>. Columns your query uses are highlighted. Click a column to insert it into your query.</div>
+              <div style="display: flex; gap: 6px"><button type="button" class="ghost" onClick="{{resetData}}" style="min-height: 34px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">Reset dataset</button><a href="Data.dc.html" class="ghost" style="display: flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 8px; color: #e6e9f5; font-size: 12px; text-decoration: none">Import CSV / SQL / .db →</a></div>
+            </div>
+            <dc-import name="ErDiagram" ds-id="{{erDs}}" extra-tables="{{erExtra}}" extra-rels="{{erRels}}" selected="{{erSel}}" on-pick="{{erPick}}" pick-hint="Click a column to insert it at your cursor" hint-size="100%,460px"></dc-import>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px">
+              <sc-for list="{{tableChips}}" as="tc" hint-placeholder-count="3"><button type="button" class="ghost" onClick="{{tc.pick}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; background: {{tc.bg}}; border: 1px solid {{tc.bd}}; color: #e6e9f5"><span class="mono">{{tc.name}}</span> <span style="color: #94a0c0">{{tc.count}} rows</span></button></sc-for>
+            </div>
+            <sc-if value="{{peek.show}}" hint-placeholder-val="{{ false }}">
+              <div class="scroll" style="overflow: auto; max-height: 300px; border: 1px solid #1e2640; border-radius: 12px">
+                <table class="t mono"><thead><tr><sc-for list="{{peek.cols}}" as="c"><th scope="col" style="color: #94a0c0">{{c}}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{peek.rows}}" as="r"><tr><sc-for list="{{r}}" as="c"><td style="color: {{c.fg}}; font-style: {{c.fs}}">{{c.t}}</td></sc-for></tr></sc-for></tbody></table>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{tabResult}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{result.ok}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px"><span style="font-size: 13px; color: #b4bdd6">Final output: <b style="color: #e6e9f5">{{result.count}}</b></span><a href="{{result.csv}}" download="result.csv" class="ghost" style="display: flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 8px; color: #e6e9f5; font-size: 12px; text-decoration: none">Download CSV</a></div>
+              <div class="scroll" style="overflow: auto; max-height: 460px; border: 1px solid #1e2640; border-radius: 12px">
+                <table class="t mono"><thead><tr><sc-for list="{{result.cols}}" as="c"><th scope="col" style="color: #94a0c0">{{c}}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{result.rows}}" as="r"><tr><sc-for list="{{r}}" as="c"><td style="color: {{c.fg}}; font-style: {{c.fs}}">{{c.t}}</td></sc-for></tr></sc-for></tbody></table>
+              </div>
+            </sc-if>
+            <sc-if value="{{result.msg}}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 18px; border-radius: 12px; border: 1px solid #2a3355; font-size: 14px; line-height: 1.6; color: #b4bdd6">{{result.msg}}
+                <sc-if value="{{structBanner}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 10px; display: flex; gap: 8px"><button type="button" onClick="{{modeRun}}" style="min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer">Run on data</button><button type="button" onClick="{{fillSample}}" style="min-height: 34px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12.5px; cursor: pointer">Fill sample rows</button></div></sc-if>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{tabCompare}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px">
+              <span style="font-size: 13px; color: #b4bdd6; margin-right: 4px">Compare two queries side by side:</span>
+              <sc-for list="{{cmpPresets}}" as="cp" hint-placeholder-count="3"><button type="button" class="ghost" onClick="{{cp.pick}}" style="min-height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; cursor: pointer; background: transparent; border: 1px solid #2e3858; color: #cfd5e8">{{cp.label}}</button></sc-for>
+              <button type="button" class="ghost" onClick="{{cmpUseEditor}}" style="min-height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; cursor: pointer; background: transparent; border: 1px dashed #4f46e5; color: #c7d2fe">Use editor in A</button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px">
+              <label style="flex: 1 1 380px; font-size: 12px; font-weight: 700; color: #93c5fd">QUERY A<textarea class="ed mono" rows="6" value="{{cmpA}}" onChange="{{typeA}}" spellcheck="false" style="margin-top: 6px; font-size: 13px"></textarea></label>
+              <label style="flex: 1 1 380px; font-size: 12px; font-weight: 700; color: #86efac">QUERY B<textarea class="ed mono" rows="6" value="{{cmpB}}" onChange="{{typeB}}" spellcheck="false" style="margin-top: 6px; font-size: 13px"></textarea></label>
+            </div>
+            <button type="button" class="mag" onClick="{{runCompare}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="margin-top: 12px; min-height: 42px; padding: 0 18px; border: 0; border-radius: 12px; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer">Compare A vs B</button>
+            <sc-if value="{{cmp.show}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px">
+                <sc-for list="{{cmp.cards}}" as="cc" hint-placeholder-count="2">
+                  <div style="flex: 1 1 320px; padding: 14px; border-radius: 12px; background: #0b1020; border: 1px solid {{cc.bd}}">
+                    <div style="font-size: 13px; font-weight: 700; color: {{cc.bd}}">Query {{cc.lbl}}</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px"><span style="padding: 3px 8px; border-radius: 999px; background: #1b2340">{{cc.rows}}</span><span style="padding: 3px 8px; border-radius: 999px; background: #1b2340">{{cc.steps}} steps</span><span style="padding: 3px 8px; border-radius: 999px; background: #1b2340">{{cc.flaws}} flaw(s)</span><span style="padding: 3px 8px; border-radius: 999px; background: #1b2340">{{cc.ms}}</span><span style="padding: 3px 8px; border-radius: 999px; background: #1b2340">{{cc.dialect}}</span></div>
+                    <sc-if value="{{cc.err}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; font-size: 12px; color: #fca5a5">{{cc.err}}</div></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 8px; font-size: 12.5px"><span style="color: #93c5fd">■ only in A: {{cmp.onlyA}}</span><span style="color: #86efac">■ only in B: {{cmp.onlyB}}</span><span style="color: #94a0c0">■ in both: {{cmp.both}}</span></div>
+              <div class="scroll" style="overflow: auto; max-height: 340px; border: 1px solid #1e2640; border-radius: 12px">
+                <table class="t mono"><thead><tr><th scope="col" style="color: #94a0c0">diff</th><sc-for list="{{cmp.cols}}" as="c"><th scope="col" style="color: #94a0c0">{{c}}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{cmp.rows}}" as="r"><tr style="background: {{r.bg}}"><td style="color: {{r.fg}}; font-weight: 700">{{r.tag}}</td><sc-for list="{{r.cells}}" as="c"><td style="color: {{c.fg}}; font-style: {{c.fs}}">{{c.t}}</td></sc-for></tr></sc-for></tbody></table>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{tabPerf}}" hint-placeholder-val="{{ false }}">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+              <sc-for list="{{perf.kpis}}" as="k" hint-placeholder-count="4"><div style="padding: 14px; border-radius: 12px; background: #0b1020; border: 1px solid #232b45"><div style="font-size: 12px; color: #94a0c0">{{k.label}}</div><div class="hd" style="font-size: 22px; font-weight: 700; margin-top: 4px">{{k.value}}</div></div></sc-for>
+            </div>
+            <div style="margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: #0b1020; border: 1px solid #232b45">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px"><b style="font-size: 14px">5,000-row sandbox stress benchmark</b><button type="button" onClick="{{runBench}}" style="min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer">{{benchLabel}}</button></div>
+              <div style="font-size: 13px; line-height: 1.6; color: #b4bdd6; margin-top: 8px">{{benchText}}</div>
+            </div>
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; margin: 16px 0 8px">STAGE EXECUTION WATERFALL <span style="font-weight: 400; letter-spacing: 0">· estimated stage weight, scaled to the real SQLite run time</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{perf.stages}}" as="w" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 170px 1fr 120px; align-items: center; gap: 10px; font-size: 12px">
+                  <span style="display: flex; gap: 6px; align-items: center; min-width: 0"><span style="padding: 2px 7px; border-radius: 6px; font-weight: 700; background: {{w.cbg}}; color: {{w.color}}">{{w.clause}}</span><sc-if value="{{w.slow}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 7px; border-radius: 6px; font-weight: 700; background: rgba(251,146,60,.18); color: #fdba74">Heaviest</span></sc-if></span>
+                  <span style="height: 10px; border-radius: 999px; background: #1b2340; overflow: hidden"><span style="display: block; height: 100%; border-radius: 999px; width: {{w.pct}}; background: {{w.color}}"></span></span>
+                  <span style="color: #94a0c0">{{w.ms}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; margin: 18px 0 8px">SQLITE EXPLAIN QUERY PLAN <span style="font-weight: 400; letter-spacing: 0">· how the engine really reads tables and indexes</span></div>
+            <sc-if value="{{perf.noEqp}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #94a0c0">EXPLAIN QUERY PLAN is available in Run on data mode for valid SELECT / WITH queries.</div></sc-if>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{perf.eqp}}" as="q" hint-placeholder-count="2">
+                <div style="padding: 10px 12px; border-radius: 10px; background: #0b1020; border: 1px solid #232b45"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: {{q.bg}}; color: {{q.fg}}">{{q.badge}}</span><span class="mono" style="font-size: 12px">{{q.detail}}</span></div><div style="font-size: 12.5px; color: #b4bdd6; margin-top: 5px">{{q.explain}}</div></div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{tabStory}}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 13px; color: #b4bdd6; margin-bottom: 12px">Your query in plain English, in the order it runs.</div>
+            <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{story}}" as="sy" hint-placeholder-count="4"><li style="display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border-radius: 12px; background: #0b1020; border: 1px solid #232b45"><span class="hd" style="font-size: 16px; font-weight: 700; color: #818cf8; width: 22px">{{sy.n}}</span><span style="font-size: 12px; font-weight: 700; color: #a5b4fc; width: 130px; flex: none">{{sy.label}}</span><span style="font-size: 13.5px; line-height: 1.55; color: #dfe4f3">{{sy.text}}</span></li></sc-for>
+            </ol>
+          </sc-if>
+
+          <sc-if value="{{tabTrace}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{trace.ok}}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; color: #b4bdd6; margin-bottom: 10px">Inspect a row: pick any starting row and follow it through every step. Does it survive?</div>
+              <div class="scroll" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; margin-bottom: 14px">
+                <sc-for list="{{trace.options}}" as="to" hint-placeholder-count="6"><button type="button" onClick="{{to.pick}}" style="min-height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{to.bg}}; border: 1px solid {{to.bd}}; color: #e6e9f5">{{to.label}}</button></sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px">
+                <sc-for list="{{trace.nodes}}" as="tn" hint-placeholder-count="4">
+                  <div style="flex: 1 1 160px; padding: 12px; border-radius: 12px; background: {{tn.bg}}; border: 1px solid {{tn.bd}}"><div style="display: flex; justify-content: space-between; gap: 6px"><span style="font-size: 11.5px; font-weight: 700; color: {{tn.fg}}">{{tn.clause}}</span><span style="font-size: 11px; font-weight: 700; color: {{tn.fg}}">{{tn.status}}</span></div><div style="font-size: 12.5px; line-height: 1.5; color: #dfe4f3; margin-top: 6px">{{tn.detail}}</div></div>
+                </sc-for>
+              </div>
+              <div class="hd" style="margin-top: 12px; font-size: 16px; font-weight: 700; color: {{trace.vfg}}">{{trace.verdict}}</div>
+            </sc-if>
+            <sc-if value="{{trace.msg}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13.5px; color: #b4bdd6">{{trace.msg}}</div></sc-if>
+          </sc-if>
+
+          <sc-if value="{{tabWhatIf}}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 13px; color: #b4bdd6; margin-bottom: 12px">What if a clause was not there? Switch clauses off and the whole visualization re-runs without them. Your query in the editor stays the same.</div>
+            <sc-if value="{{noToggles}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #94a0c0">This query has no WHERE, HAVING, QUALIFY, ORDER BY, LIMIT or DISTINCT to switch off.</div></sc-if>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{toggles}}" as="tg" hint-placeholder-count="3"><button type="button" role="switch" aria-checked="{{tg.on}}" onClick="{{tg.pick}}" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 600; background: {{tg.bg}}; border: 1px solid {{tg.bd}}; color: {{tg.fg}}; text-decoration: {{tg.deco}}"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{tg.dot}}"></span>{{tg.label}}</button></sc-for>
+            </div>
+          </sc-if>
+
+        </div>
+        <sc-if value="{{tour4}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; bottom: calc(100% + 14px); left: 12px; z-index: 60; width: 380px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 4 OF 4</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Go deeper when you want</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Query plan, flaws with one-click fixes, ER diagram and tables, result, compare A/B, performance, a plain-English story, a row tracer and what-if switches. All in one strip, out of the way.</p>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTour}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Start exploring</button></div>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{welcome}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4,6,14,.72)">
+      <div class="rise" role="dialog" aria-modal="true" aria-label="Welcome" style="width: 100%; max-width: 480px; background: #fff; color: #141a2e; border-radius: 22px; padding: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.6)">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">WELCOME</div>
+        <div class="hd" style="font-size: 26px; font-weight: 700; margin: 6px 0 2px">SQL Visual Studio</div>
+        <div style="font-size: 14px; color: #4b5374; margin-bottom: 16px">the SQL Visual Explainer</div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; font-size: 14px; line-height: 1.5; color: #3b4260">
+          <div><b style="color: #4f46e5">1.</b> Write a query, or pick one of 70 examples on 5 databases.</div>
+          <div><b style="color: #4f46e5">2.</b> Watch it run in the database's real order, row by row.</div>
+          <div><b style="color: #4f46e5">3.</b> Go deeper: flaws, ER diagrams, performance. Then learn and practise.</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">I'll explore myself</button><button type="button" onClick="{{startTour}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer">Take the 30-second tour</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{pal}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 70px 20px 20px; background: rgba(4,6,14,.72)">
+      <button type="button" aria-label="Close examples" onClick="{{closePal}}" style="position: absolute; inset: 0; background: transparent; border: 0; cursor: default"></button>
+      <div class="rise" role="dialog" aria-modal="true" aria-label="Examples" style="position: relative; width: 100%; max-width: 760px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; background: #10162a; border: 1px solid #2e3858; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #232b45">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a0c0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input type="text" value="{{palQ}}" onChange="{{typePal}}" placeholder="Search 70 examples: join, rank, NULL, date…" aria-label="Search examples" style="flex: 1; background: transparent; border: 0; outline: none; color: #e6e9f5; font-size: 16px">
+          <button type="button" onClick="{{closePal}}" aria-label="Close" style="width: 34px; height: 34px; background: #1b2340; border: 0; border-radius: 8px; color: #e6e9f5; cursor: pointer">×</button>
+        </div>
+        <div class="scroll" style="display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto; border-bottom: 1px solid #232b45">
+          <sc-for list="{{palGroups}}" as="pg" hint-placeholder-count="5"><button type="button" onClick="{{pg.pick}}" style="flex: none; min-height: 30px; padding: 0 11px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{pg.bg}}; border: 1px solid {{pg.bd}}; color: {{pg.fg}}">{{pg.label}}</button></sc-for>
+        </div>
+        <div class="scroll" style="overflow-y: auto; padding: 8px 10px 14px">
+          <sc-for list="{{palList}}" as="gr" hint-placeholder-count="2">
+            <div style="font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; padding: 12px 8px 6px">{{gr.g}} · {{gr.n}}</div>
+            <sc-for list="{{gr.items}}" as="it" hint-placeholder-count="3">
+              <button type="button" class="ghost" onClick="{{it.pick}}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #e6e9f5; font-size: 14px; text-align: left; cursor: pointer"><span>{{it.t}}</span><span style="flex: none; font-size: 11.5px; color: #94a0c0">{{it.ds}}</span></button>
+            </sc-for>
+          </sc-for>
+          <sc-if value="{{palEmpty}}" hint-placeholder-val="{{ false }}"><p style="color: #94a0c0; padding: 10px">No example matches “{{palQ}}”.</p></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{glos}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 70px 20px 20px; background: rgba(4,6,14,.72)">
+      <button type="button" aria-label="Close glossary" onClick="{{closeGlos}}" style="position: absolute; inset: 0; background: transparent; border: 0; cursor: default"></button>
+      <div class="rise" role="dialog" aria-modal="true" aria-label="SQL glossary" style="position: relative; width: 100%; max-width: 760px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; background: #10162a; border: 1px solid #2e3858; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #232b45">
+          <span class="hd" style="font-size: 17px; font-weight: 700">SQL glossary</span>
+          <input type="text" value="{{glosQ}}" onChange="{{typeGlos}}" placeholder="Search {{glosTotal}} terms" aria-label="Search glossary" style="flex: 1; min-width: 0; background: #0b1020; border: 1px solid #232b45; border-radius: 10px; padding: 9px 12px; outline: none; color: #e6e9f5; font-size: 14px">
+          <button type="button" onClick="{{closeGlos}}" aria-label="Close" style="width: 34px; height: 34px; background: #1b2340; border: 0; border-radius: 8px; color: #e6e9f5; cursor: pointer">×</button>
+        </div>
+        <div class="scroll" style="overflow-y: auto; padding: 6px 16px 16px">
+          <sc-if value="{{glosUsedShow}}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #a5b4fc; padding: 12px 0 6px">USED IN YOUR CURRENT QUERY · {{glosUsedN}}</div>
+            <sc-for list="{{glosUsed}}" as="gu" hint-placeholder-count="3"><div style="padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: rgba(79,70,229,.12); border: 1px solid #3a4677"><span class="mono" style="font-weight: 700; color: #c7d2fe">{{gu.k}}</span> <span style="font-size: 11px; color: #94a0c0">{{gu.kind}}</span><div style="font-size: 13px; line-height: 1.55; color: #dfe4f3; margin-top: 3px">{{gu.text}}</div></div></sc-for>
+          </sc-if>
+          <div style="font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; padding: 12px 0 6px">ALL TERMS · {{glosAllN}}</div>
+          <sc-for list="{{glosAll}}" as="ga" hint-placeholder-count="5"><div style="padding: 9px 12px; border-bottom: 1px solid #1e2640"><span class="mono" style="font-weight: 700; color: #e6e9f5">{{ga.k}}</span> <span style="font-size: 11px; color: #94a0c0">{{ga.kind}}</span><div style="font-size: 13px; line-height: 1.55; color: #b4bdd6; margin-top: 3px">{{ga.text}}</div></div></sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; padding: 12px 18px; border-radius: 12px; background: #fff; color: #141a2e; font-size: 14px; font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,.5)">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  static STAGE_COLOR = { from: '#38bdf8', join: '#fb923c', where: '#f87171', group: '#c084fc', agg: '#c084fc', having: '#fbbf24', window: '#34d399', qualify: '#34d399', select: '#cbd5e1', expr: '#cbd5e1', distinct: '#f472b6', combine: '#f472b6', order: '#e0b388', limit: '#f87171', result: '#6ee7b7', error: '#f87171' };
+  static CLAUSE_COLOR = { FROM: '#38bdf8', JOIN: '#fb923c', WHERE: '#f87171', 'GROUP BY': '#c084fc', HAVING: '#fbbf24', WINDOW: '#34d399', QUALIFY: '#34d399', SELECT: '#cbd5e1', DISTINCT: '#f472b6', 'SET OP': '#f472b6', 'ORDER BY': '#e0b388', LIMIT: '#f87171' };
+  static STAGE_NAME = { from: 'load rows', join: 'combine tables', where: 'filter rows', group: 'make groups', agg: 'summarise groups', having: 'filter groups', window: 'window function', qualify: 'filter window rows', select: 'pick columns', expr: 'compute a column', distinct: 'remove duplicates', combine: 'set operation', order: 'sort', limit: 'cut to n rows', result: 'temporary table ready', error: 'error' };
+  static WRITTEN = ['SELECT', 'DISTINCT', 'FROM', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING', 'WINDOW', 'QUALIFY', 'SET OP', 'ORDER BY', 'LIMIT'];
+  static QUIZ_STAGES = { where: 1, having: 1, qualify: 1, join: 1, agg: 1, distinct: 1, limit: 1 };
+  static GROUP_COLORS = ['#818cf8', '#34d399', '#fb923c', '#f472b6', '#38bdf8', '#fbbf24', '#c084fc', '#f87171', '#a3e635', '#2dd4bf'];
+  static SEV = { error: { tag: 'Error', c: '#f87171', bg: 'rgba(248,113,113,.08)', fg: '#fecaca', r: 0 }, warn: { tag: 'Risk', c: '#fb923c', bg: 'rgba(251,146,60,.08)', fg: '#fed7aa', r: 1 }, info: { tag: 'Tip', c: '#38bdf8', bg: 'rgba(56,189,248,.07)', fg: '#bae6fd', r: 2 } };
+  static alpha(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  static cellOf(v, extra) { const c = v == null ? { t: 'NULL', fg: '#6b7599', fs: 'italic', deco: 'none', fw: '400' } : { t: String(v), fg: '#dfe4f3', fs: 'normal', deco: 'none', fw: '400' }; return extra ? Object.assign(c, extra) : c; }
+  static xmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  static short(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  constructor(props) {
+    super(props);
+    let tourDone = false, last = null;
+    try { tourDone = window.localStorage.getItem('svs-tour-done') === '1'; last = JSON.parse(window.localStorage.getItem('svs-last') || 'null'); } catch (e) {}
+    const EX = (window.VizExamples && window.VizExamples.EXAMPLES) || [];
+    const ex0 = EX[0] || { sql: 'SELECT name, salary\nFROM employees\nWHERE salary > 80000\nORDER BY salary DESC\nLIMIT 3;', ds: ['hr'] };
+    this.state = {
+      ready: false, sql: (last && last.sql) || ex0.sql, ds: (last && last.ds) || 'hr', mode: 'run', autoReset: true,
+      quiz: false, quizAns: {}, quizC: 0, quizT: 0, view: 'idle', step: 0, playing: false, speed: 1, showAll: false, written: false,
+      tab: 'plan', zoom: 1, pal: false, palQ: '', palG: 'all', glos: false, glosQ: '', tour: 0, welcome: !tourDone, from: '',
+      cmpA: '', cmpB: '', cmpOut: null, bench: null, benching: false, traceIdx: 0, whatIf: [], peek: '', toast: '', v: 0, anim: 0
+    };
+    this.model = null; this.caret = null;
+  }
+  componentDidMount() {
+    const go = () => {
+      if (!window.initSqlJs || !window.SQLViz || !window.VizDatasets || !window.VizModel || !window.VizHelpers) { this._t = setTimeout(go, 120); return; }
+      window.initSqlJs().then(SQL => {
+        this.SQL = SQL; this.fresh();
+        let h = null; try { h = JSON.parse(window.localStorage.getItem('svs-handoff') || 'null'); window.localStorage.removeItem('svs-handoff'); } catch (e) {}
+        if (h && h.sql) { this.setState({ ready: true, sql: h.sql, ds: h.ds || this.state.ds, from: h.from || '', welcome: false, whatIf: [] }); this.run({ sql: h.sql, whatIf: [] }); }
+        else this.setState({ ready: true });
+      });
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearInterval(this._play); clearTimeout(this._toast); }
+  fresh() {
+    this.E = window.SQLViz.makeEngine(this.SQL);
+    this.E.exec(window.VizDatasets.seedFor(window.VizDatasets.ORDER));
+    let user = ''; try { user = window.localStorage.getItem('svs-user-sql') || ''; } catch (e) {}
+    if (user) { try { this.E.exec(user); } catch (e) {} }
+    this.base = this.E.db.export();
+  }
+  say(msg) { clearTimeout(this._toast); this.setState({ toast: msg }); this._toast = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  builtIn() { const D = window.VizDatasets; const set = new Set(); D.ORDER.forEach(id => (D.DATASETS[id].tables || []).forEach(t => set.add(t))); return set; }
+  userTables() {
+    if (!this.E) return [];
+    const bi = this.builtIn();
+    return this.E.tables().filter(t => !bi.has(t.name)).map(t => ({ name: t.name, cols: t.cols.map(c => ({ name: c.name, type: String(c.type || '').toUpperCase(), pk: !!c.pk })), count: t.count }));
+  }
+  inferRels(tables) {
+    const pk = {}; tables.forEach(t => t.cols.forEach(c => { if (c.pk) pk[c.name] = t.name; }));
+    const rels = [];
+    tables.forEach(t => t.cols.forEach(c => { const tg = pk[c.name]; if (tg && tg !== t.name && !c.pk) rels.push({ from: t.name + '.' + c.name, to: tg + '.' + c.name, label: 'links to', fromCard: '0..N', toCard: '1' }); }));
+    return rels;
+  }
+  analyzeText(text, mode, engine) {
+    const D = window.VizDialect, V = window.SQLViz, S = window.VizStructure, M = window.VizModel;
+    const tr = D ? D.toSqlite(text) : { sql: text, dialect: 'Standard SQL', notes: [], unsupported: [] };
+    let res;
+    if ((tr.unsupported && tr.unsupported.length) || mode === 'structure') res = S.analyzeStructure(text);
+    else { res = V.analyze(tr.sql, engine); res.notes = Array.from(new Set([].concat(tr.notes || [], res.notes || []))); res.dialect = tr.dialect; }
+    return M.buildModel(res);
+  }
+  effective(sql, whatIf) { return whatIf && whatIf.length ? window.VizHelpers.stripClause(sql, whatIf) : sql; }
+  run(o) {
+    o = o || {};
+    if (!this.E) return;
+    const s = this.state;
+    const sql = o.sql != null ? o.sql : s.sql, mode = o.mode || s.mode, whatIf = o.whatIf || s.whatIf, autoReset = o.autoReset != null ? o.autoReset : s.autoReset;
+    this.stopPlay();
+    if (autoReset && this.base) this.E.replace(this.base);
+    const eff = this.effective(sql, whatIf);
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    try { this.model = this.analyzeText(eff, mode, this.E); } catch (e) { this.model = { timeline: [], graph: { nodes: [], edges: [] }, findings: [], errors: [{ title: 'Could not visualize this query', detail: String(e.message || e) }], usedClauses: new Set(), ORDER_CLAUSES: [], finalResult: null, notes: [] }; }
+    this.ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
+    this.effSql = eff; this.perfCache = null; this.traceCache = null;
+    const total = this.model.finalResult ? this.model.finalResult.total : null;
+    if (!whatIf.length) this.baseCount = total;
+    try { window.localStorage.setItem('svs-last', JSON.stringify({ sql, ds: o.ds || s.ds })); } catch (e) {}
+    this.setState({ view: 'run', step: 0, showAll: false, quizAns: {}, bench: null, traceIdx: 0, v: s.v + 1, anim: s.anim + 1 });
+  }
+  onGlobalKey(e) { if (!this.model || !this.model.timeline || !this.model.timeline.length) return false; if (e.key === 'ArrowRight') { this.stopPlay(); this.go(this.state.step + 1); return true; } if (e.key === 'ArrowLeft') { this.stopPlay(); this.go(this.state.step - 1); return true; } if (e.key === 'Escape' && this.state.playing) { this.stopPlay(); return true; } return false; }
+  stopPlay() { clearInterval(this._play); this._play = null; if (this.state.playing) this.setState({ playing: false }); }
+  go(i) { const n = this.model ? this.model.timeline.length : 0; if (!n) return; this.setState({ step: Math.max(0, Math.min(n - 1, i)), anim: this.state.anim + 1, showAll: false }); }
+  jumpTo(stepId) { const i = this.model.timeline.findIndex(x => x.id === stepId); if (i >= 0) this.go(i); }
+  loadExample(ex) {
+    const ds = (ex.ds && ex.ds[0]) || this.state.ds;
+    this.setState({ sql: ex.sql, ds, pal: false, from: '', whatIf: [] });
+    if (this.E) this.run({ sql: ex.sql, ds, whatIf: [] });
+  }
+  insertAtCaret(txt) {
+    const sql = this.state.sql, p = this.caret == null ? sql.length : this.caret;
+    const before = sql.slice(0, p), after = sql.slice(p);
+    const pad = before && !/\s$/.test(before) ? ' ' : '';
+    const tail = after && !/^[\s,;)]/.test(after) ? ' ' : '';
+    const next = before + pad + txt + tail + after; this.caret = (before + pad + txt).length;
+    this.setState({ sql: next }); this.say('Inserted ' + txt);
+  }
+  applySql(sql, msg) { this.setState({ sql, whatIf: [] }); this.run({ sql, whatIf: [] }); if (msg) this.say(msg); }
+
+  /* ---------- step views ---------- */
+  pane(title, d, o) {
+    o = o || {};
+    const cap = this.state.showAll ? 1000 : (o.cap || 40);
+    const cols = d.cols || [], rows = d.rows || [];
+    const keepIdx = cols.indexOf('__keep');
+    const idx = []; const head = [];
+    if (keepIdx >= 0) head.push({ label: 'result', fg: '#fbbf24' });
+    if (o.extraHead) head.push(o.extraHead);
+    cols.forEach((c, j) => {
+      const m = o.colMap ? o.colMap(c, j) : null;
+      if (m === false) return;
+      if (!m && (/^#/.test(c) || /^__/.test(c))) return;
+      idx.push({ j, hl: m && m.hl });
+      head.push({ label: m ? m.label : c, fg: m && m.fg ? m.fg : '#94a0c0' });
+    });
+    const out = rows.slice(0, cap).map((r, i) => {
+      let drop = false, kc = null;
+      if (keepIdx >= 0) { const k = r[keepIdx]; drop = k !== 1; kc = k === 1 ? Component.cellOf('TRUE', { fg: '#6ee7b7', fw: '700' }) : k == null ? Component.cellOf('UNKNOWN', { fg: '#fbbf24', fw: '700' }) : Component.cellOf('FALSE', { fg: '#fca5a5', fw: '700' }); }
+      if (o.dropRow && o.dropRow(r, i)) drop = true;
+      const cells = [];
+      if (kc) cells.push(kc);
+      if (o.extraCell) cells.push(o.extraCell(r, i));
+      idx.forEach(x => { const c = Component.cellOf(r[x.j]); if (x.hl) { c.fg = r[x.j] == null ? '#6b7599' : x.hl; c.fw = '700'; } if (drop) { c.deco = 'line-through'; c.fg = '#f19999'; } cells.push(c); });
+      const bg = drop ? 'rgba(248,113,113,.07)' : (o.rowBg ? o.rowBg(r, i) : 'transparent');
+      return { cells, bg };
+    });
+    const total = d.total != null ? d.total : rows.length;
+    const more = rows.length > cap ? 'Show all ' + rows.length + ' rows' : (this.state.showAll && rows.length > (o.cap || 40) ? 'Show fewer rows' : '');
+    return { title, sub: o.sub || (total + (total === 1 ? ' row' : ' rows') + (d.truncated ? ' (first ' + rows.length + ' shown)' : '')), op: o.op || '', tfg: o.tfg || '#e6e9f5', cols: head, rows: out, more, maxH: o.maxH || '380px' };
+  }
+  keyColor(map, key) { if (!(key in map)) map[key] = Component.GROUP_COLORS[Object.keys(map).length % Component.GROUP_COLORS.length]; return map[key]; }
+  stepPanes(step) {
+    const v = step.view || {}, d = v.data;
+    const t = v.type;
+    if (t === 'structure') return { panes: [], structure: true, structText: step.title + (v.table ? '  ·  table ' + v.table + (v.alias && v.alias !== v.table ? ' as ' + v.alias : '') : '') };
+    if (t === 'join') {
+      const L = v.left || { cols: [], rows: [] }, R = v.right || { cols: [], rows: [] };
+      const lm = v.leftMatches || [], rm = v.rightMatches || [], tag = v.resultTag || [];
+      const mc = n => Component.cellOf(n == null ? '–' : n + '×', { fg: n === 0 ? '#fca5a5' : '#6ee7b7', fw: '700' });
+      const st = v.stats || {};
+      return {
+        panes: [
+          this.pane('Left: ' + (L.cols.find(c => /^#/.test(c)) || '#left').slice(1), L, { extraHead: { label: 'matches', fg: '#fb923c' }, extraCell: (r, i) => mc(lm[i]), cap: 20, maxH: '240px', tfg: '#a5b4fc' }),
+          this.pane('Right: ' + (R.cols.find(c => /^#/.test(c)) || '#right').slice(1), R, { extraHead: { label: 'matches', fg: '#fb923c' }, extraCell: (r, i) => mc(rm[i]), cap: 20, maxH: '240px', tfg: '#fdba74' }),
+          this.pane('Joined result', d, { rowBg: (r, i) => tag[i] === 'left-only' || tag[i] === 'right-only' ? 'rgba(251,191,36,.08)' : 'transparent', extraHead: { label: 'match', fg: '#fb923c' }, extraCell: (r, i) => Component.cellOf(tag[i] || 'match', { fg: tag[i] && tag[i] !== 'match' ? '#fbbf24' : '#6ee7b7', fw: '600' }) })
+        ],
+        venn: true, joinType: v.joinType || 'INNER',
+        vl: /LEFT|FULL|CROSS/.test(v.joinType) ? 'rgba(99,102,241,.45)' : 'rgba(99,102,241,.07)', vr: /RIGHT|FULL|CROSS/.test(v.joinType) ? 'rgba(251,146,60,.4)' : 'rgba(251,146,60,.07)',
+        joinStats: (st.left != null ? st.left + ' left rows and ' + st.right + ' right rows give ' + st.out + ' joined rows. ' : '') + (st.lu ? st.lu + ' left row(s) found no match' + (/LEFT|FULL/.test(v.joinType) ? ' and were kept with NULLs. ' : ' and were dropped. ') : '') + (st.ru ? st.ru + ' right row(s) found no match' + (/RIGHT|FULL/.test(v.joinType) ? ' and were kept with NULLs.' : ' and are not in the result.') : '') + (st.maxFan > 1 ? ' One row matched up to ' + st.maxFan + ' partners, so rows multiplied.' : '')
+      };
+    }
+    if (t === 'combine') {
+      const parts = (v.parts || []).map((p, i) => this.pane('Part ' + (i + 1), p, { op: i > 0 ? (v.ops || [])[i - 1] : '', cap: 20, maxH: '220px' }));
+      if (v.result) parts.push(this.pane('Combined result', v.result, { op: '=', tfg: '#f9a8d4' }));
+      return { panes: parts };
+    }
+    if (!d || !d.cols) return { panes: [] };
+    if (t === 'where' || t === 'having') return { panes: [this.pane(step.title, d, { sub: (step.rowsOut != null ? step.rowsOut + ' of ' + step.rowsIn + ' rows kept' : '') })] };
+    if (t === 'expr') {
+      const labels = v.labels || [];
+      return { panes: [this.pane(step.title, d, { colMap: c => { const m = /^__a(\d+)$/.exec(c); if (m) return { label: labels[+m[1]] || c, fg: '#a5b4fc' }; if (c === '__res') return { label: '→ ' + (v.resultLabel || 'result'), fg: '#6ee7b7', hl: '#6ee7b7' }; return null; } })] };
+    }
+    if (t === 'order') {
+      const keyCols = {}; (v.keys || []).forEach(k => { keyCols[k.col] = k.dir; });
+      return { panes: [this.pane(step.title, d, { colMap: (c, j) => keyCols[j] ? { label: c + (keyCols[j] === 'DESC' ? ' ↓' : ' ↑'), fg: '#e0b388', hl: '#f5d0a9' } : null })] };
+    }
+    if (t === 'limit') {
+      const from = v.from || 0, to = v.to == null ? Infinity : v.to;
+      return { panes: [this.pane(step.title, d, { dropRow: (r, i) => i < from || i >= to, extraHead: { label: 'pos', fg: '#94a0c0' }, extraCell: (r, i) => Component.cellOf(i + 1, { fg: '#6b7599' }) })] };
+    }
+    if (t === 'group' || t === 'agg') {
+      const n = v.nKeys || 0, map = {};
+      const bd = v.breakdown;
+      const o = {
+        colMap: (c, j) => j < n ? { label: c.replace(/^group key: /, '') + ' (key)', fg: '#c084fc', hl: '#d8b4fe' } : (t === 'agg' && j >= n + 1 ? { label: c, fg: '#6ee7b7', hl: '#6ee7b7' } : null),
+        rowBg: r => Component.alpha(this.keyColor(map, JSON.stringify(r.slice(0, n))), 0.1)
+      };
+      if (t === 'agg' && bd && bd.items && bd.rows) { o.extraHead = { label: 'values that were combined', fg: '#94a0c0' }; o.extraCell = (r, i) => Component.cellOf(Component.short((bd.rows[i] || []).map((x, k) => (bd.items[k] ? bd.items[k].fn + ': ' : '') + String(x).split(' ||| ').join(', ')).join('  ·  '), 70), { fg: '#94a0c0' }); }
+      return { panes: [this.pane(step.title, d, o)] };
+    }
+    if (t === 'window') {
+      const P = v.partLabels || [], O = v.ordLabels || [], W = v.winLabels || [], map = {};
+      const pIdx = d.cols.map((c, j) => /^__p\d+$/.test(c) ? j : -1).filter(j => j >= 0);
+      return { panes: [this.pane(step.title, d, {
+        colMap: c => { let m = /^__p(\d+)$/.exec(c); if (m) return { label: 'partition: ' + (P[+m[1]] || ''), fg: '#c084fc', hl: '#d8b4fe' }; m = /^__o(\d+)$/.exec(c); if (m) return { label: 'order: ' + (O[+m[1]] || ''), fg: '#e0b388' }; m = /^__w(\d+)$/.exec(c); if (m) return { label: '→ ' + Component.short(String(W[+m[1]] || 'window').split(' OVER')[0], 34), fg: '#6ee7b7', hl: '#6ee7b7' }; return null; },
+        rowBg: r => pIdx.length ? Component.alpha(this.keyColor(map, JSON.stringify(pIdx.map(j => r[j]))), 0.1) : 'transparent'
+      })] };
+    }
+    return { panes: [this.pane(step.title, d, {})] };
+  }
+  dots(step, sfx) {
+    const v = step.view || {}, d = v.data, out = [];
+    const inN = step.rowsIn != null ? step.rowsIn : (step.rowsOut || 0), outN = step.rowsOut != null ? step.rowsOut : inN;
+    if (d && d.cols && d.cols.indexOf('__keep') >= 0) { const k = d.cols.indexOf('__keep'); d.rows.slice(0, 60).forEach(r => out.push(r[k] === 1 ? { c: '#34d399', cls: '' } : { c: '#f87171', cls: 'drop' + sfx })); return out; }
+    if (v.type === 'limit' && d) { const to = v.to == null ? Infinity : v.to, from = v.from || 0; d.rows.slice(0, 60).forEach((r, i) => out.push(i >= from && i < to ? { c: '#818cf8', cls: '' } : { c: '#f87171', cls: 'drop' + sfx })); return out; }
+    if (outN > inN) { const n = Math.min(60, outN); for (let i = 0; i < n; i++) out.push(i < Math.min(inN, n) ? { c: '#818cf8', cls: '' } : { c: '#fb923c', cls: 'pop' + sfx }); return out; }
+    const n = Math.min(60, inN), keep = inN ? Math.round(n * outN / inN) : 0;
+    for (let i = 0; i < n; i++) out.push(i < keep ? { c: '#818cf8', cls: '' } : { c: '#f87171', cls: 'drop' + sfx });
+    return out;
+  }
+  /* ---------- plan ---------- */
+  planLayout() {
+    if (this._planFor === this.state.v && this._plan) return this._plan;
+    const m = this.model, g = (m && m.graph) || { nodes: [], edges: [] }, tl = (m && m.timeline) || [];
+    const depth = {}; g.nodes.forEach(n => { depth[n.id] = 0; });
+    for (let k = 0; k < g.nodes.length + 1; k++) g.edges.forEach(e => { if (depth[e.to] < depth[e.from] + 1) depth[e.to] = depth[e.from] + 1; });
+    const colsY = {}, nodes = [], pos = {};
+    const KIND = { table: ['TABLE', '#38bdf8'], cte: ['TEMPORARY TABLE (CTE)', '#34d399'], main: ['MAIN QUERY', '#818cf8'] };
+    g.nodes.forEach(n => {
+      const dpt = depth[n.id] || 0, steps = (n.stepIds || []).map(id => tl.find(x => x.id === id)).filter(Boolean);
+      const w = 250, h = 60 + steps.length * 26;
+      const y = colsY[dpt] || 24; colsY[dpt] = y + h + 30;
+      const x = 24 + dpt * 320;
+      const kd = KIND[n.type] || [String(n.type || 'subquery').toUpperCase(), '#f472b6'];
+      pos[n.id] = { x, y, w, h };
+      nodes.push({ id: n.id, x, y, w, h, c: kd[1], kind: kd[0], label: n.label, rows: n.rows != null ? n.rows + ' rows' : '', steps: steps.map(st => ({ id: st.id, label: st.clause + ' · ' + Component.short(st.title.replace(/^(FROM|WHERE|SELECT|ORDER BY|GROUP BY|HAVING|LIMIT)\s+/i, ''), 22), rows: st.rowsOut != null ? st.rowsOut : '' })) });
+    });
+    const edges = g.edges.map(e => { const a = pos[e.from], b = pos[e.to]; if (!a || !b) return null; const x1 = a.x + a.w, y1 = a.y + Math.min(a.h / 2, 40), x2 = b.x - 4, y2 = b.y + Math.min(b.h / 2, 40); return { d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + 70) + ' ' + y1 + ', ' + (x2 - 70) + ' ' + y2 + ', ' + x2 + ' ' + y2, c: e.correlated ? '#fbbf24' : '#6366f1', dash: e.correlated ? '6 5' : 'none' }; }).filter(Boolean);
+    let W = 300, H = 200; nodes.forEach(n => { W = Math.max(W, n.x + n.w + 30); H = Math.max(H, n.y + n.h + 30); });
+    this._plan = { nodes, edges, W, H }; this._planFor = this.state.v;
+    return this._plan;
+  }
+  planSvg() {
+    const p = this.planLayout();
+    let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + p.W + '" height="' + p.H + '" viewBox="0 0 ' + p.W + ' ' + p.H + '" font-family="Inter, Arial, sans-serif"><rect width="100%" height="100%" fill="#0b1020"/>';
+    s += '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6366f1"/></marker></defs>';
+    p.edges.forEach(e => { s += '<path d="' + e.d + '" fill="none" stroke="' + e.c + '" stroke-width="2" marker-end="url(#a)"' + (e.dash !== 'none' ? ' stroke-dasharray="' + e.dash + '"' : '') + '/>'; });
+    p.nodes.forEach(n => {
+      s += '<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="14" fill="#121a33" stroke="' + n.c + '" stroke-width="1.5"/>';
+      s += '<text x="' + (n.x + 10) + '" y="' + (n.y + 18) + '" font-size="10" font-weight="700" fill="' + n.c + '">' + Component.xmlEsc(n.kind) + '</text>';
+      s += '<text x="' + (n.x + n.w - 10) + '" y="' + (n.y + 18) + '" font-size="11" text-anchor="end" fill="#94a0c0">' + Component.xmlEsc(n.rows) + '</text>';
+      s += '<text x="' + (n.x + 10) + '" y="' + (n.y + 38) + '" font-size="13" font-weight="700" fill="#e6e9f5">' + Component.xmlEsc(n.label) + '</text>';
+      n.steps.forEach((st, i) => { const y = n.y + 50 + i * 26; s += '<rect x="' + (n.x + 10) + '" y="' + y + '" width="' + (n.w - 20) + '" height="22" rx="6" fill="#1b2340"/><text x="' + (n.x + 17) + '" y="' + (y + 15) + '" font-size="11" fill="#e6e9f5">' + Component.xmlEsc(st.label) + '</text><text x="' + (n.x + n.w - 17) + '" y="' + (y + 15) + '" font-size="11" text-anchor="end" fill="#94a0c0">' + Component.xmlEsc(st.rows) + '</text>'; });
+    });
+    return s + '</svg>';
+  }
+  /* ---------- go deeper ---------- */
+  perf() {
+    if (this.perfCache) return this.perfCache;
+    const m = this.model, H = window.VizHelpers;
+    if (this.state.autoReset && this.base) this.E.replace(this.base);
+    let p; try { p = H.measureQueryProfile(this.E, m, this.effSql); } catch (e) { p = { totalMs: 0, stages: [], slowest: null, eqp: [] }; }
+    const BADGE = { orange: ['rgba(251,146,60,.2)', '#fdba74'], green: ['rgba(52,211,153,.2)', '#6ee7b7'], purple: ['rgba(192,132,252,.2)', '#d8b4fe'], blue: ['rgba(56,189,248,.2)', '#7dd3fc'], pink: ['rgba(244,114,182,.2)', '#f9a8d4'], gray: ['rgba(148,160,192,.2)', '#cbd5e1'] };
+    this.perfCache = {
+      kpis: [{ label: 'Total query time', value: m.structural ? 'Schematic' : p.totalMs.toFixed(2) + ' ms' }, { label: 'Stages executed', value: String(p.stages.length) }, { label: 'Heaviest stage', value: p.slowest ? p.slowest.clause : '—' }, { label: 'Query plan operations', value: String(p.eqp.length) }],
+      stages: p.stages.map(x => { const c = Component.STAGE_COLOR[x.stage] || '#818cf8'; return { clause: x.clause, color: c, cbg: Component.alpha(c, 0.16), pct: Math.max(3, Math.round(x.pct)) + '%', ms: x.ms.toFixed(2) + ' ms · ' + Math.round(x.pct) + '%', slow: !!(p.slowest && p.slowest.id === x.id) }; }),
+      eqp: p.eqp.map(q => { const b = BADGE[q.badgeTag] || BADGE.gray; return { badge: q.badgeLabel, detail: q.detail, explain: q.explain, bg: b[0], fg: b[1] }; }),
+      noEqp: !p.eqp.length
+    };
+    return this.perfCache;
+  }
+  comparePresets() {
+    const s = this.state, m = this.model, H = window.VizHelpers, ds = s.ds, list = [];
+    if (m && m.findings) for (const f of m.findings) { const fx = H.computeAutoFix(f, s.sql); if (fx) { list.push({ label: 'Current vs auto-fixed (' + f.id + ')', a: s.sql, b: fx.sql }); break; } }
+    if (ds === 'shop') list.push(
+      { label: 'INNER vs LEFT JOIN', a: 'SELECT c.name, o.order_id, o.amount\nFROM customers c\nINNER JOIN orders o ON o.customer_id = c.customer_id;', b: 'SELECT c.name, o.order_id, o.amount\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id;' },
+      { label: 'WHERE vs HAVING', a: 'SELECT customer_id, COUNT(*) AS cnt\nFROM orders\nWHERE amount > 50\nGROUP BY customer_id;', b: 'SELECT customer_id, COUNT(*) AS cnt\nFROM orders\nGROUP BY customer_id\nHAVING SUM(amount) > 100;' },
+      { label: 'UNION vs UNION ALL', a: 'SELECT country FROM customers\nUNION\nSELECT country FROM customers;', b: 'SELECT country FROM customers\nUNION ALL\nSELECT country FROM customers;' });
+    else if (ds === 'web') list.push(
+      { label: 'RANK vs DENSE_RANK', a: 'SELECT country, COUNT(*) AS views, RANK() OVER (ORDER BY COUNT(*) DESC) AS rk\nFROM users u JOIN page_views p ON p.user_id = u.user_id\nGROUP BY country;', b: 'SELECT country, COUNT(*) AS views, DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS rk\nFROM users u JOIN page_views p ON p.user_id = u.user_id\nGROUP BY country;' },
+      { label: 'INNER vs LEFT JOIN', a: 'SELECT u.user_id, u.country, p.page_url\nFROM users u\nINNER JOIN page_views p ON p.user_id = u.user_id;', b: 'SELECT u.user_id, u.country, p.page_url\nFROM users u\nLEFT JOIN page_views p ON p.user_id = u.user_id;' });
+    else list.push(
+      { label: 'INNER vs LEFT JOIN', a: 'SELECT e.name, d.dept_name\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.dept_id;', b: 'SELECT e.name, d.dept_name\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.dept_id;' },
+      { label: 'RANK vs DENSE_RANK', a: 'SELECT name, salary, RANK() OVER (ORDER BY salary DESC) AS rk\nFROM employees;', b: 'SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rk\nFROM employees;' },
+      { label: 'WHERE vs HAVING', a: 'SELECT dept_id, COUNT(*) AS cnt\nFROM employees\nWHERE salary > 80000\nGROUP BY dept_id;', b: 'SELECT dept_id, COUNT(*) AS cnt\nFROM employees\nGROUP BY dept_id\nHAVING AVG(salary) > 80000;' },
+      { label: 'UNION vs UNION ALL', a: 'SELECT dept_id FROM employees WHERE salary > 90000\nUNION\nSELECT dept_id FROM departments;', b: 'SELECT dept_id FROM employees WHERE salary > 90000\nUNION ALL\nSELECT dept_id FROM departments;' });
+    return list;
+  }
+  snapshot(q) {
+    const tmp = window.SQLViz.makeEngine(this.SQL); tmp.replace(this.base);
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    let m; try { m = this.analyzeText(q, 'run', tmp); } catch (e) { m = { timeline: [], findings: [], errors: [{ title: String(e.message || e) }], finalResult: null }; }
+    const ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
+    try { tmp.db.close(); } catch (e) {}
+    return { m, ms };
+  }
+  doCompare(a, b) {
+    const A = this.snapshot(a), B = this.snapshot(b);
+    const rA = (A.m.finalResult && A.m.finalResult.rows) || [], rB = (B.m.finalResult && B.m.finalResult.rows) || [];
+    const cols = (A.m.finalResult && A.m.finalResult.cols) || (B.m.finalResult && B.m.finalResult.cols) || [];
+    const sA = new Set(rA.map(r => JSON.stringify(r))), sB = new Set(rB.map(r => JSON.stringify(r)));
+    const rows = [];
+    rA.forEach(r => rows.push({ kind: sB.has(JSON.stringify(r)) ? 'both' : 'A', r }));
+    rB.forEach(r => { if (!sA.has(JSON.stringify(r))) rows.push({ kind: 'B', r }); });
+    const card = (lbl, X, bd) => ({ lbl, bd, rows: X.m.errors && X.m.errors.length ? 'Error' : ((X.m.finalResult ? X.m.finalResult.total : 0) + ' rows'), steps: X.m.timeline.length, flaws: (X.m.findings || []).length, ms: X.ms.toFixed(1) + ' ms', dialect: X.m.dialect || 'Standard SQL', err: X.m.errors && X.m.errors.length ? X.m.errors[0].title : '' });
+    const K = { A: ['only A', '#93c5fd', 'rgba(59,130,246,.1)'], B: ['only B', '#86efac', 'rgba(34,197,94,.1)'], both: ['both', '#94a0c0', 'transparent'] };
+    return {
+      show: true, cards: [card('A', A, '#93c5fd'), card('B', B, '#86efac')], cols,
+      onlyA: rows.filter(x => x.kind === 'A').length, onlyB: rows.filter(x => x.kind === 'B').length, both: rows.filter(x => x.kind === 'both').length,
+      rows: rows.slice(0, 200).map(x => ({ tag: K[x.kind][0], fg: K[x.kind][1], bg: K[x.kind][2], cells: x.r.map(v => Component.cellOf(v)) }))
+    };
+  }
+  peekRows(name) {
+    if (!this.E || !name) return { show: false };
+    const r = this.E.run('SELECT * FROM "' + name.replace(/"/g, '""') + '"', 50);
+    if (r.error) return { show: false };
+    return { show: true, cols: r.cols, rows: r.rows.map(row => row.map(v => Component.cellOf(v))) };
+  }
+
+  renderVals() {
+    const s = this.state, m = this.model, H = window.VizHelpers || {}, VD = window.VizDatasets || { DATASETS: {}, ORDER: [] };
+    const EX = (window.VizExamples && window.VizExamples.EXAMPLES) || [];
+    const running = s.view === 'run' && !!m;
+    const sfx = s.anim % 2 ? '2' : '';
+    const tl = (m && m.timeline) || [];
+    const step = tl[Math.min(s.step, Math.max(0, tl.length - 1))] || null;
+    const user = this.userTables();
+    const self = this;
+
+    // dataset chips
+    const dsIds = VD.ORDER.concat(user.length ? ['custom'] : []);
+    const dsChips = dsIds.map(id => {
+      const on = s.ds === id, d = VD.DATASETS[id];
+      return { label: id === 'custom' ? 'Your data' : d.label, desc: id === 'custom' ? user.map(t => t.name).join(', ') : d.desc, bg: on ? 'rgba(79,70,229,.25)' : 'transparent', bd: on ? '#6366f1' : '#2e3858', fg: on ? '#e0e7ff' : '#b4bdd6',
+        pick: () => {
+          if (id === s.ds) return;
+          const tables = id === 'custom' ? user.map(t => t.name) : (d.tables || []);
+          const uses = tables.some(t => new RegExp('\\b' + t + '\\b', 'i').test(s.sql));
+          if (uses) { this.setState({ ds: id }); return; }
+          let sql;
+          if (id === 'custom') sql = 'SELECT *\nFROM ' + tables[0] + '\nLIMIT 20;';
+          else { const ex = EX.find(e => (e.ds || [])[0] === id); sql = ex ? ex.sql : 'SELECT *\nFROM ' + tables[0] + '\nLIMIT 10;'; }
+          this.setState({ ds: id, sql, whatIf: [] });
+          if (s.view === 'run') this.run({ sql, ds: id, whatIf: [] });
+          this.say('Switched to ' + (id === 'custom' ? 'your data' : d.label));
+        } };
+    });
+    const dsLabel = s.ds === 'custom' ? 'Your data' : ((VD.DATASETS[s.ds] || {}).label || s.ds);
+
+    const dl = window.VizDialect ? window.VizDialect.detectDialect(s.sql) : 'Standard SQL';
+    const std = !dl || dl === 'Standard SQL';
+
+    // banner
+    let banner = { show: false };
+    if (running && m.errors && m.errors.length) {
+      const e = m.errors[0];
+      banner = { show: true, bg: 'rgba(248,113,113,.1)', bd: '#f87171', fg: '#fecaca', tag: 'Error', title: e.title, detail: e.detail || '', canFix: false, canStruct: !m.structural && /no such table|table \S+ does not exist/i.test((e.title || '') + ' ' + (e.detail || '')), canSeeAll: false };
+    } else if (running && m.findings && m.findings.length) {
+      const f = m.findings.slice().sort((a, b) => (Component.SEV[a.sev] || Component.SEV.info).r - (Component.SEV[b.sev] || Component.SEV.info).r)[0], sv = Component.SEV[f.sev] || Component.SEV.info;
+      if (f.sev !== 'info') {
+        const fx = H.computeAutoFix ? H.computeAutoFix(f, s.sql) : null;
+        banner = { show: true, bg: sv.bg, bd: sv.c, fg: sv.fg, tag: sv.tag, title: f.title, detail: f.detail + (f.fix ? ' Fix: ' + f.fix : ''), canFix: !!fx, fix: () => fx && this.applySql(fx.sql, 'Applied fix: ' + f.title), canStruct: false, canSeeAll: m.findings.length > 1 };
+      }
+    }
+
+    // order bar
+    const counts = {}, flawSev = {}, rank = { error: 3, warn: 2, info: 1 };
+    tl.forEach(x => { counts[x.clause] = (counts[x.clause] || 0) + 1; (x.findings || []).forEach(f => { if (!flawSev[x.clause] || rank[f.sev] > rank[flawSev[x.clause]]) flawSev[x.clause] = f.sev; }); });
+    const firstFor = k => tl.findIndex(x => x.clause === k || (k === 'SET OP' && x.stage === 'combine'));
+    const orderBar = ((m && m.ORDER_CLAUSES) || []).map((c, i) => {
+      const used = !!counts[c.k], col = Component.CLAUSE_COLOR[c.k] || '#818cf8', act = step && step.clause === c.k;
+      return { n: i + 1, label: c.label, desc: c.desc, count: counts[c.k] > 1 ? counts[c.k] : '', flaw: flawSev[c.k] ? (Component.SEV[flawSev[c.k]] || Component.SEV.info).c : '', bg: act ? Component.alpha(col, 0.32) : used ? Component.alpha(col, 0.13) : 'transparent', bd: act ? col : used ? Component.alpha(col, 0.55) : '#232b45', fg: used ? '#f1f4fb' : '#5d6788', op: used ? '1' : '.75', pick: () => { const j = firstFor(c.k); if (j >= 0) this.go(j); } };
+    });
+    const usedKeys = ((m && m.ORDER_CLAUSES) || []).map(c => c.k).filter(k => counts[k]);
+    const stepList = tl.map((x, i) => { const c = Component.STAGE_COLOR[x.stage] || '#818cf8', on = i === s.step; return { n: i + 1, clause: x.clause, title: x.title, color: c, cbg: Component.alpha(c, 0.16), block: x.blockKind === 'cte' ? (x.blockTitle || '').replace(/^Temporary table /, '') : '', io: x.rowsIn != null && x.rowsOut != null ? x.rowsIn + ' → ' + x.rowsOut : (x.rowsOut != null ? x.rowsOut + ' rows' : ''), bg: on ? 'rgba(79,70,229,.22)' : 'transparent', bd: on ? '#6366f1' : 'transparent', pick: () => this.go(i) }; });
+
+    // current step
+    let st = {}, panes = [], noPanes = '', quizOpen = false, quizChoices = [], quizResult = '', quizResBg = '', quizResBd = '';
+    if (step) {
+      const c = Component.STAGE_COLOR[step.stage] || '#818cf8';
+      const pv = this.stepPanes(step);
+      const flaws = (step.findings || []).map(f => { const sv = Component.SEV[f.sev] || Component.SEV.info; return { tag: sv.tag, title: f.title, fix: f.fix || f.detail, bg: sv.bg, bd: sv.c, fg: sv.fg }; });
+      st = Object.assign({ block: step.blockKind && step.blockKind !== 'main' ? step.blockTitle : '', clause: step.clause, color: c, cbg: Component.alpha(c, 0.18), stageName: Component.STAGE_NAME[step.stage] || step.stage, title: step.title, caption: step.caption, detail: step.detail || [], rowsIn: step.rowsIn != null ? step.rowsIn : '–', rowsOut: step.rowsOut != null ? step.rowsOut : '–', outFg: step.rowsOut != null && step.rowsIn != null && step.rowsOut < step.rowsIn ? '#fca5a5' : step.rowsOut > step.rowsIn ? '#fdba74' : '#a5b4fc', dots: this.dots(step, sfx), flaws }, pv);
+      panes = pv.panes || [];
+      if (!panes.length && !pv.structure) noPanes = step.stage === 'error' ? (step.caption || 'The query stopped here.') : 'This step has no rows to show.';
+      const canQuiz = s.quiz && Component.QUIZ_STAGES[step.stage] && step.rowsOut != null && !(step.view && step.view.type === 'structure');
+      const ans = s.quizAns[step.id];
+      if (canQuiz && !ans) {
+        quizOpen = true;
+        const a = step.rowsOut, set = new Set([a]);
+        [a === 0 ? 1 : 0, Math.max(0, a - 2), Math.max(0, a - 1), a + 1, a + 2, a + 4, a * 2 + 1].forEach(x => { if (set.size < 4) set.add(x); });
+        quizChoices = Array.from(set).sort((x, y) => x - y).map(ch => ({ label: ch + (ch === 1 ? ' row' : ' rows'), pick: () => { const ok = ch === a; this.setState({ quizAns: Object.assign({}, s.quizAns, { [step.id]: { picked: ch, ok } }), quizC: s.quizC + (ok ? 1 : 0), quizT: s.quizT + 1 }); } }));
+      } else if (canQuiz && ans) {
+        quizResult = ans.ok ? 'Correct! ' + step.rowsOut + ' row(s) come out of ' + step.clause + '.' : 'Not quite: you said ' + ans.picked + ', and ' + step.rowsOut + ' row(s) come out. Look at which rows are crossed out below.';
+        quizResBg = ans.ok ? 'rgba(52,211,153,.12)' : 'rgba(248,113,113,.12)'; quizResBd = ans.ok ? '#34d399' : '#f87171';
+      }
+    }
+
+    // tabs
+    const findings = (m && m.findings) || [];
+    const fr = m && m.finalResult;
+    const tabDefs = [['plan', 'Query plan'], ['flaws', 'Flaws', findings.length, findings.some(f => f.sev === 'error') ? '#f87171' : '#fb923c'], ['tables', 'Tables & ER'], ['result', 'Result', fr ? fr.total : '', '#a5b4fc'], ['compare', 'Compare A/B'], ['perf', 'Performance'], ['story', 'Story'], ['trace', 'Row tracer'], ['whatif', 'What-if', s.whatIf.length ? s.whatIf.length + ' off' : '', '#fbbf24']];
+    const tabs = tabDefs.map(t => ({ label: t[1], badge: t[2] === 0 ? '' : (t[2] == null ? '' : String(t[2])), bbg: t[3] || '#94a0c0', on: s.tab === t[0], bg: s.tab === t[0] ? '#4f46e5' : 'transparent', fg: s.tab === t[0] ? '#fff' : '#b4bdd6', pick: () => this.setState({ tab: t[0] }) }));
+
+    const plan = running && s.tab === 'plan' ? this.planLayout() : { nodes: [], edges: [], W: 300, H: 200 };
+    const planV = Object.assign({}, plan, {
+      wz: Math.round(plan.W * s.zoom), hz: Math.round(plan.H * s.zoom),
+      nodes: plan.nodes.map(n => Object.assign({}, n, { steps: n.steps.map(sp => { const on = step && step.id === sp.id; return Object.assign({}, sp, { bg: on ? 'rgba(79,70,229,.35)' : '#1b2340', bd: on ? '#818cf8' : 'transparent', pick: () => this.jumpTo(sp.id) }); }) }))
+    });
+    let mdHref = '#', svgHref = '#';
+    if (running && s.tab === 'plan') {
+      try { mdHref = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(H.buildMarkdownWalkthrough(m, this.effSql)); } catch (e) {}
+      svgHref = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.planSvg());
+    }
+
+    const flawsV = findings.slice().sort((a, b) => (Component.SEV[a.sev] || Component.SEV.info).r - (Component.SEV[b.sev] || Component.SEV.info).r).map(f => {
+      const sv = Component.SEV[f.sev] || Component.SEV.info, fx = H.computeAutoFix ? H.computeAutoFix(f, s.sql) : null;
+      return { tag: sv.tag, bg: sv.bg, bd: sv.c, fg: sv.fg, title: f.title, where: f.clause || f.where || '', detail: f.detail, fix: f.fix || '—', diff: !!fx, before: fx ? fx.beforeLine : '', after: fx ? fx.afterLine : '', canFix: !!fx, hasStep: !!f.stepId,
+        jump: () => { this.jumpTo(f.stepId); }, apply: () => fx && this.applySql(fx.sql, 'Applied fix: ' + f.title),
+        compare: () => fx && this.setState({ tab: 'compare', cmpA: s.sql, cmpB: fx.sql, cmpOut: this.doCompare(s.sql, fx.sql) }) };
+    });
+
+    // ER + tables
+    const isCustom = s.ds === 'custom';
+    const dsTables = isCustom ? user.map(t => t.name) : ((VD.DATASETS[s.ds] || {}).tables || []);
+    const allT = this.E ? this.E.tables() : [];
+    const erSel = [];
+    allT.filter(t => dsTables.indexOf(t.name) >= 0 && new RegExp('\\b' + t.name + '\\b', 'i').test(s.sql)).forEach(t => t.cols.forEach(c => { if (new RegExp('\\b' + c.name + '\\b', 'i').test(s.sql)) erSel.push(t.name + '.' + c.name); }));
+    const tableChips = dsTables.map(n => { const t = allT.find(x => x.name === n) || { count: 0 }; const on = s.peek === n; return { name: n, count: t.count, bg: on ? 'rgba(79,70,229,.25)' : 'transparent', bd: on ? '#6366f1' : '#2e3858', pick: () => this.setState({ peek: on ? '' : n }) }; });
+
+    // result
+    let result = { ok: false, msg: '' };
+    if (running) {
+      if (fr && fr.cols) {
+        const csv = [fr.cols.join(',')].concat(fr.rows.map(r => r.map(v => v == null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v)).join(','))).join('\n');
+        result = { ok: true, count: fr.total + (fr.total === 1 ? ' row' : ' rows'), cols: fr.cols, rows: fr.rows.slice(0, 200).map(r => r.map(v => Component.cellOf(v))), csv: 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv) };
+      } else result = { ok: false, msg: m.structural ? 'Structure only mode reads no rows, so there is no output table. Switch to Run on data, or fill sample rows.' : (m.errors && m.errors.length ? 'No result: ' + m.errors[0].title : 'This statement changes data (INSERT / UPDATE / DELETE / CREATE) and returns no rows. Step through it above to see what changed.') };
+    }
+
+    // story / trace / what-if
+    const story = running && s.tab === 'story' ? (H.buildPlainEnglishStory(m) || []).map((x, i) => ({ n: i + 1, label: x.label, text: x.text })) : [];
+    let trace = { ok: false, msg: '' };
+    if (running && s.tab === 'trace') {
+      let tr = null; try { tr = H.traceRowJourney(m, s.traceIdx); } catch (e) {}
+      if (!tr) trace = { ok: false, msg: m.structural ? 'Row tracing needs real rows. Switch to Run on data.' : 'This query has no starting table rows to trace.' };
+      else trace = { ok: true, options: tr.options.slice(0, 60).map(o => ({ label: o.label, bg: o.idx === tr.rowIndex ? 'rgba(79,70,229,.3)' : 'transparent', bd: o.idx === tr.rowIndex ? '#818cf8' : '#2e3858', pick: () => this.setState({ traceIdx: o.idx }) })),
+        nodes: tr.nodes.map(n => ({ clause: n.clause, status: n.status === 'drop' ? 'DROPPED' : 'KEPT', detail: n.detail, bg: n.status === 'drop' ? 'rgba(248,113,113,.08)' : 'rgba(52,211,153,.06)', bd: n.status === 'drop' ? '#f87171' : 'rgba(52,211,153,.45)', fg: n.status === 'drop' ? '#fca5a5' : '#6ee7b7' })),
+        verdict: tr.survived ? tr.label + ' makes it to the final result.' : tr.label + ' does not make it to the result.', vfg: tr.survived ? '#6ee7b7' : '#fca5a5' };
+    }
+    const toggleKinds = running && H.detectToggleableClauses ? H.detectToggleableClauses(s.sql) : [];
+    const toggles = toggleKinds.map(k => { const off = s.whatIf.indexOf(k) >= 0; return { label: k, on: !off, bg: off ? 'transparent' : 'rgba(251,191,36,.12)', bd: off ? '#2e3858' : '#fbbf24', fg: off ? '#6b7599' : '#fde68a', deco: off ? 'line-through' : 'none', dot: off ? '#4b5578' : '#fbbf24', pick: () => { const w = off ? s.whatIf.filter(x => x !== k) : s.whatIf.concat([k]); this.setState({ whatIf: w }); this.run({ whatIf: w }); } }; });
+    const cnow = fr ? fr.total : null;
+
+    // perf
+    const perf = running && s.tab === 'perf' ? this.perf() : { kpis: [], stages: [], eqp: [], noEqp: false };
+    const b = s.bench;
+    const benchText = b ? (b.error ? 'Benchmark error: ' + b.error : 'Current data (' + b.currentRows + ' rows in all tables): ' + b.currentMs.toFixed(2) + ' ms, ' + b.currentOutRows + ' output rows. Sandbox with ' + b.scaledPerTable + ' rows per table: ' + b.scaledMs.toFixed(2) + ' ms, ' + b.scaledOutRows + ' output rows. That is ' + b.ratio.toFixed(1) + '× slower: this is where full scans and joins start to cost.') : 'Run this query against an isolated sandbox with 5,000 rows in every table to expose full-scan and join costs in milliseconds. Your data is not changed.';
+
+    // palette + glossary
+    const groups = []; EX.forEach(e => { if (groups.indexOf(e.g) < 0) groups.push(e.g); });
+    const pq = s.palQ.trim().toLowerCase();
+    const palList = groups.filter(g => s.palG === 'all' || s.palG === g).map(g => { const items = EX.filter(e => e.g === g && (!pq || (e.t + ' ' + e.sql).toLowerCase().indexOf(pq) >= 0)).map(e => ({ t: e.t, ds: ((VD.DATASETS[(e.ds || [])[0]] || {}).label || ''), pick: () => this.loadExample(e) })); return { g, n: items.length, items }; }).filter(g => g.items.length);
+    const palGroups = [{ id: 'all', label: 'All 70' }].concat(groups.map(g => ({ id: g, label: g }))).map(g => ({ label: g.label, bg: s.palG === g.id ? 'rgba(79,70,229,.25)' : 'transparent', bd: s.palG === g.id ? '#6366f1' : '#2e3858', fg: s.palG === g.id ? '#e0e7ff' : '#b4bdd6', pick: () => this.setState({ palG: g.id }) }));
+    const G = (window.SQLViz && window.SQLViz.GLOSSARY) || {};
+    const gq = s.glosQ.trim().toLowerCase();
+    const glosAllRaw = Object.keys(G).map(k => ({ k, kind: G[k][0], text: G[k][1] }));
+    const glosAll = s.glos ? glosAllRaw.filter(x => !gq || (x.k + ' ' + x.text).toLowerCase().indexOf(gq) >= 0) : [];
+    const glosUsed = s.glos && window.SQLViz && window.SQLViz.glossaryFor ? window.SQLViz.glossaryFor(s.sql) : [];
+
+    const tourOn = n => s.tour === n;
+    return {
+      idle: !running, running, qFlex: running ? '1 1 400px' : '0 1 880px', qMax: running ? '100%' : '880px', edRows: running ? 11 : 7,
+      fromLabel: s.from, clearFrom: () => this.setState({ from: '' }),
+      dsChips, dsLabel, sql: s.sql, dialect: dl || 'Standard SQL', dialectBg: std ? '#1b2340' : 'rgba(56,189,248,.15)', dialectFg: std ? '#b4bdd6' : '#7dd3fc', dialectBd: std ? '#2e3858' : '#38bdf8',
+      isRunMode: s.mode === 'run', isStructMode: s.mode === 'structure', runBg: s.mode === 'run' ? '#4f46e5' : 'transparent', runFg: s.mode === 'run' ? '#fff' : '#b4bdd6', stBg: s.mode === 'structure' ? '#7c3aed' : 'transparent', stFg: s.mode === 'structure' ? '#fff' : '#b4bdd6',
+      notes: running && m.notes && m.notes.length ? 'Translated (' + (m.dialect || 'SQL') + ') for SQLite: ' + m.notes.join(' · ') : '',
+      runLabel: !s.ready ? 'Starting engine…' : running ? 'Run again' : 'Watch it run',
+      autoReset: s.autoReset, resetTrack: s.autoReset ? '#4f46e5' : '#2e3858', resetKnob: s.autoReset ? '14px' : '2px',
+      quiz: s.quiz, quizTrack: s.quiz ? '#4f46e5' : '#2e3858', quizKnob: s.quiz ? '14px' : '2px', quizC: s.quizC, quizT: s.quizT,
+      banner, flawCount: findings.length, structBanner: running && !!m.structural,
+      whatIfOn: running && s.whatIf.length > 0, whatIfList: s.whatIf.join(', '), whatIfDelta: cnow != null && this.baseCount != null ? 'Result: ' + cnow + ' row(s), compared with ' + this.baseCount + ' with every clause on.' : '',
+      starters: EX.filter(e => e.g === 'Start here').slice(0, 4).map(e => ({ t: e.t, pick: () => this.loadExample(e) })),
+      orderBar, written: s.written, writtenLabel: s.written ? 'Hide written order' : 'Written vs run order', writtenOrder: Component.WRITTEN.filter(k => usedKeys.indexOf(k) >= 0).join(' → ') || '—', runOrder: usedKeys.join(' → ') || '—',
+      stepList, step: s.step, maxStep: Math.max(0, tl.length - 1), stepNo: tl.length ? s.step + 1 : 0, stepCount: tl.length, playLabel: s.playing ? 'Pause' : 'Play',
+      st, panes, noPanes, showPanes: !quizOpen, quizOpen, quizChoices, quizResult, quizResBg, quizResBd, riseCls: 'rise' + sfx,
+      tabs, tabPlan: s.tab === 'plan', tabFlaws: s.tab === 'flaws', tabTables: s.tab === 'tables', tabResult: s.tab === 'result', tabCompare: s.tab === 'compare', tabPerf: s.tab === 'perf', tabStory: s.tab === 'story', tabTrace: s.tab === 'trace', tabWhatIf: s.tab === 'whatif',
+      plan: planV, zoom: s.zoom, zoomPct: Math.round(s.zoom * 100) + '%', mdHref, svgHref,
+      flaws: flawsV, noFlaws: running && !findings.length,
+      erDs: isCustom ? 'custom' : s.ds, erExtra: isCustom ? user : null, erRels: isCustom ? this.inferRels(user) : null, erSel, erPick: (t, c) => this.insertAtCaret(c), tableChips, peek: s.tab === 'tables' ? this.peekRows(s.peek) : { show: false },
+      result, story, trace, toggles, noToggles: running && !toggleKinds.length,
+      cmpPresets: running && s.tab === 'compare' ? this.comparePresets().map(p => ({ label: p.label, pick: () => this.setState({ cmpA: p.a, cmpB: p.b, cmpOut: null }) })) : [], cmpA: s.cmpA, cmpB: s.cmpB, cmp: s.cmpOut || { show: false },
+      perf, benchLabel: s.benching ? 'Running 5,000-row sandbox…' : 'Benchmark at 5,000 rows', benchText,
+      welcome: s.welcome && s.tour === 0, pal: s.pal, palQ: s.palQ, palGroups, palList, palEmpty: !palList.length,
+      glos: s.glos, glosQ: s.glosQ, glosTotal: glosAllRaw.length, glosAll, glosAllN: glosAll.length, glosUsed, glosUsedN: glosUsed.length, glosUsedShow: glosUsed.length > 0 && !gq,
+      toast: s.toast,
+      tour1: tourOn(1), tour2: tourOn(2), tour3: tourOn(3), tour4: tourOn(4), tc1: tourOn(1) ? 'tour-on' : '', tc2: tourOn(2) ? 'tour-on' : '', tc3: tourOn(3) ? 'tour-on' : '', tc4: tourOn(4) ? 'tour-on' : '',
+
+      onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
+      magMove: e => { const bt = e.currentTarget, r = bt.getBoundingClientRect(); bt.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px)'; },
+      magLeave: e => { e.currentTarget.style.transform = ''; },
+      typeSql: e => this.setState({ sql: e.target.value }),
+      caretAt: e => { this.caret = e.target.selectionStart; },
+      edKey: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); this.caret = e.target.selectionStart; this.run({ sql: e.target.value }); this.setState({ sql: e.target.value }); } },
+      runIt: () => { if (!s.ready) return; this.run(); },
+      formatIt: () => { if (!H.formatSql) return; this.setState({ sql: H.formatSql(s.sql) }); this.say('Formatted'); },
+      toBuilder: () => { try { window.localStorage.setItem('svs-to-build', JSON.stringify({ sql: s.sql, ds: s.ds })); } catch (e) {} },
+      modeRun: () => { this.setState({ mode: 'run' }); if (s.view === 'run') this.run({ mode: 'run' }); },
+      modeStruct: () => { this.setState({ mode: 'structure' }); if (s.view === 'run') this.run({ mode: 'structure' }); },
+      toggleReset: () => this.setState({ autoReset: !s.autoReset }),
+      toggleQuiz: () => this.setState({ quiz: !s.quiz, quizAns: {} }),
+      fillSample: () => {
+        const S = window.VizStructure; if (!S || !this.E) return;
+        const schema = S.inferSchema(s.sql), names = Object.keys(schema);
+        if (!names.length) { this.say('Could not find any table names in this query.'); return; }
+        try { this.E.exec(S.synthesizeData(schema).sql); this.base = this.E.db.export(); this.setState({ mode: 'run' }); this.run({ mode: 'run' }); this.say('Created sample rows for ' + names.join(', ')); } catch (err) { this.say('Sample creation failed: ' + (err.message || err)); }
+      },
+      openFlaws: () => this.setState({ tab: 'flaws' }),
+      keepWhatIf: () => { const nx = this.effective(s.sql, s.whatIf); this.applySql(nx, 'Loaded the what-if version into the editor'); },
+      clearWhatIf: () => { this.setState({ whatIf: [] }); this.run({ whatIf: [] }); },
+      toggleWritten: () => this.setState({ written: !s.written }),
+      prevStep: () => { this.stopPlay(); this.go(s.step - 1); }, nextStep: () => { this.stopPlay(); this.go(s.step + 1); },
+      scrub: e => { this.stopPlay(); this.go(+e.target.value); },
+      stepKey: e => { if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.state.step + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.state.step - 1); } },
+      togglePlay: () => {
+        if (s.playing) { this.stopPlay(); return; }
+        if (s.step >= tl.length - 1) this.go(0);
+        this.setState({ playing: true });
+        this._play = setInterval(() => { const n = self.model ? self.model.timeline.length : 0; if (self.state.step >= n - 1) { self.stopPlay(); return; } self.go(self.state.step + 1); }, Math.round(1500 / (self.state.speed || 1)));
+      },
+      speedLabel: (s.speed || 1) + '×',
+      cycleSpeed: () => { const nx = { 0.5: 1, 1: 2, 2: 0.5 }[s.speed || 1]; const was = s.playing; this.stopPlay(); this.setState({ speed: nx }, () => { if (was) this.renderVals().togglePlay(); }); },
+      toggleAll: () => this.setState({ showAll: !s.showAll }),
+      zoomIn: () => this.setState({ zoom: Math.min(1.6, +(s.zoom + 0.1).toFixed(2)) }), zoomOut: () => this.setState({ zoom: Math.max(0.4, +(s.zoom - 0.1).toFixed(2)) }),
+      zoomFit: () => { const p = this.planLayout(); this.setState({ zoom: Math.max(0.4, Math.min(1.2, +Math.min(1150 / p.W, 450 / p.H).toFixed(2))) }); },
+      exportPng: () => {
+        const p = this.planLayout(), img = new window.Image();
+        img.onload = () => { const c = document.createElement('canvas'); c.width = p.W * 2; c.height = p.H * 2; const x = c.getContext('2d'); x.scale(2, 2); x.drawImage(img, 0, 0); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'query-plan.png'; a.click(); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.planSvg());
+      },
+      resetData: () => { this.fresh(); this.run(); this.say('Dataset reset to its original rows'); },
+      cmpUseEditor: () => this.setState({ cmpA: s.sql, cmpOut: null }),
+      typeA: e => this.setState({ cmpA: e.target.value }), typeB: e => this.setState({ cmpB: e.target.value }),
+      runCompare: () => { let a = s.cmpA, bq = s.cmpB; if (!a || !bq) { const p = this.comparePresets()[0]; a = a || p.a; bq = bq || p.b; } this.setState({ cmpA: a, cmpB: bq, cmpOut: this.doCompare(a, bq) }); },
+      runBench: () => { if (s.benching || !m || m.structural) return; this.setState({ benching: true }); setTimeout(() => { let r; try { r = H.runScaledBenchmark(this.SQL, this.E, this.effSql, 5000); } catch (e) { r = { error: String(e.message || e) }; } this.setState({ benching: false, bench: r || { error: 'Nothing to benchmark.' } }); }, 30); },
+      openPal: () => this.setState({ pal: true, palQ: '' }), closePal: () => this.setState({ pal: false }), typePal: e => this.setState({ palQ: e.target.value }),
+      openGlos: () => this.setState({ glos: true, glosQ: '' }), closeGlos: () => this.setState({ glos: false }), typeGlos: e => this.setState({ glosQ: e.target.value }),
+      startTour: () => this.setState({ welcome: false, tour: 1, view: 'idle', pal: false, glos: false }),
+      tourRun: () => { this.run(); this.setState({ tour: 2 }); },
+      tourNext: () => this.setState({ tour: s.tour + 1 }),
+      endTour: () => { try { window.localStorage.setItem('svs-tour-done', '1'); } catch (e) {} this.setState({ tour: 0, welcome: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

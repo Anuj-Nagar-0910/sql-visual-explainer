@@ -1,23 +1,355 @@
-/* Milestone A: Performance Waterfall, EXPLAIN QUERY PLAN, 5k Benchmark, Plain-English Story, What-If Clause Toggles & Row Tracer. */
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) {
-    const V = require('../engine/viz-core.js');
-    const D = require('../engine/dialect.js');
-    module.exports = factory(V, D, null);
-  } else {
-    root.VizInsights = factory(root.SQLViz, root.VizDialect, root.VizDOM);
-  }
-})(this, function (V, D, DOM) {
+/* SQL Visual Studio helpers: pure functions (no DOM) for the flaw auto-fixes, insights and tools panels on the Visualize screen. */
+(function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(require('../engine/viz-core.js'), require('../engine/dialect.js')); else root.VizHelpers = factory(root.SQLViz, root.VizDialect); })(this, function (V, D) {
   'use strict';
+  const toks = V.toks, isKw = V.isKw;
+  function firstOuterRef(sql) {
+    const m = /\bFROM\s+([A-Za-z_][\w]*)(?:\s+(?:AS\s+)?([A-Za-z_][\w]*))?/i.exec(sql);
+    if (!m) return null;
+    const kwStop = /^(WHERE|JOIN|LEFT|RIGHT|FULL|INNER|CROSS|GROUP|HAVING|ORDER|LIMIT|UNION|EXCEPT|INTERSECT)$/i;
+    return m[2] && !kwStop.test(m[2]) ? m[2] : m[1];
+  }
 
-  const esc = DOM ? DOM.esc : (s => String(s == null ? '' : s));
-  const icon = DOM && DOM.icon ? DOM.icon : (() => '');
-  const stageTag = DOM && DOM.stageTag ? DOM.stageTag : (() => 'gray');
-  const stageIconName = DOM && DOM.stageIconName ? DOM.stageIconName : (() => 'code');
-  const toks = V.toks;
-  const isKw = V.isKw;
+  function computeAutoFix(finding, sql) {
+    if (!finding || !sql) return null;
+    const id = finding.id;
+    let next = null;
+    let beforeLine = '';
+    let afterLine = '';
 
-  /* ================= 1. EXPLAIN QUERY PLAN & Profiling ================= */
+    if (id === 'eq-null') {
+      const m1 = /([\w."]+)\s*=\s*NULL\b/i.exec(sql);
+      const m2 = /([\w."]+)\s*(?:<>|!=)\s*NULL\b/i.exec(sql);
+      const m3 = /\bNULL\s*=\s*([\w."]+)/i.exec(sql);
+      if (m1) {
+        beforeLine = m1[0];
+        afterLine = m1[1] + ' IS NULL';
+        next = sql.replace(m1[0], afterLine);
+      } else if (m2) {
+        beforeLine = m2[0];
+        afterLine = m2[1] + ' IS NOT NULL';
+        next = sql.replace(m2[0], afterLine);
+      } else if (m3) {
+        beforeLine = m3[0];
+        afterLine = m3[1] + ' IS NULL';
+        next = sql.replace(m3[0], afterLine);
+      }
+    } else if (id === 'notin-null' || id === 'notin-risk') {
+      const m = /([\w."]+)\s+NOT\s+IN\s*\(\s*SELECT\s+([\w."]+)\s+FROM\s+([A-Za-z_][\w]*(?:\s+(?:AS\s+)?[A-Za-z_][\w]*)?)(?:\s+WHERE\s+([\s\S]*?))?\s*\)/i.exec(sql);
+      if (m) {
+        const lhs = m[1];
+        const subCol = m[2];
+        const subFrom = m[3].trim();
+        const subParts = subFrom.split(/\s+/);
+        const outerRef = firstOuterRef(sql);
+        let subAlias = subParts.length >= 2 ? subParts[subParts.length - 1] : subParts[0];
+        let innerFrom = subFrom;
+        let subWhere = m[4] ? m[4].trim() : '';
+        if (outerRef && subAlias.toLowerCase() === outerRef.toLowerCase() && subParts.length === 1) {
+          subAlias = '_sub';
+          innerFrom = subFrom + ' ' + subAlias;
+          if (subWhere) {
+            subWhere = subWhere.replace(new RegExp('\\b' + subFrom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.', 'gi'), subAlias + '.');
+          }
+        }
+        const outerQual = lhs.includes('.') ? '' : (outerRef ? outerRef + '.' : '');
+        const subColQual = subCol.includes('.')
+          ? (subAlias === '_sub' ? subCol.replace(new RegExp('^' + subParts[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.', 'i'), subAlias + '.') : subCol)
+          : (subAlias + '.' + subCol);
+        const replacement = 'NOT EXISTS (\n    SELECT 1\n    FROM ' + innerFrom +
+          '\n    WHERE ' + subColQual + ' = ' + outerQual + lhs +
+          (subWhere ? '\n      AND ' + subWhere : '') + '\n)';
+        beforeLine = m[0].replace(/\s+/g, ' ').trim();
+        afterLine = 'NOT EXISTS (SELECT 1 FROM ' + innerFrom + ' WHERE ' + subColQual + ' = ' + outerQual + lhs + (subWhere ? ' AND ' + subWhere : '') + ')';
+        next = sql.slice(0, m.index) + replacement + sql.slice(m.index + m[0].length);
+      }
+    } else if (id === 'left-where') {
+      const m = /(LEFT\s+(?:OUTER\s+)?JOIN\s+[A-Za-z_][\w]*(?:\s+(?:AS\s+)?([A-Za-z_][\w]*))?\s+ON\s+([^\n;]+?))\s+WHERE\s+([^\n;]+);?/i.exec(sql);
+      if (m && m[2]) {
+        const alias = m[2];
+        const cond = m[4].trim();
+        if (new RegExp('^' + alias + '\\.', 'i').test(cond) && !/\bOR\b/i.test(cond)) {
+          beforeLine = 'WHERE ' + cond;
+          afterLine = m[1] + ' AND ' + cond;
+          const replaced = m[1] + '\n    AND ' + cond + (sql.slice(m.index + m[0].length).trim() ? '' : ';');
+          next = sql.slice(0, m.index) + replaced + sql.slice(m.index + m[0].length);
+        }
+      }
+    } else if (id === 'limit-no-order') {
+      const m = /\bLIMIT\b/i.exec(sql);
+      if (m && !/\bORDER\s+BY\b/i.test(sql)) {
+        beforeLine = 'LIMIT ...';
+        afterLine = 'ORDER BY 1\nLIMIT ...';
+        next = sql.slice(0, m.index) + 'ORDER BY 1\n' + sql.slice(m.index);
+      }
+    } else if (id === 'distinct-group') {
+      const m = /\bSELECT\s+DISTINCT\s+/i.exec(sql);
+      if (m) {
+        beforeLine = 'SELECT DISTINCT';
+        afterLine = 'SELECT';
+        next = sql.slice(0, m.index) + 'SELECT ' + sql.slice(m.index + m[0].length);
+      }
+    } else if (id === 'union-dedupe') {
+      const m = /\bUNION\b(?!\s+ALL\b)/i.exec(sql);
+      if (m) {
+        beforeLine = 'UNION';
+        afterLine = 'UNION ALL';
+        next = sql.slice(0, m.index) + 'UNION ALL' + sql.slice(m.index + m[0].length);
+      }
+    } else if (id === 'rownum-ties') {
+      const m = /\bROW_NUMBER\s*\(\s*\)/i.exec(sql);
+      if (m) {
+        beforeLine = m[0];
+        afterLine = 'RANK()';
+        next = sql.slice(0, m.index) + 'RANK()' + sql.slice(m.index + m[0].length);
+      }
+    } else if (id === 'redundant-case-bool') {
+      const m = /\bCASE\s+WHEN\s+([\w."]+)\s+IS\s+NULL\s+THEN\s+([^\n]+?)\s+ELSE\s+\1\s+END\b/i.exec(sql);
+      if (m) {
+        beforeLine = m[0];
+        afterLine = 'COALESCE(' + m[1] + ', ' + m[2].trim() + ')';
+        next = sql.slice(0, m.index) + afterLine + sql.slice(m.index + m[0].length);
+      }
+    } else if (id === 'implicit-type-compare') {
+      const m = /(\b[\w."]+)\s*(=|<>|!=|<|>|<=|>=)\s*'(-?\d+(?:\.\d+)?)'/i.exec(sql);
+      if (m) {
+        beforeLine = m[0];
+        afterLine = m[1] + ' ' + m[2] + ' ' + m[3];
+        next = sql.slice(0, m.index) + afterLine + sql.slice(m.index + m[0].length);
+      }
+    }
+
+    if (!next || next === sql) return null;
+    return { sql: next, beforeLine, afterLine };
+  }
+
+  const KW_SET = new Set([
+    'SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'HAVING', 'ORDER', 'LIMIT', 'OFFSET',
+    'JOIN', 'LEFT', 'RIGHT', 'FULL', 'INNER', 'OUTER', 'CROSS', 'NATURAL', 'USING', 'ON',
+    'AS', 'AND', 'OR', 'NOT', 'IN', 'IS', 'NULL', 'LIKE', 'ILIKE', 'BETWEEN', 'EXISTS',
+    'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'DISTINCT', 'UNION', 'ALL', 'INTERSECT', 'EXCEPT',
+    'WITH', 'RECURSIVE', 'OVER', 'PARTITION', 'ROWS', 'RANGE', 'PRECEDING', 'FOLLOWING',
+    'UNBOUNDED', 'CURRENT', 'ROW', 'ASC', 'DESC', 'UPDATE', 'SET', 'DELETE', 'INSERT',
+    'INTO', 'VALUES', 'CREATE', 'TABLE', 'VIEW', 'NULLS', 'FIRST', 'LAST', 'QUALIFY',
+    'ROLLUP', 'CUBE', 'GROUPING', 'SETS', 'FILTER', 'TOP', 'FETCH', 'NEXT', 'ONLY', 'DUAL',
+    'PIVOT', 'UNPIVOT', 'MERGE', 'LATERAL', 'APPLY', 'CONNECT', 'PRIOR', 'START', 'WINDOW',
+    'CAST', 'TRUE', 'FALSE'
+  ]);
+
+  /* ================= 1. SQL Formatter ================= */
+  function formatSql(sql) {
+    const src = String(sql || '').trim();
+    if (!src) return '';
+    const tokens = V.tokenize(src).filter(t => t.t !== 'ws');
+    if (!tokens.length) return src;
+
+    const words = tokens.map(t => (t.t === 'w' && KW_SET.has(t.u)) ? Object.assign({}, t, { v: t.u }) : t);
+    let out = '';
+    let indent = 0;
+    let clauseDepth = 0;
+    let inSelect = false;
+    let inWhere = false;
+    let betweenPending = false;
+    const parenStack = [];
+    const pad = n => '    '.repeat(Math.max(0, n));
+
+    for (let i = 0; i < words.length; i++) {
+      const t = words[i];
+      const prev = words[i - 1];
+      const next = words[i + 1];
+      const two = (t.t === 'w' && next && next.t === 'w') ? t.u + ' ' + next.u : '';
+
+      // Handle comments gracefully on their own flow
+      if (t.t === 'cm') {
+        if (out && !out.endsWith('\n')) out += ' ';
+        out += t.v + '\n' + pad(indent);
+        continue;
+      }
+
+      if (t.t === ';') {
+        out = out.replace(/[ \t]+$/, '') + ';';
+        if (next) out += '\n\n';
+        parenStack.length = 0;
+        indent = 0; clauseDepth = 0;
+        inSelect = false; inWhere = false; betweenPending = false;
+        continue;
+      }
+
+      if (t.t === '(') {
+        const noSpaceBefore = prev && prev.t === 'w' && !KW_SET.has(prev.u);
+        if (out && !out.endsWith('\n') && !out.endsWith(' ') && !out.endsWith('(') && !noSpaceBefore) out += ' ';
+        out += '(';
+        const isSubquery = !!(next && next.t === 'w' && (next.u === 'SELECT' || next.u === 'WITH'));
+        parenStack.push({
+          isSubquery,
+          prevIndent: indent,
+          prevInSelect: inSelect,
+          prevInWhere: inWhere,
+          prevClauseDepth: clauseDepth
+        });
+        if (isSubquery) {
+          indent++;
+          clauseDepth = t.d + 1;
+          inSelect = false;
+          inWhere = false;
+          betweenPending = false;
+          out += '\n' + pad(indent);
+        }
+        continue;
+      }
+
+      if (t.t === ')') {
+        out = out.replace(/[ \t]+$/, '');
+        const frame = parenStack.pop();
+        if (frame) {
+          indent = frame.prevIndent;
+          inSelect = frame.prevInSelect;
+          inWhere = frame.prevInWhere;
+          clauseDepth = frame.prevClauseDepth;
+          if (frame.isSubquery) {
+            out += '\n' + pad(indent);
+          }
+        }
+        out += ')';
+        continue;
+      }
+
+      if (t.t === ',') {
+        out = out.replace(/[ \t]+$/, '') + ',';
+        if (inSelect && t.d === clauseDepth) {
+          out += '\n' + pad(indent + 1);
+        } else if (prev && prev.t === ')' && t.d === clauseDepth) {
+          out += '\n' + pad(indent);
+        } else {
+          out += ' ';
+        }
+        continue;
+      }
+
+      if (t.t === '.') {
+        out = out.replace(/[ \t]+$/, '') + '.';
+        continue;
+      }
+
+      // Clause breaks at current block depth
+      if (t.t === 'w' && t.d === clauseDepth) {
+        if (two === 'GROUP BY' || two === 'ORDER BY') {
+          inSelect = false; inWhere = false; betweenPending = false;
+          out = out.replace(/[ \t]+$/, '');
+          if (out && !out.endsWith('\n')) out += '\n';
+          out += pad(indent) + two;
+          i++;
+          continue;
+        }
+        if (two === 'UNION ALL' || two === 'INTERSECT ALL' || two === 'EXCEPT ALL') {
+          inSelect = false; inWhere = false; betweenPending = false;
+          out = out.replace(/[ \t]+$/, '');
+          if (out && !out.endsWith('\n')) out += '\n';
+          out += pad(indent) + two + '\n' + pad(indent);
+          i++;
+          continue;
+        }
+        if (['LEFT', 'RIGHT', 'FULL', 'INNER', 'CROSS', 'NATURAL'].includes(t.u) && (next && (next.u === 'JOIN' || next.u === 'OUTER'))) {
+          inSelect = false; inWhere = false; betweenPending = false;
+          let kw = t.u;
+          if (next.u === 'OUTER' && words[i + 2] && words[i + 2].u === 'JOIN') {
+            kw += ' OUTER JOIN'; i += 2;
+          } else {
+            kw += ' JOIN'; i += 1;
+          }
+          out = out.replace(/[ \t]+$/, '');
+          if (out && !out.endsWith('\n')) out += '\n';
+          out += pad(indent + 1) + kw;
+          continue;
+        }
+        if (t.u === 'JOIN') {
+          inSelect = false; inWhere = false; betweenPending = false;
+          out = out.replace(/[ \t]+$/, '');
+          if (out && !out.endsWith('\n')) out += '\n';
+          out += pad(indent + 1) + 'JOIN';
+          continue;
+        }
+        if (t.u === 'ON' && prev && prev.u !== 'DISTINCT') {
+          out = out.replace(/[ \t]+$/, '');
+          if (out && !out.endsWith('\n')) out += '\n';
+          out += pad(indent + 2) + 'ON';
+          continue;
+        }
+        if (t.u === 'SELECT') {
+          inSelect = true; inWhere = false; betweenPending = false;
+          if (out && !/\n[ \t]*$/.test(out)) {
+            out = out.replace(/[ \t]+$/, '') + '\n' + pad(indent);
+          }
+          out += 'SELECT';
+          if (next && next.u === 'DISTINCT') { out += ' DISTINCT'; i++; }
+          if (words[i + 1] && words[i + 1].t !== ';') out += '\n' + pad(indent + 1);
+          continue;
+        }
+        if (['FROM', 'WHERE', 'HAVING', 'WINDOW', 'QUALIFY', 'LIMIT', 'OFFSET', 'UNION', 'INTERSECT', 'EXCEPT'].includes(t.u)) {
+          inSelect = false;
+          inWhere = (t.u === 'WHERE');
+          betweenPending = false;
+          out = out.replace(/[ \t]+$/, '');
+          if (out && !out.endsWith('\n')) out += '\n';
+          out += pad(indent) + t.u;
+          continue;
+        }
+        if (inWhere && t.u === 'BETWEEN') {
+          betweenPending = true;
+        } else if (inWhere && (t.u === 'AND' || t.u === 'OR')) {
+          if (t.u === 'AND' && betweenPending) {
+            betweenPending = false;
+          } else {
+            out = out.replace(/[ \t]+$/, '');
+            if (out && !out.endsWith('\n')) out += '\n';
+            out += pad(indent + 1) + t.u;
+            continue;
+          }
+        }
+      }
+
+      if (out && !out.endsWith('\n') && !out.endsWith(' ') && !out.endsWith('(') && !out.endsWith('.')) {
+        out += ' ';
+      }
+      out += t.v;
+    }
+
+    return out.replace(/[ \t]+\n/g, '\n').trim();
+  }
+
+  /* ================= 2. Markdown walkthrough export ================= */
+  function buildMarkdownWalkthrough(model, sql) {
+    const lines = ['# SQL Visual Explainer Walkthrough', ''];
+    if (model && model.dialect) lines.push('**Dialect:** ' + model.dialect, '');
+    lines.push('## Query', '```sql', String(sql || '').trim(), '```', '');
+    if (model && model.timeline && model.timeline.length) {
+      lines.push('## Step-by-Step Execution (' + model.timeline.length + ' steps)', '');
+      lines.push('| # | Clause | Step | Rows | Notes |');
+      lines.push('|---:|---|---|---|---|');
+      model.timeline.forEach((s, i) => {
+        const rowsTxt = s.rowsIn != null && s.rowsIn !== s.rowsOut ? (s.rowsIn + ' → ' + (s.rowsOut ?? '?')) : String(s.rowsOut ?? '—');
+        lines.push('| ' + (i + 1) + ' | `' + s.clause + '` | ' + s.title.replace(/\|/g, '\\|') + ' | ' + rowsTxt + ' | ' + String(s.caption || '').replace(/\|/g, '\\|') + ' |');
+      });
+      lines.push('');
+    }
+    if (model && model.findings && model.findings.length) {
+      lines.push('## Detected Flaws & Tips (' + model.findings.length + ')', '');
+      model.findings.forEach(f => {
+        lines.push('- **[' + f.sev.toUpperCase() + '] ' + f.title + '**: ' + f.detail + (f.fix ? ' _Fix: ' + f.fix + '_' : ''));
+      });
+      lines.push('');
+    }
+    if (model && model.finalResult && model.finalResult.cols) {
+      const r = model.finalResult;
+      lines.push('## Final Output (' + r.total + ' rows)', '');
+      lines.push('| ' + r.cols.join(' | ') + ' |');
+      lines.push('| ' + r.cols.map(() => '---').join(' | ') + ' |');
+      r.rows.slice(0, 15).forEach(row => {
+        lines.push('| ' + row.map(v => v == null ? 'NULL' : String(v).replace(/\|/g, '\\|')).join(' | ') + ' |');
+      });
+    }
+    return lines.join('\n');
+  }
+
   function classifyEqpDetail(detail) {
     const d = String(detail || '');
     if (/USING\s+(?:COVERING\s+)?INDEX|USING\s+INTEGER\s+PRIMARY\s+KEY|SEARCH\b/i.test(d)) {
@@ -208,94 +540,6 @@
     }
   }
 
-  let lastBench = null;
-  let lastBenchKey = '';
-
-  function renderPerfTab(pane, opts) {
-    if (!pane) return;
-    const model = opts.model;
-    const sql = opts.sql || '';
-    if (!model || !model.timeline || !model.timeline.length) {
-      pane.innerHTML = '<div class="empty-state"><h3>Run a query to inspect execution timings</h3><p>Click <b>Visualize</b> to measure stage timings and inspect SQLite\'s query plan.</p></div>';
-      return;
-    }
-
-    const prof = measureQueryProfile(opts.E, model, sql);
-    if (lastBenchKey !== sql) { lastBench = null; lastBenchKey = sql; }
-
-    const kpis =
-      '<div class="perf-grid">' +
-      '<div class="perf-kpi"><span class="perf-kpi-lbl">Total Query Time</span><span class="perf-kpi-val">' + (model.structural ? 'Schematic' : prof.totalMs.toFixed(2) + ' ms') + '</span></div>' +
-      '<div class="perf-kpi"><span class="perf-kpi-lbl">Stages Executed</span><span class="perf-kpi-val">' + prof.stages.length + '</span></div>' +
-      '<div class="perf-kpi"><span class="perf-kpi-lbl">Heaviest Stage</span><span class="perf-kpi-val" style="font-size:15px">' + esc(prof.slowest ? prof.slowest.clause : '—') + '</span></div>' +
-      '<div class="perf-kpi"><span class="perf-kpi-lbl">Query Plan Ops</span><span class="perf-kpi-val">' + prof.eqp.length + '</span></div>' +
-      '</div>';
-
-    const waterfall =
-      '<div>' +
-      '<div class="sec-row" style="margin-bottom:8px"><span class="sec-label">Stage Execution Waterfall</span><span style="font-size:12px;color:var(--ink-muted)">Estimated stage weight scaled to real browser SQLite runtime</span></div>' +
-      '<div class="perf-waterfall">' +
-      prof.stages.map(s => {
-        const isSlow = prof.slowest && prof.slowest.id === s.id;
-        return '<div class="wf-row">' +
-          '<div style="display:flex;align-items:center;gap:7px;min-width:0">' +
-          '<span class="tag ' + stageTag(s.stage) + '">' + esc(s.clause) + '</span>' +
-          (isSlow ? '<span class="tag orange">Heaviest</span>' : '') +
-          '</div>' +
-          '<div class="wf-track"><div class="wf-bar" style="width:' + Math.max(3, Math.round(s.pct)) + '%"></div></div>' +
-          '<div class="wf-meta">' + s.ms.toFixed(2) + ' ms · ' + Math.round(s.pct) + '%</div>' +
-          '</div>';
-      }).join('') +
-      '</div></div>';
-
-    const eqpHtml =
-      '<div>' +
-      '<div class="sec-row" style="margin-bottom:8px"><span class="sec-label">SQLite EXPLAIN QUERY PLAN</span><span style="font-size:12px;color:var(--ink-muted)">How the engine actually reads tables &amp; indexes</span></div>' +
-      (prof.eqp.length ? '<div class="eqp-list">' + prof.eqp.map(op =>
-        '<div class="eqp-card">' +
-        '<div class="eqp-top">' +
-        '<span class="tag ' + esc(op.badgeTag) + '">' + esc(op.badgeLabel) + '</span>' +
-        '<code class="mono" style="font-size:12px;color:var(--ink)">' + esc(op.detail) + '</code>' +
-        '</div>' +
-        '<div style="font-size:12.5px;color:var(--ink-2)">' + esc(op.explain) + '</div>' +
-        '</div>'
-      ).join('') + '</div>' : '<div class="callout"><span class="callout-ico">' + icon('info', 15) + '</span><div class="callout-body"><p>EXPLAIN QUERY PLAN is available in Run on data mode for valid SELECT/WITH queries.</p></div></div>') +
-      '</div>';
-
-    const benchResultHtml = lastBench
-      ? (lastBench.error
-        ? '<div class="callout red"><span class="callout-ico">' + icon('x-circle', 15) + '</span><div class="callout-body"><h4>Benchmark error</h4><p>' + esc(lastBench.error) + '</p></div></div>'
-        : '<div class="compare-mini">' +
-          '<div class="compare-pane"><div class="compare-h"><span class="tag blue">Current Dataset (' + lastBench.currentRows + ' total rows)</span></div><div class="compare-rows"><span class="perf-kpi-val">' + lastBench.currentMs.toFixed(2) + ' ms</span><span class="tag gray">' + lastBench.currentOutRows + ' output rows</span></div></div>' +
-          '<div class="compare-pane active"><div class="compare-h"><span class="tag orange">Scaled Sandbox (' + lastBench.scaledPerTable + ' rows / table)</span></div><div class="compare-rows"><span class="perf-kpi-val">' + lastBench.scaledMs.toFixed(2) + ' ms</span><span class="tag green">' + lastBench.scaledOutRows + ' output rows</span><span class="tag purple">' + lastBench.ratio.toFixed(1) + '× slower</span></div></div>' +
-          '</div>')
-      : '<div style="font-size:12.5px;color:var(--ink-muted)">Run this query against an isolated 5,000-row-per-table in-memory sandbox to expose full-scan vs join cost in milliseconds.</div>';
-
-    const benchHtml =
-      '<div class="concept-card">' +
-      '<div class="sec-row">' +
-      '<div style="display:flex;align-items:center;gap:8px">' + icon('gauge', 16) + '<b>5,000-Row Sandbox Stress Benchmark</b></div>' +
-      '<button type="button" class="btn sm pri" id="bench5kBtn"' + (model.structural ? ' disabled' : '') + '>' + icon('zap', 13) + ' Benchmark at 5,000 rows</button>' +
-      '</div>' +
-      '<div id="benchResult">' + benchResultHtml + '</div>' +
-      '</div>';
-
-    pane.innerHTML = '<div class="diagram-stage">' + kpis + benchHtml + waterfall + eqpHtml + '</div>';
-
-    const bBtn = pane.querySelector('#bench5kBtn');
-    if (bBtn) {
-      bBtn.addEventListener('click', () => {
-        bBtn.disabled = true;
-        bBtn.textContent = 'Running 5,000-row sandbox…';
-        setTimeout(() => {
-          lastBench = runScaledBenchmark(opts.SQL, opts.E, sql, 5000);
-          renderPerfTab(pane, opts);
-        }, 16);
-      });
-    }
-  }
-
-  /* ================= 2. Plain-English Query Translator ================= */
   function buildPlainEnglishStory(model) {
     const list = (model && model.timeline) || [];
     const lines = [];
@@ -352,22 +596,6 @@
     return lines;
   }
 
-  function renderStoryBox(model, container) {
-    if (!container) return;
-    const lines = buildPlainEnglishStory(model);
-    if (!lines.length) { container.innerHTML = ''; return; }
-    container.innerHTML =
-      '<details class="story-card">' +
-      '<summary>' +
-      '<span style="display:inline-flex;align-items:center;gap:8px">' + icon('message-square', 15) + ' Read Query in Plain English <span class="tag blue">' + lines.length + ' steps in run order</span></span>' +
-      '<span style="font-size:12px;color:var(--ink-muted)">Expand story</span>' +
-      '</summary>' +
-      '<ol class="story-list">' +
-      lines.map(l => '<li><strong>' + esc(l.label) + ':</strong> ' + esc(l.text) + '</li>').join('') +
-      '</ol></details>';
-  }
-
-  /* ================= 3. Interactive "What-If" Clause Toggles ================= */
   function findMainClauseRanges(sql) {
     const T = toks(sql);
     const clauses = [];
@@ -423,67 +651,6 @@
     return out.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  let disabledWhatIf = new Set();
-  let lastWhatIfSql = '';
-
-  function renderWhatIfBar(container, sql, model, handlers) {
-    if (!container) return;
-    if (lastWhatIfSql !== sql) {
-      disabledWhatIf = new Set();
-      lastWhatIfSql = sql;
-    }
-    const available = detectToggleableClauses(sql);
-    if (!available.length || !model || model.structural) {
-      container.innerHTML = '';
-      return;
-    }
-
-    const activeOff = [...disabledWhatIf].filter(k => available.includes(k));
-    let previewHtml = '';
-    let modSql = sql;
-    if (activeOff.length && handlers && handlers.analyzeSnapshot) {
-      modSql = stripClause(sql, disabledWhatIf);
-      const pm = handlers.analyzeSnapshot(modSql);
-      const origRows = model.finalResult ? model.finalResult.total : 0;
-      const nextRows = pm.finalResult ? pm.finalResult.total : 0;
-      const delta = nextRows - origRows;
-      const dTxt = delta === 0 ? 'same count' : (delta > 0 ? '+' + delta + ' more' : delta + ' fewer');
-      previewHtml =
-        '<div class="whatif-res">' +
-        '<span class="tag blue">Without ' + esc(activeOff.join(' + ')) + ': <b>' + nextRows + ' rows</b> (' + dTxt + ')</span>' +
-        '<button type="button" class="btn sm" id="whatIfApply">Apply to editor</button>' +
-        '<button type="button" class="btn sm link" id="whatIfReset">Reset</button>' +
-        '</div>';
-    }
-
-    container.innerHTML =
-      '<div class="whatif-bar">' +
-      '<div class="whatif-chips">' +
-      '<span class="sec-label" style="margin-right:4px">What-If Toggle</span>' +
-      available.map(k => {
-        const isOff = disabledWhatIf.has(k);
-        return '<button type="button" class="whatif-chip ' + (isOff ? 'off' : 'on') + '" data-whatif="' + esc(k) + '">' +
-          icon(isOff ? 'x-circle' : 'check-circle', 12) + ' ' + esc(k) + '</button>';
-      }).join('') +
-      '</div>' +
-      previewHtml +
-      '</div>';
-
-    container.querySelectorAll('[data-whatif]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const k = btn.dataset.whatif;
-        if (disabledWhatIf.has(k)) disabledWhatIf.delete(k);
-        else disabledWhatIf.add(k);
-        renderWhatIfBar(container, sql, model, handlers);
-      });
-    });
-    const ap = container.querySelector('#whatIfApply');
-    if (ap && handlers && handlers.onApply) ap.addEventListener('click', () => handlers.onApply(modSql));
-    const rs = container.querySelector('#whatIfReset');
-    if (rs) rs.addEventListener('click', () => { disabledWhatIf.clear(); renderWhatIfBar(container, sql, model, handlers); });
-  }
-
-  /* ================= 4. Step-by-Step "Trace One Row's Journey" ================= */
   function pickDisplayRowLabel(cols, row, idx) {
     const vis = cols.map((c, j) => ({ c, j })).filter(x => !/^#|^__/.test(x.c));
     const nameCol = vis.find(x => /name|title|country|page|email/i.test(x.c)) || vis[1] || vis[0];
@@ -648,65 +815,5 @@
 
     return { label, rowIndex: ri, survived: alive, fromStep, options: fd.rows.map((r, i) => ({ idx: i, label: pickDisplayRowLabel(fd.cols, r, i) })), nodes };
   }
-
-  let selectedTraceIdx = 0;
-  let traceOpen = false;
-
-  function renderRowTracer(model, container, forceOpenIdx) {
-    if (!container) return;
-    if (forceOpenIdx != null) { selectedTraceIdx = forceOpenIdx; traceOpen = true; }
-    const trace = (!model || model.structural) ? null : traceRowJourney(model, selectedTraceIdx);
-    if (!trace || !trace.nodes.length) {
-      container.innerHTML = '';
-      return;
-    }
-
-    container.innerHTML =
-      '<details class="story-card"' + (traceOpen ? ' open' : '') + ' id="traceDetails">' +
-      '<summary>' +
-      '<span style="display:inline-flex;align-items:center;gap:8px">' + icon('route', 15) + ' Trace One Row\'s Journey <span class="tag ' + (trace.survived ? 'green' : 'red') + '">' + esc(trace.label) + ' → ' + (trace.survived ? 'Survived' : 'Dropped') + '</span></span>' +
-      '<span style="font-size:12px;color:var(--ink-muted)">Pick any row</span>' +
-      '</summary>' +
-      '<div style="padding:10px 14px 14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px">' +
-      '<div class="ctrl-group">' +
-      '<label for="traceRowSel" style="font-size:12.5px;color:var(--ink-muted);font-weight:600">Inspect row:</label>' +
-      '<select id="traceRowSel" class="speed-sel">' +
-      trace.options.slice(0, 40).map(o => '<option value="' + o.idx + '"' + (o.idx === trace.rowIndex ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') +
-      '</select>' +
-      '</div>' +
-      '<div class="trace-timeline">' +
-      trace.nodes.map(n =>
-        '<div class="trace-node ' + n.status + '">' +
-        '<div class="trace-node-title"><span class="tag ' + stageTag(n.stage) + '">' + icon(stageIconName(n.stage), 11) + ' ' + esc(n.clause) + '</span>' +
-        '<span class="tag ' + (n.status === 'keep' ? 'green' : 'red') + '">' + (n.status === 'keep' ? 'Kept' : 'Dropped') + '</span></div>' +
-        '<div style="color:var(--ink-2)">' + esc(n.detail) + '</div>' +
-        '</div>'
-      ).join('') +
-      '</div></div></details>';
-
-    const det = container.querySelector('#traceDetails');
-    if (det) det.addEventListener('toggle', () => { traceOpen = det.open; });
-    const sel = container.querySelector('#traceRowSel');
-    if (sel) {
-      sel.addEventListener('change', () => {
-        selectedTraceIdx = +sel.value;
-        traceOpen = true;
-        renderRowTracer(model, container);
-      });
-    }
-  }
-
-  return {
-    explainPlan,
-    measureQueryProfile,
-    runScaledBenchmark,
-    renderPerfTab,
-    buildPlainEnglishStory,
-    renderStoryBox,
-    detectToggleableClauses,
-    stripClause,
-    renderWhatIfBar,
-    traceRowJourney,
-    renderRowTracer
-  };
+  return { computeAutoFix, formatSql, buildMarkdownWalkthrough, explainPlan, measureQueryProfile, runScaledBenchmark, buildPlainEnglishStory, detectToggleableClauses, stripClause, traceRowJourney };
 });

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL Visual Studio — Data</title>
+<script src="./support.js"></script>
+<script src="/_blob/ef6b7be415d93d12a022ff00b4c51cb3"></script>
+<script src="/_blob/c3aabcecaeabe93e014d5431aa1f22db"></script>
+<script src="/_blob/577a32f5cde1db0ec4239715b196e95c"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f19}
+a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}.navl:hover{background:#1b2340;color:#fff !important}
+.svs{--mx:50%;--my:180px;font-family:Inter,system-ui,sans-serif}.svs button,.svs textarea,.svs input{font-family:inherit}
+.svs-bg{background:radial-gradient(640px circle at var(--mx) var(--my),rgba(99,102,241,.15),transparent 62%),linear-gradient(rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,#0b0f19}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.hd{font-family:'Space Grotesk',Inter,sans-serif}
+.card{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}.card:hover{transform:translateY(-4px) perspective(700px) rotateX(3deg);box-shadow:0 16px 36px rgba(79,70,229,.25);border-color:#6366f1 !important}
+.ghost{transition:background .2s,border-color .2s,color .2s}.ghost:hover{background:#1b2340 !important;border-color:#4f46e5 !important;color:#fff !important}
+.row{transition:background .2s}.row:hover{background:#1b2340 !important}
+.mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.mag:hover{box-shadow:0 0 0 6px rgba(99,102,241,.22),0 12px 30px rgba(99,102,241,.45)}
+.tour-on{position:relative;z-index:50;box-shadow:0 0 0 3px #818cf8,0 0 0 9999px rgba(4,6,14,.74) !important;border-radius:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}.grow{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}.t th,.t td{padding:8px 12px;border-bottom:1px solid #1e2640;text-align:left;font-size:12.5px;white-space:nowrap}.t tbody tr:last-child td{border-bottom:0}
+.svs textarea:focus{outline:2px solid #6366f1;outline-offset:-1px}
+@media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
+
+  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
+      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
+    </a>
+    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
+      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
+      <a href="Main.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Visualize</a>
+      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
+      <a href="Build.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Build</a>
+      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Data</span>
+    </nav>
+    <button type="button" class="ghost" onClick="{{replayTips}}" aria-label="Show tips for this page" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
+  </header>
+
+  <main style="max-width: 1240px; margin: 12px auto 0; display: flex; flex-direction: column; gap: 20px">
+    <div class="rise">
+      <h1 class="hd" style="font-size: 46px; line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 10px">Your databases</h1>
+      <p style="font-size: 17px; line-height: 1.6; color: #b4bdd6; margin: 0; max-width: 700px">5 practice databases are built in. Bring your own too: a CSV, a .sql script or a whole SQLite .db file. See how the tables connect, browse every row, and get an instant analysis. Everything stays in your browser.</p>
+    </div>
+
+    <section class="{{tip1cls}}" aria-label="Databases" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; position: relative">
+      <sc-for list="{{dsCards}}" as="d" hint-placeholder-count="6">
+        <button type="button" class="card" onClick="{{d.pick}}" style="text-align: left; cursor: pointer; color: #e6e9f5; padding: 16px; border-radius: 16px; background: {{d.bg}}; border: 1px solid {{d.bd}}; min-height: 150px; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{d.color}}"></span><span class="hd" style="font-size: 17px; font-weight: 700">{{d.label}}</span></span>
+          <span style="font-size: 13px; line-height: 1.5; color: #b4bdd6; flex: 1">{{d.desc}}</span>
+          <span class="mono" style="font-size: 11px; color: #94a0c0">{{d.meta}}</span>
+        </button>
+      </sc-for>
+      <button type="button" class="card" onClick="{{openImport}}" style="text-align: left; cursor: pointer; color: #e6e9f5; padding: 16px; border-radius: 16px; background: transparent; border: 1.5px dashed #3a4677; min-height: 150px; display: flex; flex-direction: column; gap: 8px; justify-content: center; align-items: flex-start">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span class="hd" style="font-size: 17px; font-weight: 700">Add your own data</span>
+        <span style="font-size: 13px; color: #b4bdd6">CSV, .sql, .db, or paste CREATE / INSERT SQL</span>
+      </button>
+      <sc-if value="{{tip1}}" hint-placeholder-val="{{ false }}">
+        <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 1 OF 2</div>
+          <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Pick a database, or bring one</div>
+          <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Every example, lesson and challenge runs on these 5 databases. Add your own CSV or SQLite file to practise on real data.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTips}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip</button><button type="button" onClick="{{nextTip}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+        </div>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{importOpen}}" hint-placeholder-val="{{ false }}">
+      <section class="rise" aria-label="Import data" style="background: rgba(16,22,42,.95); border: 1px solid #2a3355; border-radius: 18px; padding: 20px; display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+          <div class="hd" style="font-size: 18px; font-weight: 700">Import a file</div>
+          <label style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 150px; border: 1.5px dashed #4f46e5; border-radius: 14px; background: rgba(79,70,229,.06); cursor: pointer; text-align: center; padding: 16px">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>
+            <span style="font-size: 15px; font-weight: 600">Choose a CSV, .sql or .db file</span>
+            <span style="font-size: 12px; color: #94a0c0">A CSV becomes a new table. A .sql script runs as-is. A .db file adds all of its tables.</span>
+            <input type="file" accept=".csv,.tsv,.txt,.sql,.db,.sqlite,.sqlite3" onChange="{{pickFile}}" style="font-size: 12px; color: #b4bdd6; max-width: 100%">
+          </label>
+          <div style="font-size: 13px; color: #94a0c0">No file handy? <a href="examples/sample-sales.csv" download="sample-sales.csv">Download a sample CSV</a> (60 orders with dates, regions, prices and a few blanks), then choose it above.</div>
+        </div>
+        <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 10px">
+          <div class="hd" style="font-size: 18px; font-weight: 700">Paste CREATE / INSERT SQL</div>
+          <textarea value="{{pasteSql}}" onChange="{{typePaste}}" rows="6" class="mono" aria-label="SQL to run" placeholder="CREATE TABLE cities (id INTEGER PRIMARY KEY, name TEXT, population INTEGER);&#10;INSERT INTO cities VALUES (1, 'Pune', 7400000);" style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; background: #0d1224; border: 1px solid #2e3858; color: #e6e9f5; font-size: 13px; line-height: 1.6; resize: vertical"></textarea>
+          <div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="ghost" onClick="{{closeImport}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #2e3858; border-radius: 10px; background: transparent; color: #cfd5e8; cursor: pointer">Close</button><button type="button" class="mag" onClick="{{runPaste}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #4f46e5; color: #fff; font-weight: 700; cursor: pointer">Create tables</button></div>
+        </div>
+        <sc-if value="{{importMsg}}" hint-placeholder-val="{{ false }}"><div style="flex: 1 1 100%; font-size: 14px; color: {{importColor}}">{{importMsg}}</div></sc-if>
+      </section>
+    </sc-if>
+
+    <section aria-label="Selected database" style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+      <aside style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="background: rgba(16,22,42,.95); border: 1px solid #2a3355; border-radius: 18px; padding: 14px">
+          <div class="hd" style="font-size: 18px; font-weight: 700">{{dsTitle}}</div>
+          <div style="font-size: 12px; color: #94a0c0; margin: 4px 0 12px">{{dsSub}}</div>
+          <sc-for list="{{tableList}}" as="t" hint-placeholder-count="4">
+            <button type="button" class="row" onClick="{{t.pick}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: #e6e9f5; cursor: pointer; margin-bottom: 4px">
+              <span class="mono" style="font-size: 13px">{{t.name}}</span><span style="font-size: 11px; color: #94a0c0">{{t.meta}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <a href="Main.dc.html" onClick="{{queryIt}}" class="mag" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border-radius: 12px; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none">Query it in the Visualizer</a>
+          <a href="Build.dc.html" onClick="{{buildIt}}" class="ghost" style="display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 12px; border: 1px solid #2e3858; color: #cfd5e8; font-size: 14px; text-decoration: none">Build a query on it</a>
+          <button type="button" class="ghost" onClick="{{resetDs}}" style="min-height: 42px; border-radius: 12px; border: 1px solid #2e3858; background: transparent; color: #cfd5e8; font-size: 14px; cursor: pointer">{{resetLabel}}</button>
+        </div>
+      </aside>
+
+      <div class="{{tip2cls}}" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: relative">
+        <div role="tablist" aria-label="View" style="display: flex; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 12px; align-self: flex-start">
+          <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+            <button type="button" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="min-height: 38px; padding: 0 16px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; background: {{tb.bg}}; color: {{tb.fg}}">{{tb.label}}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{tabEr}}" hint-placeholder-val="{{ true }}">
+          <dc-import name="ErDiagram" ds-id="{{erDs}}" extra-tables="{{erExtra}}" extra-rels="{{erRels}}" selected="{{erSel}}" on-pick="{{erPick}}" pick-hint="Click a column to analyse its table" hint-size="100%,520px"></dc-import>
+        </sc-if>
+
+        <sc-if value="{{tabRows}}" hint-placeholder-val="{{ false }}">
+          <div style="background: rgba(16,22,42,.95); border: 1px solid #2a3355; border-radius: 18px; overflow: hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #1e2640"><span class="mono" style="font-size: 14px; font-weight: 700">{{tbl}}</span><span style="font-size: 12px; color: #94a0c0">{{rowsMeta}}</span></div>
+            <div style="overflow: auto; max-height: 560px">
+              <table class="t mono">
+                <thead><tr><sc-for list="{{view.cols}}" as="col" hint-placeholder-count="4"><th scope="col" style="color: #94a0c0; font-weight: 600; background: #121a33; position: sticky; top: 0">{{col}}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{view.rows}}" as="r" hint-placeholder-count="8"><tr class="row"><sc-for list="{{r}}" as="cell"><td style="color: #cfd5e8">{{cell}}</td></sc-for></tr></sc-for></tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tabAn}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <sc-for list="{{an.stats}}" as="st" hint-placeholder-count="4">
+                <div class="rise" style="flex: 1 1 150px; background: rgba(16,22,42,.95); border: 1px solid #2a3355; border-radius: 14px; padding: 14px"><div class="hd" style="font-size: 26px; font-weight: 700">{{st.v}}</div><div style="font-size: 12px; color: #94a0c0">{{st.k}}</div></div>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px">
+              <sc-for list="{{an.cols}}" as="c" hint-placeholder-count="4">
+                <div class="rise" style="background: rgba(16,22,42,.95); border: 1px solid #2a3355; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; justify-content: space-between; align-items: center"><span class="mono" style="font-size: 14px; font-weight: 700">{{c.name}}</span><span style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: {{c.tagBg}}; color: {{c.tagFg}}">{{c.kind}}</span></div>
+                  <div style="font-size: 12px; color: #b4bdd6">{{c.summary}}</div>
+                  <div style="height: 6px; border-radius: 999px; background: #1e2640; overflow: hidden" title="Filled vs missing"><div class="grow" style="height: 100%; width: {{c.fill}}; background: #34d399"></div></div>
+                  <div style="font-size: 11px; color: #94a0c0">{{c.fillText}}</div>
+                  <sc-for list="{{c.top}}" as="tv" hint-placeholder-count="3">
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span class="mono" style="width: 92px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cfd5e8">{{tv.v}}</span><span style="flex: 1; height: 8px; background: #1e2640; border-radius: 999px; overflow: hidden"><span class="grow" style="display: block; height: 100%; width: {{tv.w}}; background: #818cf8"></span></span><span style="width: 28px; text-align: right; color: #94a0c0">{{tv.n}}</span></div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+            <div style="background: rgba(16,22,42,.95); border: 1px solid #2a3355; border-radius: 18px; padding: 16px">
+              <div style="font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #94a0c0; margin-bottom: 10px">QUESTIONS YOU COULD ASK THIS TABLE</div>
+              <sc-for list="{{an.qs}}" as="qq" hint-placeholder-count="4">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #1e2640">
+                  <div style="min-width: 0; flex: 1 1 300px"><div style="font-size: 14px; font-weight: 600">{{qq.title}}</div><div class="mono" style="font-size: 12px; color: #a5b4fc; margin-top: 4px; white-space: pre-wrap">{{qq.sql}}</div></div>
+                  <a href="Main.dc.html" onClick="{{qq.go}}" class="ghost" style="display: flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid #2e3858; border-radius: 10px; color: #cfd5e8; font-size: 13px; text-decoration: none">Visualize →</a>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; top: 56px; right: 12px; z-index: 60; width: 340px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 2</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">ER diagram, rows, analysis</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">The ER diagram shows how tables link (PK → FK, Crow's Foot ends). Rows shows the data. Analysis profiles every column and suggests questions to ask.</p>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTips}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Got it</button></div>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let seen = false;
+    try { seen = window.localStorage.getItem('svs-tip-data') === '1'; } catch (e) {}
+    this.state = { ready: false, ds: 'hr', tbl: 'employees', tab: 'er', importOpen: false, pasteSql: '', importMsg: '', importOk: true, tip: seen ? 0 : 1, v: 0 };
+  }
+  componentDidMount() {
+    const go = () => {
+      if (!window.initSqlJs || !window.SQLViz || !window.VizDatasets) { this._t = setTimeout(go, 120); return; }
+      window.initSqlJs().then(SQL => {
+        this.SQL = SQL; this.E = window.SQLViz.makeEngine(SQL);
+        this.E.exec(window.VizDatasets.seedFor(window.VizDatasets.ORDER));
+        this.base = this.E.db.export();
+        let user = ''; try { user = window.localStorage.getItem('svs-user-sql') || ''; } catch (e) {}
+        if (user) { try { this.E.exec(user); } catch (e) {} }
+        this.setState({ ready: true, v: this.state.v + 1 });
+      });
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  builtIn() { const D = window.VizDatasets || { DATASETS: {}, ORDER: [] }; const set = new Set(); D.ORDER.forEach(id => (D.DATASETS[id].tables || []).forEach(t => set.add(t))); return set; }
+  userTables() {
+    if (!this.E) return [];
+    const bi = this.builtIn();
+    return this.E.tables().filter(t => !bi.has(t.name)).map(t => ({ name: t.name, cols: t.cols.map(c => ({ name: c.name, type: String(c.type || '').toUpperCase(), pk: !!c.pk })), count: t.count }));
+  }
+  inferRels(tables) {
+    const pk = {}; tables.forEach(t => t.cols.forEach(c => { if (c.pk) pk[c.name] = t.name; }));
+    const rels = [];
+    tables.forEach(t => t.cols.forEach(c => { const target = pk[c.name]; if (target && target !== t.name && !c.pk) rels.push({ from: t.name + '.' + c.name, to: target + '.' + c.name, label: 'links to', fromCard: '0..N', toCard: '1' }); }));
+    return rels;
+  }
+  saveUser(sql) { try { const prev = window.localStorage.getItem('svs-user-sql') || ''; window.localStorage.setItem('svs-user-sql', prev + '\n' + sql); return true; } catch (e) { return false; } }
+  csvToSql(name, text) {
+    const delim = (text.split('\n')[0].match(/\t/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? '\t' : ',';
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else if (ch === '"') q = true; else if (ch === delim) { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x !== '')) rows.push(row); row = []; } else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); if (row.some(x => x !== '')) rows.push(row); }
+    if (rows.length < 1) throw new Error('The CSV is empty.');
+    const head = rows[0].map((h, i) => (String(h).trim().replace(/[^A-Za-z0-9_]/g, '_').replace(/^(\d)/, '_$1') || 'col' + (i + 1)).toLowerCase());
+    const body = rows.slice(1);
+    const types = head.map((_, ci) => { const vals = body.map(r => r[ci]).filter(v => v != null && v !== ''); if (vals.length && vals.every(v => /^-?\d+$/.test(v))) return 'INTEGER'; if (vals.length && vals.every(v => /^-?\d*\.?\d+(e-?\d+)?$/i.test(v))) return 'REAL'; return 'TEXT'; });
+    const lit = (v, t) => (v == null || v === '') ? 'NULL' : (t === 'TEXT' ? "'" + String(v).replace(/'/g, "''") + "'" : String(Number(v)));
+    let sql = 'CREATE TABLE ' + name + ' (' + head.map((h, i) => h + ' ' + types[i]).join(', ') + ');\n';
+    for (let i = 0; i < body.length; i += 200) sql += 'INSERT INTO ' + name + ' VALUES\n' + body.slice(i, i + 200).map(r => '(' + head.map((_, ci) => lit(r[ci], types[ci])).join(', ') + ')').join(',\n') + ';\n';
+    return { sql, rows: body.length, cols: head.length };
+  }
+  analyze(tbl) {
+    const key = tbl + '|' + this.state.v; if (this._ak === key) return this._a; this._ak = key;
+    const E = this.E, out = { stats: [], cols: [], qs: [] }; if (!E) return (this._a = out);
+    const info = E.run('PRAGMA table_info(' + tbl + ')'); if (!info.rows) return (this._a = out);
+    const total = (E.run('SELECT COUNT(*) FROM ' + tbl).rows || [[0]])[0][0];
+    let missing = 0; const cats = [], nums = [], idCats = [];
+    info.rows.forEach(r => {
+      const c = r[1], decl = String(r[2] || '').toUpperCase();
+      const q = E.run('SELECT COUNT(' + c + '), COUNT(DISTINCT ' + c + '), MIN(' + c + '), MAX(' + c + '), AVG(CASE WHEN typeof(' + c + ') IN (\'integer\',\'real\') THEN ' + c + ' END), SUM(typeof(' + c + ') IN (\'integer\',\'real\')) FROM ' + tbl).rows[0];
+      const filled = q[0], distinct = q[1], numeric = q[5] && q[5] === filled && filled > 0;
+      missing += total - filled;
+      const dateLike = !numeric && typeof q[2] === 'string' && /^\d{4}-\d{2}-\d{2}/.test(q[2]);
+      const kind = r[5] ? 'KEY' : numeric ? 'NUMBER' : dateLike ? 'DATE' : 'TEXT';
+      const top = E.run('SELECT ' + c + ', COUNT(*) n FROM ' + tbl + ' GROUP BY ' + c + ' ORDER BY n DESC, ' + c + ' LIMIT 4').rows || [];
+      const mx = Math.max(1, ...top.map(t => t[1]));
+      const fmt = v => v == null ? 'NULL' : typeof v === 'number' ? (Math.round(v * 100) / 100).toLocaleString('en-US') : String(v);
+      const summary = kind === 'NUMBER' || kind === 'KEY' ? 'min ' + fmt(q[2]) + ' · max ' + fmt(q[3]) + (q[4] != null ? ' · avg ' + fmt(q[4]) : '') + ' · ' + distinct + ' distinct' : kind === 'DATE' ? 'from ' + fmt(q[2]) + ' to ' + fmt(q[3]) + ' · ' + distinct + ' distinct' : distinct + ' distinct values';
+      const TAG = { KEY: ['rgba(251,191,36,.16)', '#fcd34d'], NUMBER: ['rgba(56,189,248,.16)', '#7dd3fc'], DATE: ['rgba(192,132,252,.18)', '#d8b4fe'], TEXT: ['rgba(148,160,192,.16)', '#cbd5e1'] };
+      out.cols.push({ name: c, kind, summary, tagBg: TAG[kind][0], tagFg: TAG[kind][1], fill: total ? Math.round(filled / total * 100) + '%' : '0%', fillText: filled + ' of ' + total + ' filled' + (total - filled ? ' · ' + (total - filled) + ' missing (NULL)' : ''), top: kind === 'KEY' ? [] : top.map(t => ({ v: fmt(t[0]), n: t[1], w: Math.round(t[1] / mx * 100) + '%' })) });
+      if (kind === 'NUMBER' && !/_id$|^id$/.test(c)) nums.push(c);
+      if (kind === 'TEXT' && distinct > 1 && distinct < total && distinct <= Math.max(12, total / 3)) cats.push(c);
+      if (kind === 'NUMBER' && /_id$/.test(c) && distinct > 1 && distinct < total) idCats.push(c);
+      if (filled < total) out.qs.push({ title: 'Which rows are missing ' + c + '?', sql: 'SELECT *\nFROM ' + tbl + '\nWHERE ' + c + ' IS NULL;' });
+    });
+    idCats.forEach(c => cats.push(c));
+    out.stats = [{ k: 'rows', v: total.toLocaleString('en-US') }, { k: 'columns', v: info.rows.length }, { k: 'missing cells', v: missing }, { k: 'complete', v: total ? Math.round((1 - missing / (total * info.rows.length)) * 100) + '%' : '—' }];
+    if (cats[0]) out.qs.unshift({ title: 'How many rows per ' + cats[0] + '?', sql: 'SELECT ' + cats[0] + ', COUNT(*) AS n\nFROM ' + tbl + '\nGROUP BY ' + cats[0] + '\nORDER BY n DESC;' });
+    if (cats[0] && nums[0]) out.qs.unshift({ title: 'Average ' + nums[0] + ' by ' + cats[0], sql: 'SELECT ' + cats[0] + ', ROUND(AVG(' + nums[0] + '), 2) AS avg_' + nums[0] + '\nFROM ' + tbl + '\nGROUP BY ' + cats[0] + '\nORDER BY avg_' + nums[0] + ' DESC;' });
+    if (nums[0]) out.qs.unshift({ title: 'Top 5 rows by ' + nums[0], sql: 'SELECT *\nFROM ' + tbl + '\nORDER BY ' + nums[0] + ' DESC\nLIMIT 5;' });
+    if (nums[0] && cats[0]) out.qs.push({ title: 'Rank ' + nums[0] + ' inside each ' + cats[0] + ' (window function)', sql: 'SELECT ' + cats[0] + ', ' + nums[0] + ',\n       RANK() OVER (PARTITION BY ' + cats[0] + ' ORDER BY ' + nums[0] + ' DESC) AS rnk\nFROM ' + tbl + ';' });
+    out.qs = out.qs.slice(0, 6);
+    return (this._a = out);
+  }
+  endTips() { try { window.localStorage.setItem('svs-tip-data', '1'); } catch (e) {} this.setState({ tip: 0 }); }
+  handoff(sql, ds) { try { window.localStorage.setItem('svs-handoff', JSON.stringify({ sql, ds, from: 'Data' })); } catch (e) {} }
+  renderVals() {
+    const s = this.state, D = window.VizDatasets || { DATASETS: {}, ORDER: [] };
+    const COLOR = { hr: '#818cf8', shop: '#fbbf24', web: '#38bdf8', fintech: '#34d399', hospital: '#f472b6', custom: '#fb923c' };
+    const user = this.userTables();
+    const counts = {}; if (this.E) this.E.tables().forEach(t => { counts[t.name] = t.count; });
+    const dsCards = D.ORDER.map(id => { const d = D.DATASETS[id], rows = (d.tables || []).reduce((a, t) => a + (counts[t] || 0), 0);
+      return { label: d.label, desc: d.desc, color: COLOR[id], meta: d.tables.length + ' tables · ' + (rows || '…') + ' rows · ' + d.relations.length + ' links', bg: s.ds === id ? 'rgba(30,38,74,.95)' : 'rgba(16,22,42,.92)', bd: s.ds === id ? '#818cf8' : '#2a3355', pick: () => this.setState({ ds: id, tbl: d.tables[0] }) }; });
+    if (user.length) dsCards.push({ label: 'Your data', desc: 'Tables you imported. Links are detected from matching key column names.', color: COLOR.custom, meta: user.length + ' tables · ' + user.reduce((a, t) => a + t.count, 0) + ' rows', bg: s.ds === 'custom' ? 'rgba(30,38,74,.95)' : 'rgba(16,22,42,.92)', bd: s.ds === 'custom' ? '#818cf8' : '#2a3355', pick: () => this.setState({ ds: 'custom', tbl: user[0].name }) });
+    const isCustom = s.ds === 'custom', ds = D.DATASETS[s.ds] || {};
+    const names = isCustom ? user.map(t => t.name) : (ds.tables || []);
+    const tbl = names.includes(s.tbl) ? s.tbl : names[0] || '';
+    const tableList = names.map(n => ({ name: n, meta: (counts[n] != null ? counts[n] + ' rows' : ''), bg: n === tbl ? 'rgba(79,70,229,.2)' : 'transparent', bd: n === tbl ? '#6366f1' : 'transparent', pick: () => this.setState({ tbl: n }) }));
+    let view = { cols: [], rows: [] };
+    if (this.E && tbl && s.tab === 'rows') { const r = this.E.run('SELECT * FROM ' + tbl + ' LIMIT 500', 500); if (r.cols) view = { cols: r.cols, rows: r.rows.map(x => x.map(v => v == null ? 'NULL' : String(v))) }; }
+    const an = s.tab === 'an' && tbl ? this.analyze(tbl) : { stats: [], cols: [], qs: [] };
+    an.qs = an.qs.map(q => Object.assign({}, q, { go: () => this.handoff(q.sql, isCustom ? 'custom' : s.ds) }));
+    const tabs = [['er', 'ER diagram'], ['rows', 'Rows'], ['an', 'Analysis']].map(t => ({ label: t[1], on: s.tab === t[0], bg: s.tab === t[0] ? '#4f46e5' : 'transparent', fg: s.tab === t[0] ? '#fff' : '#b4bdd6', pick: () => this.setState({ tab: t[0] }) }));
+    const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; if (/\.(db|sqlite3?)$/i.test(f.name)) r.readAsArrayBuffer(f); else r.readAsText(f); });
+    const done = (msg, ok, extra) => this.setState(Object.assign({ importMsg: msg, importOk: ok, v: s.v + 1 }, extra || {}));
+    return {
+      dsCards, tableList, tbl, view, an, tabs, tabEr: s.tab === 'er', tabRows: s.tab === 'rows', tabAn: s.tab === 'an',
+      dsTitle: isCustom ? 'Your data' : ds.label || '', dsSub: isCustom ? 'Imported tables · stay in this browser' : (ds.desc || ''),
+      rowsMeta: (counts[tbl] != null ? counts[tbl] + ' rows' : '') + (counts[tbl] > 500 ? ' · showing first 500' : ''),
+      erDs: isCustom ? 'custom' : s.ds, erExtra: isCustom ? user : null, erRels: isCustom ? this.inferRels(user) : null, erSel: [], erPick: (t) => this.setState({ tbl: t, tab: 'an' }),
+      importOpen: s.importOpen, pasteSql: s.pasteSql, importMsg: s.importMsg, importColor: s.importOk ? '#6ee7b7' : '#fca5a5',
+      resetLabel: isCustom ? 'Remove your data' : 'Reset ' + (ds.label || '') + ' to default rows',
+      tip1: s.tip === 1, tip2: s.tip === 2, tip1cls: s.tip === 1 ? 'tour-on' : '', tip2cls: s.tip === 2 ? 'tour-on' : '',
+      onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
+      openImport: () => this.setState({ importOpen: true, importMsg: '' }), closeImport: () => this.setState({ importOpen: false }),
+      typePaste: e => this.setState({ pasteSql: e.target.value }),
+      runPaste: () => { if (!this.E) return; try { this.E.exec(s.pasteSql); this.saveUser(s.pasteSql); const u = this.userTables(); done('Created ' + u.length + ' table(s). They now appear under “Your data”.', true, { ds: u.length ? 'custom' : s.ds, tbl: u.length ? u[u.length - 1].name : s.tbl, pasteSql: '' }); } catch (e) { done('Could not run that SQL: ' + (e.message || e), false); } },
+      pickFile: e => { const f = e.target.files && e.target.files[0]; if (!f || !this.E) return;
+        readFile(f).then(data => {
+          if (/\.(db|sqlite3?)$/i.test(f.name)) { const d = window.SVSApp.dbToSql(this.SQL, new Uint8Array(data), this.builtIn()); if (!d.tables.length) { done('No tables found in ' + f.name + '.', false); return; } this.E.exec(d.sql); const kept = this.saveUser(d.sql); done('Loaded ' + d.tables.length + ' table(s) from ' + f.name + ' under “Your data”' + (d.renamed.length ? ' (renamed ' + d.renamed.join(', ') + ' so they do not clash with the sample tables)' : '') + (kept ? '.' : '. The file is too big to keep after you close the page, so it is loaded for this visit only.'), true, { ds: 'custom', tbl: d.tables[0] }); return; }
+          if (/\.sql$/i.test(f.name)) { this.E.exec(data); this.saveUser(data); const u = this.userTables(); done('Ran ' + f.name + '. ' + u.length + ' table(s) under “Your data”.', true, { ds: 'custom', tbl: u.length ? u[u.length - 1].name : '' }); return; }
+          const name0 = (f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^(\d)/, 't_$1')) || 'my_table';
+          const name = this.builtIn().has(name0) ? name0 + '_csv' : name0;
+          const r = this.csvToSql(name, data); this.E.exec('DROP TABLE IF EXISTS ' + name + ';'); this.E.exec(r.sql); const kept = this.saveUser('DROP TABLE IF EXISTS ' + name + ';\n' + r.sql);
+          done('Created table ' + name + ' from ' + f.name + ': ' + r.rows + ' rows, ' + r.cols + ' columns. Opening its analysis.' + (kept ? '' : ' It is too big to keep after you close the page.'), true, { ds: 'custom', tbl: name, tab: 'an' });
+        }).catch(err => done('Could not load ' + f.name + ': ' + (err.message || err), false)); },
+      resetDs: () => { if (!this.E) return; if (isCustom) { try { window.localStorage.removeItem('svs-user-sql'); } catch (e) {} } this.E.replace(this.base || undefined); if (!this.base) { this.E.exec(D.seedFor(D.ORDER)); this.base = this.E.db.export(); } if (!isCustom) { let u2 = ''; try { u2 = window.localStorage.getItem('svs-user-sql') || ''; } catch (e) {} if (u2) try { this.E.exec(u2); } catch (e) {} } this.setState({ v: s.v + 1, ds: isCustom ? 'hr' : s.ds, tbl: isCustom ? 'employees' : s.tbl, importMsg: '' }); },
+      queryIt: () => this.handoff('SELECT *\nFROM ' + tbl + '\nLIMIT 20;', isCustom ? 'custom' : s.ds),
+      buildIt: () => { try { window.localStorage.setItem('svs-build-ds', JSON.stringify({ ds: isCustom ? 'custom' : s.ds, table: tbl })); } catch (e) {} },
+      replayTips: () => this.setState({ tip: 1 }), nextTip: () => this.setState({ tip: 2 }), endTips: () => this.endTips()
+    };
+  }
+}
+</script>
+</body>
+</html>

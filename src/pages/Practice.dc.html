@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL Visual Studio — Practice</title>
+<script src="./support.js"></script>
+<script src="/_blob/ef6b7be415d93d12a022ff00b4c51cb3"></script>
+<script src="/_blob/c3aabcecaeabe93e014d5431aa1f22db"></script>
+<script src="/_blob/b452677d56135124b21b7a5ae0948ff9"></script>
+<script src="/_blob/577a32f5cde1db0ec4239715b196e95c"></script>
+<script src="/_blob/d5e0a86cbb205dc26ca00d4bf44e09e9"></script>
+<script src="/_blob/4dcb5bba1a519241f6f9bc56b79d2042"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f19}
+a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}.navl:hover{background:#1b2340;color:#fff !important}
+.svs{--mx:50%;--my:180px;font-family:Inter,system-ui,sans-serif}.svs button,.svs textarea,.svs input{font-family:inherit}
+.svs-bg{background:radial-gradient(640px circle at var(--mx) var(--my),rgba(99,102,241,.15),transparent 62%),linear-gradient(rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(148,160,192,.055) 1px,transparent 1px) 0 0/32px 32px,#0b0f19}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}.hd{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:rgba(16,22,42,.95);border:1px solid #2a3355;border-radius:18px}
+.row{transition:background .2s,transform .2s}.row:hover{background:#1b2340 !important;transform:translateX(3px)}
+.ghost{transition:background .2s,border-color .2s,color .2s}.ghost:hover{background:#1b2340 !important;border-color:#4f46e5 !important;color:#fff !important}
+.mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.mag:hover{box-shadow:0 0 0 6px rgba(99,102,241,.22),0 12px 30px rgba(99,102,241,.45)}
+.tour-on{position:relative;z-index:50;box-shadow:0 0 0 3px #818cf8,0 0 0 9999px rgba(4,6,14,.74) !important;border-radius:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes rise2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.rise2{animation:rise2 .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes burst{0%{transform:translate(0,0) scale(.2);opacity:0}40%{opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1);opacity:0}}.burst{animation:burst 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.shake{animation:shake .35s 2}@keyframes shake2{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.shake2{animation:shake2 .35s 2}
+.b0{--bx:60px;--by:0px}.b1{--bx:81px;--by:23px}.b2{--bx:75px;--by:56px}.b3{--bx:13px;--by:35px}.b4{--bx:-20px;--by:53px}.b5{--bx:-75px;--by:56px}.b6{--bx:-54px;--by:16px}.b7{--bx:-90px;--by:0px}.b8{--bx:-108px;--by:-31px}.b9{--bx:-37px;--by:-28px}.b10{--bx:-20px;--by:-53px}.b11{--bx:27px;--by:-70px}.b12{--bx:37px;--by:-28px}.b13{--bx:81px;--by:-23px}
+.t{border-collapse:separate;border-spacing:0;width:100%}.t th,.t td{padding:6px 10px;border-bottom:1px solid #1e2640;text-align:left;font-size:12px;white-space:nowrap}.t th{position:sticky;top:0;background:#121a33}.t tbody tr:last-child td{border-bottom:0}
+.ed{display:block;width:100%;box-sizing:border-box;padding:16px 18px;background:#0b1020;border:0;resize:vertical;color:#e6e9f5;font-size:15px;line-height:1.7;outline:none}.ed:focus{box-shadow:inset 0 0 0 2px #6366f1}
+.scroll{scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
+
+  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
+      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
+    </a>
+    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
+      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
+      <a href="Main.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Visualize</a>
+      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Practice <span style="font-size: 12px; opacity: .8">{{total}}</span></span>
+      <a href="Build.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Build</a>
+      <a href="Data.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Data</a>
+    </nav>
+    <button type="button" class="ghost" onClick="{{replayTips}}" aria-label="Show tips for this page" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
+  </header>
+
+  <main style="max-width: 1240px; margin: 8px auto 0; display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+    <aside class="{{tip1cls}}" aria-label="Challenges" style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: relative">
+      <div class="card rise" style="display: flex; align-items: center; gap: 16px; padding: 16px 18px">
+        <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#232b45" stroke-width="6"></circle><circle cx="30" cy="30" r="24" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-dasharray="{{ringDash}}" transform="rotate(-90 30 30)" style="transition: stroke-dasharray .6s"></circle><text x="30" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#e6e9f5" font-family="Inter, sans-serif">{{pct}}</text></svg>
+        <div style="flex: 1">
+          <div class="hd" style="font-size: 22px; font-weight: 700">{{solvedCount}} <span style="font-size: 14px; color: #94a0c0; font-weight: 500">of {{total}} solved</span></div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #fdba74; margin-top: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"></path></svg>{{streakText}}</div>
+        </div>
+      </div>
+
+      <label style="display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 44px; background: rgba(16,22,42,.92); border: 1px solid #2a3355; border-radius: 12px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a0c0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input type="text" value="{{q}}" onChange="{{typeQ}}" placeholder="Search {{total}} challenges by keyword…" aria-label="Search challenges" style="flex: 1; background: transparent; border: 0; outline: none; color: #e6e9f5; font-size: 14px">
+      </label>
+
+      <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{filterRows}}" as="fr" hint-placeholder-count="4">
+          <div>
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; margin-bottom: 6px">{{fr.label}}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 5px">
+              <sc-for list="{{fr.opts}}" as="fo" hint-placeholder-count="4"><button type="button" class="ghost" onClick="{{fo.pick}}" aria-pressed="{{fo.on}}" style="min-height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{fo.bg}}; border: 1px solid {{fo.bd}}; color: {{fo.fg}}">{{fo.label}}</button></sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid #1e2640">
+          <span style="font-size: 12px; color: #94a0c0">{{shownText}}</span>
+          <span style="display: flex; gap: 6px">
+            <sc-if value="{{filtersOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ghost" onClick="{{clearFilters}}" style="min-height: 32px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #cfd5e8; font-size: 12px; cursor: pointer">Reset filters</button></sc-if>
+            <button type="button" class="ghost" onClick="{{nextUnsolved}}" style="min-height: 32px; padding: 0 10px; border: 1px solid #4f46e5; border-radius: 8px; background: rgba(79,70,229,.15); color: #e0e7ff; font-size: 12px; font-weight: 600; cursor: pointer">Next unsolved →</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="card scroll" style="padding: 6px; max-height: 720px; overflow-y: auto">
+        <sc-for list="{{list}}" as="ch" hint-placeholder-count="8">
+          <button type="button" class="row" onClick="{{ch.pick}}" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer; text-align: left; font-size: 13px; line-height: 1.35; background: {{ch.bg}}; border: 1px solid {{ch.bd}}; color: #cfd5e8">
+            <span style="width: 12px; height: 12px; border-radius: 50%; flex: none; background: {{ch.dot}}; border: 2px solid {{ch.dotBd}}"></span>
+            <span style="flex: 1; min-width: 0"><span style="display: block">{{ch.title}}</span><span style="display: block; font-size: 11px; color: #6b7599">{{ch.meta}}</span></span>
+            <span style="font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex: none; background: {{ch.tagBg}}; color: {{ch.tagFg}}">{{ch.diff}}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{more}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{showMore}}" style="width: 100%; background: none; border: 0; color: #a5b4fc; font-size: 13px; padding: 10px; cursor: pointer">{{more}}</button></sc-if>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 18px; text-align: center; font-size: 13px; color: #94a0c0">No matching challenges. <button type="button" onClick="{{clearFilters}}" style="background: none; border: 0; color: #a5b4fc; cursor: pointer; font-size: 13px">Reset filters</button></div></sc-if>
+      </div>
+
+      <sc-if value="{{tip1}}" hint-placeholder-val="{{ false }}">
+        <div class="rise" style="position: absolute; top: 90px; left: calc(100% + 20px); z-index: 60; width: 340px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 1 OF 2</div>
+          <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Pick a challenge</div>
+          <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">260 challenges in 7 tracks on 5 databases. Filter by track, difficulty, dataset or status, or try a Bug Hunt: a broken query you have to fix. Progress and streak are saved in this browser.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTips}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip</button><button type="button" onClick="{{nextTip}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+        </div>
+      </sc-if>
+    </aside>
+
+    <section aria-label="Challenge" style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div class="card {{riseCls}}" style="padding: 22px 24px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: #94a0c0">
+          <span>{{cur.track}}</span><span>·</span>
+          <span style="font-weight: 700; padding: 2px 8px; border-radius: 999px; background: {{cur.tagBg}}; color: {{cur.tagFg}}">{{cur.diff}}</span><span>·</span>
+          <span>Dataset: {{cur.dsLabel}}</span>
+          <sc-if value="{{cur.solved}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(52,211,153,.15); color: #6ee7b7">✓ Solved</span></sc-if>
+        </div>
+        <h1 class="hd" style="font-size: 28px; line-height: 1.15; margin: 10px 0 8px">{{cur.title}}</h1>
+        <p style="font-size: 16px; line-height: 1.6; color: #cfd5e8; margin: 0">{{cur.goal}}</p>
+      </div>
+
+      <div class="card" style="overflow: hidden">
+        <button type="button" onClick="{{toggleEr}}" aria-expanded="{{showEr}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; background: transparent; border: 0; border-bottom: 1px solid #1e2640; color: #e6e9f5; cursor: pointer; text-align: left">
+          <span style="font-size: 13px; font-weight: 700">{{cur.dsLabel}} schema &amp; ER diagram · {{tableCount}} tables</span>
+          <span style="font-size: 12px; color: #94a0c0">{{erToggle}}</span>
+        </button>
+        <sc-if value="{{showEr}}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 12px">
+            <dc-import name="ErDiagram" ds-id="{{cur.ds}}" compact="{{ true }}" selected="{{erSel}}" on-pick="{{erPick}}" pick-hint="Click a column to insert it into your answer" hint-size="100%,380px"></dc-import>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+              <span style="font-size: 12px; color: #94a0c0; align-self: center">Peek at rows:</span>
+              <sc-for list="{{tableChips}}" as="tc" hint-placeholder-count="3"><button type="button" class="ghost" onClick="{{tc.pick}}" style="min-height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{tc.bg}}; border: 1px solid {{tc.bd}}; color: #e6e9f5"><span class="mono">{{tc.name}}</span> <span style="color: #94a0c0">{{tc.count}}</span></button></sc-for>
+            </div>
+            <sc-if value="{{peek.show}}" hint-placeholder-val="{{ false }}">
+              <div class="scroll" style="margin-top: 10px; overflow: auto; max-height: 240px; border: 1px solid #1e2640; border-radius: 10px">
+                <table class="t mono"><thead><tr><sc-for list="{{peek.cols}}" as="c"><th scope="col" style="color: #94a0c0">{{c}}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{peek.rows}}" as="r"><tr><sc-for list="{{r}}" as="c"><td style="color: {{c.fg}}; font-style: {{c.fs}}">{{c.t}}</td></sc-for></tr></sc-for></tbody></table>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <div class="card" style="overflow: hidden">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 12px 18px; border-bottom: 1px solid #1e2640"><span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0">TARGET OUTPUT</span><span style="font-size: 12px; color: #94a0c0">{{target.count}}</span></div>
+        <div class="scroll" style="overflow: auto; max-height: 230px">
+          <table class="t mono"><thead><tr><sc-for list="{{target.cols}}" as="c" hint-placeholder-count="3"><th scope="col" style="color: #fbbf24">{{c}}</th></sc-for></tr></thead>
+          <tbody><sc-for list="{{target.rows}}" as="r" hint-placeholder-count="3"><tr><sc-for list="{{r}}" as="c"><td style="color: {{c.fg}}; font-style: {{c.fs}}">{{c.t}}</td></sc-for></tr></sc-for></tbody></table>
+        </div>
+      </div>
+
+      <div class="{{tip2cls}}" style="display: flex; flex-direction: column; gap: 14px; position: relative">
+        <div class="card {{shakeCls}}" style="overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 18px; border-bottom: 1px solid #1e2640">
+            <label for="answer" style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0">YOUR SQL SOLUTION</label>
+            <span style="display: flex; flex-wrap: wrap; gap: 6px">
+              <button type="button" class="ghost" onClick="{{resetStarter}}" style="min-height: 32px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #b4bdd6; font-size: 12px; cursor: pointer">Reset starter</button>
+              <button type="button" class="ghost" onClick="{{hint}}" style="min-height: 32px; padding: 0 10px; border: 1px solid #2e3858; border-radius: 8px; background: transparent; color: #cfd5e8; font-size: 12px; cursor: pointer">{{hintLabel}}</button>
+              <button type="button" class="ghost" onClick="{{reveal}}" style="min-height: 32px; padding: 0 10px; border: 1px dashed #2e3858; border-radius: 8px; background: transparent; color: #b4bdd6; font-size: 12px; cursor: pointer">Reveal solution</button>
+            </span>
+          </div>
+          <textarea id="answer" class="ed mono" value="{{sql}}" onChange="{{typeSql}}" onKeyDown="{{edKey}}" onSelect="{{caretAt}}" onClick="{{caretAt}}" spellcheck="false" rows="7"></textarea>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid #1e2640">
+            <a href="Main.dc.html" onClick="{{toViz}}" class="ghost" style="display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid #2e3858; border-radius: 10px; color: #cfd5e8; font-size: 13px; text-decoration: none"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Open in Visualizer</a>
+            <button type="button" class="mag" onClick="{{check}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="min-height: 46px; padding: 0 24px; border: 0; border-radius: 12px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer">{{checkLabel}}</button>
+          </div>
+          <sc-if value="{{hasHints}}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 18px 14px; display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{hints}}" as="h" hint-placeholder-count="1"><div class="rise" style="font-size: 13.5px; line-height: 1.55; color: #c7d2fe; background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.35); border-radius: 10px; padding: 10px 12px"><b>Hint {{h.n}}:</b> {{h.t}}</div></sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{checked}}" hint-placeholder-val="{{ false }}">
+          <div class="{{riseFb}}" style="background: {{fb.bg}}; border: 1px solid {{fb.bd}}; border-radius: 18px; padding: 18px 20px; position: relative; overflow: hidden">
+            <sc-if value="{{passed}}" hint-placeholder-val="{{ false }}">
+              <div aria-hidden="true" style="position: absolute; left: 60px; top: 30px"><sc-for list="{{burst}}" as="b" hint-placeholder-count="12"><span class="burst {{b.cls}}" style="position: absolute; width: 10px; height: 10px; border-radius: 50%; background: {{b.c}}; animation-delay: {{b.d}}"></span></sc-for></div>
+            </sc-if>
+            <div class="hd" style="font-size: 20px; font-weight: 700; color: {{fb.fg}}">{{fb.title}}</div>
+            <p style="margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: #e6e9f5">{{fb.body}}</p>
+            <sc-if value="{{passed}}" hint-placeholder-val="{{ false }}"><button type="button" class="mag" onClick="{{nextUnsolved}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="margin-top: 14px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #34d399; color: #062b1f; font-size: 14px; font-weight: 700; cursor: pointer">Next unsolved challenge →</button></sc-if>
+            <sc-if value="{{mine.show}}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #fca5a5">YOUR QUERY RETURNED · {{mine.count}}</div>
+              <div class="scroll" style="margin-top: 6px; overflow: auto; max-height: 220px; border: 1px solid rgba(248,113,113,.35); border-radius: 10px; background: rgba(11,15,25,.5)">
+                <table class="t mono"><thead><tr><sc-for list="{{mine.cols}}" as="c"><th scope="col" style="color: #fca5a5">{{c}}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{mine.rows}}" as="r"><tr><sc-for list="{{r}}" as="c"><td style="color: {{c.fg}}; font-style: {{c.fs}}">{{c.t}}</td></sc-for></tr></sc-for></tbody></table>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="position: absolute; top: calc(100% + 14px); right: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 2</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Write, check, learn from the diff</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Your answer runs on a fresh copy of the database and is compared with the target output. If it is wrong, you see your rows next to the target. Hints come one at a time; Open in Visualizer shows your query step by step.</p>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTips}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Got it</button></div>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+  </main>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; padding: 12px 18px; border-radius: 12px; background: #fff; color: #141a2e; font-size: 14px; font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,.5)">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  static DIFF = { Easy: ['rgba(56,189,248,.16)', '#7dd3fc'], Medium: ['rgba(251,146,60,.16)', '#fdba74'], Hard: ['rgba(192,132,252,.18)', '#d8b4fe'], 'Bug Hunt': ['rgba(248,113,113,.16)', '#fca5a5'] };
+  static TRACKS = ['Foundations', 'Joins', 'Grouping', 'Windows & CTEs', 'Complex Schemas', 'Date & Time', 'Bug Hunts'];
+  static BURST = ['#34d399', '#818cf8', '#fbbf24', '#f472b6', '#38bdf8', '#a3e635', '#fb923c', '#34d399', '#c084fc', '#38bdf8', '#fbbf24', '#f472b6', '#818cf8', '#34d399'];
+  static cell(v) { return v == null ? { t: 'NULL', fg: '#6b7599', fs: 'italic' } : { t: String(v), fg: '#dfe4f3', fs: 'normal' }; }
+  constructor(props) {
+    super(props);
+    let seen = false, solved = [], streak = { n: 0, last: '' }, drafts = {};
+    try {
+      seen = window.localStorage.getItem('svs-tip-practice') === '1';
+      solved = JSON.parse(window.localStorage.getItem('sqlve.solvedChallenges') || '[]');
+      streak = JSON.parse(window.localStorage.getItem('svs-streak') || 'null') || streak;
+      drafts = JSON.parse(window.localStorage.getItem('svs-drafts') || '{}');
+    } catch (e) {}
+    const L = (window.VizChallengesData && window.VizChallengesData.CHALLENGES) || [];
+    const firstOpen = L.find(c => solved.indexOf(c.id) < 0) || L[0] || { id: '' };
+    this.state = { ready: false, solved, streak, drafts, hintsShown: {}, cur: firstOpen.id, q: '', track: 'All', diff: 'All', ds: 'All', status: 'All', limit: 60, result: null, attempts: 0, anim: 0, showEr: true, peek: '', toast: '', tip: seen ? 0 : 1 };
+    this.caret = null; this._target = {}; this._eng = {};
+  }
+  componentDidMount() {
+    const go = () => {
+      if (!window.initSqlJs || !window.SQLViz || !window.VizDatasets || !window.VizChallengesData) { this._t = setTimeout(go, 120); return; }
+      window.initSqlJs().then(SQL => { this.SQL = SQL; this.setState({ ready: true }); });
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._toast); Object.keys(this._eng).forEach(k => { try { this._eng[k].db.close(); } catch (e) {} }); }
+  say(msg) { clearTimeout(this._toast); this.setState({ toast: msg }); this._toast = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  all() { return (window.VizChallengesData && window.VizChallengesData.CHALLENGES) || []; }
+  engineFor(ds) {
+    if (!this.SQL) return null;
+    if (!this._eng[ds]) { const E = window.SQLViz.makeEngine(this.SQL); E.exec(window.VizDatasets.seedFor([ds])); this._eng[ds] = E; }
+    return this._eng[ds];
+  }
+  target(ch) {
+    if (!this.SQL) return { count: 'Starting the SQL engine…', cols: [], rows: [] };
+    if (this._target[ch.id]) return this._target[ch.id];
+    const E = window.SQLViz.makeEngine(this.SQL);
+    let out;
+    try {
+      E.exec(window.VizDatasets.seedFor(ch.ds));
+      const tr = window.VizDialect ? window.VizDialect.toSqlite(ch.solution) : { sql: ch.solution };
+      const stmts = window.SQLViz.splitStatements(tr.sql || ch.solution), last = stmts[stmts.length - 1];
+      const r = E.run(last.text.replace(/;\s*$/, ''), 50);
+      out = r.error ? { count: 'Could not build the target: ' + r.error, cols: [], rows: [] } : { count: r.total + (r.total === 1 ? ' row' : ' rows') + (r.total > 50 ? ' (first 50 shown)' : '') + (ch.orderMatters ? ' · order matters' : ' · any order'), cols: r.cols, rows: r.rows.map(row => row.map(v => Component.cell(v))) };
+    } catch (e) { out = { count: 'Could not build the target.', cols: [], rows: [] }; }
+    try { E.db.close(); } catch (e) {}
+    this._target[ch.id] = out; return out;
+  }
+  filtered() {
+    const s = this.state, q = s.q.trim().toLowerCase(), solved = new Set(s.solved);
+    return this.all().filter(c => {
+      if (s.track !== 'All' && c.track !== s.track) return false;
+      if (s.diff !== 'All' && c.difficulty !== s.diff) return false;
+      if (s.ds !== 'All' && c.ds[0] !== s.ds) return false;
+      const done = solved.has(c.id);
+      if (s.status === 'Solved' && !done) return false;
+      if (s.status === 'Unsolved' && done) return false;
+      if (q && (c.title + ' ' + c.goal + ' ' + c.track).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  pick(id) { this.caret = null; this.setState({ cur: id, result: null, peek: '', anim: this.state.anim + 1 }); }
+  saveDraft(id, sql) { const d = Object.assign({}, this.state.drafts, { [id]: sql }); this.setState({ drafts: d }); try { window.localStorage.setItem('svs-drafts', JSON.stringify(d)); } catch (e) {} }
+  markSolved(id) {
+    const s = this.state;
+    if (s.solved.indexOf(id) >= 0) return;
+    const solved = s.solved.concat([id]);
+    const today = new Date().toISOString().slice(0, 10), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    const streak = s.streak.last === today ? s.streak : { n: s.streak.last === y ? s.streak.n + 1 : 1, last: today };
+    try { window.localStorage.setItem('sqlve.solvedChallenges', JSON.stringify(solved)); window.localStorage.setItem('svs-streak', JSON.stringify(streak)); } catch (e) {}
+    this.setState({ solved, streak });
+  }
+  nextUnsolved() {
+    const s = this.state, solved = new Set(s.solved), cur = this.filtered();
+    const pool = cur.some(c => !solved.has(c.id)) ? cur : this.all();
+    const idx = pool.findIndex(c => c.id === s.cur);
+    for (let o = 1; o <= pool.length; o++) {
+      const c = pool[(Math.max(0, idx) + o) % pool.length];
+      if (!solved.has(c.id)) {
+        if (!cur.some(x => x.id === c.id)) this.setState({ track: 'All', diff: 'All', ds: 'All', status: 'All', q: '' });
+        this.pick(c.id); return;
+      }
+    }
+    this.say('All challenges solved!');
+  }
+  renderVals() {
+    const s = this.state, L = this.all(), D = window.VizDatasets || { DATASETS: {} };
+    const solved = new Set(s.solved);
+    const ch = L.find(c => c.id === s.cur) || L[0];
+    if (!ch) return { list: [], filterRows: [], cur: {}, target: { cols: [], rows: [] }, hints: [], burst: [], tableChips: [], peek: { show: false }, fb: {}, mine: { show: false } };
+    const sql = s.drafts[ch.id] != null ? s.drafts[ch.id] : ch.starter;
+    const f = this.filtered();
+    const dsLabel = id => (D.DATASETS[id] || {}).label || id;
+    const opt = (key, val, label) => ({ label, on: s[key] === val, bg: s[key] === val ? 'rgba(79,70,229,.25)' : 'transparent', bd: s[key] === val ? '#6366f1' : '#2e3858', fg: s[key] === val ? '#e0e7ff' : '#b4bdd6', pick: () => this.setState({ [key]: val, limit: 60, result: null }) });
+    const filterRows = [
+      { label: 'TRACK', opts: [opt('track', 'All', 'All (' + L.length + ')')].concat(Component.TRACKS.map(t => opt('track', t, t + ' ' + L.filter(c => c.track === t).length))) },
+      { label: 'DIFFICULTY', opts: ['All', 'Easy', 'Medium', 'Hard', 'Bug Hunt'].map(d => opt('diff', d, d === 'All' ? 'All difficulties' : d)) },
+      { label: 'DATASET', opts: [opt('ds', 'All', 'All datasets')].concat((D.ORDER || []).map(id => opt('ds', id, dsLabel(id)))) },
+      { label: 'STATUS', opts: ['All', 'Unsolved', 'Solved'].map(x => opt('status', x, x === 'All' ? 'All status' : x)) }
+    ];
+    const list = f.slice(0, s.limit).map(c => {
+      const done = solved.has(c.id), on = c.id === ch.id, t = Component.DIFF[c.difficulty] || Component.DIFF.Easy;
+      return { title: c.title, meta: c.track + ' · ' + dsLabel(c.ds[0]), diff: c.difficulty, tagBg: t[0], tagFg: t[1], dot: done ? '#34d399' : 'transparent', dotBd: done ? '#34d399' : on ? '#818cf8' : '#4b5578', bg: on ? 'rgba(79,70,229,.2)' : 'transparent', bd: on ? '#6366f1' : 'transparent', pick: () => this.pick(c.id) };
+    });
+    const t = Component.DIFF[ch.difficulty] || Component.DIFF.Easy;
+    const nHints = s.hintsShown[ch.id] || 0;
+    const ds = ch.ds[0];
+    const E = this.engineFor(ds);
+    const tables = E ? E.tables().filter(x => ((D.DATASETS[ds] || {}).tables || []).indexOf(x.name) >= 0) : [];
+    const erSel = [];
+    tables.forEach(tb => { if (new RegExp('\\b' + tb.name + '\\b', 'i').test(sql)) tb.cols.forEach(c => { if (new RegExp('\\b' + c.name + '\\b', 'i').test(sql)) erSel.push(tb.name + '.' + c.name); }); });
+    let peek = { show: false };
+    if (s.peek && E) { const r = E.run('SELECT * FROM "' + s.peek + '"', 40); if (!r.error) peek = { show: true, cols: r.cols, rows: r.rows.map(row => row.map(v => Component.cell(v))) }; }
+    const res = s.result;
+    let fb = {}, mine = { show: false };
+    if (res) {
+      fb = res.passed ? { bg: 'rgba(52,211,153,.1)', bd: '#34d399', fg: '#6ee7b7', title: 'Challenge passed', body: res.message } : { bg: 'rgba(248,113,113,.08)', bd: '#f87171', fg: '#fca5a5', title: 'Not quite yet', body: res.message };
+      if (!res.passed && res.actual && res.actual.cols) mine = { show: true, count: res.actual.total + (res.actual.total === 1 ? ' row' : ' rows'), cols: res.actual.cols, rows: (res.actual.rows || []).slice(0, 20).map(row => row.map(v => Component.cell(v))) };
+    }
+    const circ = 2 * Math.PI * 24, today = new Date().toISOString().slice(0, 10), y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    const streakN = s.streak.last === today || s.streak.last === y ? s.streak.n : 0;
+    const filtersOn = s.track !== 'All' || s.diff !== 'All' || s.ds !== 'All' || s.status !== 'All' || !!s.q;
+    const insert = txt => { const cur = sql, p = this.caret == null ? cur.length : this.caret; const before = cur.slice(0, p), after = cur.slice(p); const pad = before && !/\s$/.test(before) ? ' ' : ''; const tail = after && !/^[\s,;)]/.test(after) ? ' ' : ''; this.caret = (before + pad + txt).length; this.saveDraft(ch.id, before + pad + txt + tail + after); this.say('Inserted ' + txt); };
+    const check = text => {
+      if (!this.SQL) { this.say('The SQL engine is still starting…'); return; }
+      const VC = window.VizChallengesData;
+      let r; try { r = VC.gradeChallenge(this.SQL, window.SQLViz, window.VizDialect, window.VizDatasets.seedFor, ch, text); } catch (e) { r = { passed: false, message: String(e.message || e) }; }
+      if (r.passed) { this.markSolved(ch.id); this.say('Challenge solved!'); }
+      this.setState({ result: r, attempts: s.attempts + 1, anim: s.anim + 1 });
+    };
+    return {
+      total: L.length, solvedCount: s.solved.length, pct: Math.round(100 * s.solved.length / Math.max(1, L.length)) + '%', ringDash: (circ * s.solved.length / Math.max(1, L.length)).toFixed(1) + ' ' + circ.toFixed(1),
+      streakText: streakN ? streakN + '-day streak · keep it going' : 'Solve one today to start a streak',
+      q: s.q, filterRows, filtersOn, shownText: f.length + ' / ' + L.length + ' shown', list, more: f.length > s.limit ? 'Show ' + Math.min(60, f.length - s.limit) + ' more (' + (f.length - s.limit) + ' left)' : '', empty: !f.length,
+      cur: { track: ch.track, diff: ch.difficulty, tagBg: t[0], tagFg: t[1], title: ch.title, goal: ch.goal, ds, dsLabel: dsLabel(ds), solved: solved.has(ch.id) },
+      showEr: s.showEr, erToggle: s.showEr ? 'Hide' : 'Show', tableCount: tables.length, erSel, erPick: (tb, c) => insert(c),
+      tableChips: tables.map(tb => ({ name: tb.name, count: tb.count + ' rows', bg: s.peek === tb.name ? 'rgba(79,70,229,.25)' : 'transparent', bd: s.peek === tb.name ? '#6366f1' : '#2e3858', pick: () => this.setState({ peek: s.peek === tb.name ? '' : tb.name }) })), peek,
+      target: this.target(ch),
+      sql, hintLabel: 'Hint (' + nHints + '/' + ch.hints.length + ')', hasHints: nHints > 0, hints: ch.hints.slice(0, nHints).map((h, i) => ({ n: i + 1, t: h })),
+      checkLabel: s.ready ? 'Check answer' : 'Starting engine…',
+      checked: !!res, passed: !!(res && res.passed), fb, mine, riseCls: 'rise' + (s.anim % 2 ? '2' : ''), riseFb: 'rise' + (s.anim % 2 ? '2' : ''), shakeCls: res && !res.passed ? (s.attempts % 2 ? 'shake' : 'shake2') : '',
+      burst: Component.BURST.map((c, i) => ({ c, cls: 'b' + i, d: (i % 4) * 0.05 + 's' })),
+      toast: s.toast,
+      tip1: s.tip === 1, tip2: s.tip === 2, tip1cls: s.tip === 1 ? 'tour-on' : '', tip2cls: s.tip === 2 ? 'tour-on' : '',
+      onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
+      magMove: e => { const b = e.currentTarget, r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px)'; },
+      magLeave: e => { e.currentTarget.style.transform = ''; },
+      typeQ: e => this.setState({ q: e.target.value, limit: 60 }),
+      clearFilters: () => this.setState({ track: 'All', diff: 'All', ds: 'All', status: 'All', q: '', limit: 60 }),
+      showMore: () => this.setState({ limit: s.limit + 60 }),
+      nextUnsolved: () => this.nextUnsolved(),
+      toggleEr: () => this.setState({ showEr: !s.showEr }),
+      typeSql: e => this.saveDraft(ch.id, e.target.value),
+      caretAt: e => { this.caret = e.target.selectionStart; },
+      edKey: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); this.saveDraft(ch.id, e.target.value); check(e.target.value); } },
+      check: () => check(sql),
+      hint: () => { if (nHints >= ch.hints.length) { this.say('No more hints for this one. Try Reveal solution.'); return; } this.setState({ hintsShown: Object.assign({}, s.hintsShown, { [ch.id]: nHints + 1 }) }); },
+      reveal: () => { this.saveDraft(ch.id, ch.solution); this.setState({ result: null }); this.say('Solution loaded. Check it, then try the next one yourself.'); },
+      resetStarter: () => { this.saveDraft(ch.id, ch.starter); this.setState({ result: null }); },
+      toViz: () => { try { window.localStorage.setItem('svs-handoff', JSON.stringify({ sql, ds, from: 'Practice: ' + ch.title })); } catch (e) {} },
+      replayTips: () => this.setState({ tip: 1 }), nextTip: () => this.setState({ tip: 2 }),
+      endTips: () => { try { window.localStorage.setItem('svs-tip-practice', '1'); } catch (e) {} this.setState({ tip: 0 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
