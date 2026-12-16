@@ -92,25 +92,6 @@ node tools/build-pages.js
 
 ---
 
-## Deploy on Cloudflare Pages
-
-This repository is preconfigured for zero-build deployment on **Cloudflare Pages**:
-
-| Setting | Value |
-| :--- | :--- |
-| **Framework preset** | `None` |
-| **Build command** | *(leave blank)* |
-| **Build output directory** | `/` *(root)* |
-
-`_headers` automatically configures `Content-Type: application/wasm` and long-term immutable caching for `/vendor/sql-wasm.wasm`, plus standard security headers.
-
-### Google Search Console & SEO Setup
-
-1. Open [Google Search Console](https://search.google.com/search-console) and add **`sqlvisualstudio.com`** as a **Domain property** (verified via Cloudflare DNS TXT record).
-2. Submit `https://sqlvisualstudio.com/sitemap.xml` under **Indexing -> Sitemaps**.
-
----
-
 ## License
 
 Released under the [MIT License](LICENSE).
