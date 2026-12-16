@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL GROUP BY and HAVING Explained · SQL Visual Studio</title>
+<meta name="description" content="Summarise data with COUNT, SUM and AVG and group it with GROUP BY. Learn the difference between WHERE and HAVING, and why COUNT(*) and COUNT(column) can differ.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-group-by-having">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-group-by-having">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL GROUP BY and HAVING Explained · SQL Visual Studio">
+<meta property="og:description" content="Summarise data with COUNT, SUM and AVG and group it with GROUP BY. Learn the difference between WHERE and HAVING, and why COUNT(*) and COUNT(column) can differ.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL GROUP BY, COUNT, SUM and HAVING explained","description":"Summarise data with COUNT, SUM and AVG and group it with GROUP BY. Learn the difference between WHERE and HAVING, and why COUNT(*) and COUNT(column) can differ.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-group-by-having","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"GROUP BY and HAVING","item":"https://sqlvisualstudio.com/guides/sql-group-by-having"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">GROUP BY and HAVING</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 4 of 6</p><h1>SQL GROUP BY, COUNT, SUM and HAVING explained</h1>
+<p class="lede">So far each query returned individual rows. <code>GROUP BY</code> lets you ask questions about <strong>groups</strong> instead: how many orders per customer, what total per status, which city has the most customers.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#aggregate-functions-one-answer-from-many-rows">Aggregate functions: one answer from many rows</a></li><li><a href="#group-by-one-answer-per-group">GROUP BY: one answer per group</a></li><li><a href="#grouping-after-a-join">Grouping after a join</a></li><li><a href="#where-versus-having">WHERE versus HAVING</a></li><li><a href="#grouping-by-more-than-one-column-and-counting-distinct-values">Grouping by more than one column, and counting distinct values</a></li><li><a href="#common-group-by-mistakes">Common GROUP BY mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<p>We use the same <code>orders</code> table as before:</p>
+<div class="sqlbox"><div class="cap">Table: orders</div><div class="res"><div class="rl">7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<h2 id="aggregate-functions-one-answer-from-many-rows">Aggregate functions: one answer from many rows</h2>
+<p>An <strong>aggregate function</strong> takes many rows and returns a single value. The common ones are <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> and <code>MAX</code>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*)            <span class="k">AS</span> orders_total,
+       <span class="f">COUNT</span>(amount)       <span class="k">AS</span> orders_with_amount,
+       <span class="f">SUM</span>(amount)         <span class="k">AS</span> revenue,
+       <span class="f">ROUND</span>(<span class="f">AVG</span>(amount), <span class="n">2</span>) <span class="k">AS</span> average_order,
+       <span class="f">MIN</span>(amount)         <span class="k">AS</span> smallest,
+       <span class="f">MAX</span>(amount)         <span class="k">AS</span> largest
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">orders_total</th><th class="num">orders_with_amount</th><th class="num">revenue</th><th class="num">average_order</th><th class="num">smallest</th><th class="num">largest</th></tr></thead><tbody><tr><td class="num">7</td><td class="num">6</td><td class="num">600.5</td><td class="num">100.08</td><td class="num">45.5</td><td class="num">200</td></tr></tbody></table></div></div>
+<p>Look at the first two numbers. <code>COUNT(*)</code> counts rows: 7. <code>COUNT(amount)</code> counts only rows where <code>amount</code> is <strong>not NULL</strong>: 6. Order 107 has no amount, so it is skipped by <code>COUNT(amount)</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> and <code>MAX</code> alike. That is why the average is 600.5 divided by 6, not by 7.</p>
+<h2 id="group-by-one-answer-per-group">GROUP BY: one answer per group</h2>
+<p>Add <code>GROUP BY</code> and the aggregate is calculated separately for each distinct value of the column you name.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> status,
+       <span class="f">COUNT</span>(*)    <span class="k">AS</span> orders,
+       <span class="f">SUM</span>(amount) <span class="k">AS</span> revenue
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> status
+<span class="k">ORDER</span> <span class="k">BY</span> status;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>status</th><th class="num">orders</th><th class="num">revenue</th></tr></thead><tbody><tr><td>paid</td><td class="num">4</td><td class="num">495</td></tr><tr><td>pending</td><td class="num">2</td><td class="num">60</td></tr><tr><td>refunded</td><td class="num">1</td><td class="num">45.5</td></tr></tbody></table></div></div>
+<p>The database sorted the seven rows into three piles, one per status, then summarised each pile. Every row in the result stands for a <strong>group</strong>, not an order.</p>
+<div class="warn"><b>The golden rule</b><p>Every column in <code>SELECT</code> must either be named in <code>GROUP BY</code> or be inside an aggregate function. Otherwise the database has no way to know which value of that column to show for the group. PostgreSQL, SQL Server and Oracle stop with an error. SQLite and older MySQL quietly pick an arbitrary row, which is worse because the mistake stays hidden.</p></div>
+<h2 id="grouping-after-a-join">Grouping after a join</h2>
+<p>Most real questions combine a join with a grouping. How many orders, and how much money, per customer?</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name,
+       <span class="f">COUNT</span>(o.order_id) <span class="k">AS</span> orders,
+       <span class="f">SUM</span>(o.amount)     <span class="k">AS</span> revenue
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">GROUP</span> <span class="k">BY</span> c.customer_id, c.name
+<span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>name</th><th class="num">orders</th><th class="num">revenue</th></tr></thead><tbody><tr><td>Asha</td><td class="num">3</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">1</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">2</td><td class="num">140.5</td></tr><tr><td>Dara</td><td class="num">1</td><td class="num">60</td></tr><tr><td>Eli</td><td class="num">0</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Two details worth copying. We used a <code>LEFT JOIN</code> so Eli, who has no orders, still appears (with 0 orders). And we counted <code>o.order_id</code> rather than <code>*</code>: for Eli the joined row exists but <code>o.order_id</code> is <code>NULL</code>, so <code>COUNT(o.order_id)</code> correctly gives 0, while <code>COUNT(*)</code> would wrongly give 1.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="where-versus-having">WHERE versus HAVING</h2>
+<p>Both filter, but at different moments:</p>
+<ul><li><code>WHERE</code> filters <strong>rows</strong>, before grouping happens. It cannot use aggregates.</li><li><code>HAVING</code> filters <strong>groups</strong>, after the aggregates have been calculated.</li></ul>
+<p>Which customers have more than one paid order?</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, <span class="f">COUNT</span>(*) <span class="k">AS</span> paid_orders
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> c.customer_id, c.name
+<span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt; <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th><th class="num">paid_orders</th></tr></thead><tbody><tr><td>Asha</td><td class="num">2</td></tr></tbody></table></div></div>
+<p><code>WHERE o.status = 'paid'</code> throws away the unpaid orders first. The remaining rows are grouped by customer. Then <code>HAVING COUNT(*) &gt; 1</code> keeps only the groups with more than one row. Only Asha qualifies.</p>
+<div class="tip"><b>Tip</b><p>If a condition does not involve an aggregate, put it in <code>WHERE</code>. It is faster, because fewer rows reach the grouping step, and it is easier to read.</p></div>
+<h2 id="grouping-by-more-than-one-column-and-counting-distinct-values">Grouping by more than one column, and counting distinct values</h2>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id, status, <span class="f">COUNT</span>(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id, status
+<span class="k">ORDER</span> <span class="k">BY</span> customer_id, status;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">customer_id</th><th>status</th><th class="num">orders</th></tr></thead><tbody><tr><td class="num">1</td><td>paid</td><td class="num">2</td></tr><tr><td class="num">1</td><td>pending</td><td class="num">1</td></tr><tr><td class="num">2</td><td>paid</td><td class="num">1</td></tr><tr><td class="num">2</td><td>refunded</td><td class="num">1</td></tr><tr><td class="num">3</td><td>paid</td><td class="num">1</td></tr><tr><td class="num">4</td><td>pending</td><td class="num">1</td></tr></tbody></table></div></div>
+<p>Each unique <strong>pair</strong> of customer and status becomes its own group. To count unique values rather than rows, use <code>COUNT(DISTINCT ...)</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(<span class="k">DISTINCT</span> customer_id) <span class="k">AS</span> customers_who_ordered
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customers_who_ordered</th></tr></thead><tbody><tr><td class="num">4</td></tr></tbody></table></div></div>
+<h2 id="common-group-by-mistakes">Common GROUP BY mistakes</h2>
+<ul><li>**Using an aggregate in <code>WHERE</code>.** <code>WHERE COUNT(*) &gt; 1</code> is an error. Use <code>HAVING</code>.</li><li><strong>Selecting an ungrouped column.</strong> See the golden rule above.</li><li><strong>Grouping by a name when two people share it.</strong> Group by the id as well, as we did with <code>c.customer_id, c.name</code>.</li><li>**Using <code>COUNT(*)</code> after a <code>LEFT JOIN</code>.** It counts the empty match as a row. Count a column from the right-hand table.</li><li>**Forgetting that <code>NULL</code> values are ignored** by <code>SUM</code> and <code>AVG</code>. If that matters, use <code>COALESCE</code> to turn them into 0 first. See <a href="/guides/sql-null">the NULL guide</a>.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What does GROUP BY do in SQL?</h3><p>It sorts rows into groups that share the same value in the columns you name, so that aggregate functions such as <code>COUNT</code> and <code>SUM</code> produce one result per group instead of one for the whole table.</p><h3>What is the difference between WHERE and HAVING?</h3><p><code>WHERE</code> filters individual rows before they are grouped. <code>HAVING</code> filters whole groups after the aggregates are calculated, so it is the only one that can use <code>COUNT</code>, <code>SUM</code> and similar.</p><h3>What is the difference between COUNT(*) and COUNT(column)?</h3><p><code>COUNT(*)</code> counts rows. <code>COUNT(column)</code> counts rows where that column is not <code>NULL</code>. They are equal only when the column has no missing values.</p><h3>Can I sort by an aggregate?</h3><p>Yes. Give the aggregate an alias in <code>SELECT</code> and use it in <code>ORDER BY</code>, as in <code>ORDER BY revenue DESC</code> above.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Group data you can see</h2><p>In <strong>Visualize</strong>, step through a <code>GROUP BY</code> and watch the rows being sorted into groups before each summary is calculated. Then try the <strong>Grouping</strong> track in Practice.</p><a class="btn" href="/#/visualize">Watch a GROUP BY run</a><a class="btn ghost" href="/#/practice">Open Practice</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-joins"><b>SQL JOINs</b><span>Combine tables with INNER and LEFT JOIN, and avoid the classic traps.</span></a><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a><a class="card" href="/guides/sql-order-of-execution"><b>Order of execution</b><span>The order SQL really runs in, and why it explains most beginner errors.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

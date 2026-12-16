@@ -54,3 +54,12 @@ html[data-theme="light"] .seo, html[data-theme="light"] .seo h1, html[data-theme
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .pg-root textarea.mono, .pg-root input.mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace !important; }
+
+/* Quiet footer with the guide and information links, shown below every screen */
+.svs-foot { max-width: 1240px; margin: 0 auto; padding: 18px 24px 30px; display: flex; flex-wrap: wrap; gap: 6px 22px; font: 13px/1.5 Inter, "Segoe UI", system-ui, sans-serif; color: #94a0c0; border-top: 1px solid rgba(148,160,192,.18); }
+.svs-foot a { color: inherit; text-decoration: none; }
+.svs-foot a:hover { color: #e6e9f5; text-decoration: underline; }
+.svs-foot span { margin-left: auto; opacity: .8; }
+html[data-theme="light"] .svs-foot { color: #5a6580; }
+html[data-theme="light"] .svs-foot a:hover { color: #1b2235; }
+@media (max-width: 760px) { .svs-foot { padding-bottom: 96px; } .svs-foot span { margin-left: 0; width: 100%; } }

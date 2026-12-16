@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL NULL Explained: IS NULL and COALESCE · SQL Visual Studio</title>
+<meta name="description" content="NULL means unknown, not zero. Learn why = NULL never matches, how IS NULL and COALESCE work, why NOT IN can return nothing, and how NULLs sort and count.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-null">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-null">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL NULL Explained: IS NULL and COALESCE · SQL Visual Studio">
+<meta property="og:description" content="NULL means unknown, not zero. Learn why = NULL never matches, how IS NULL and COALESCE work, why NOT IN can return nothing, and how NULLs sort and count.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"NULL in SQL: IS NULL, COALESCE and the traps to avoid","description":"NULL means unknown, not zero. Learn why = NULL never matches, how IS NULL and COALESCE work, why NOT IN can return nothing, and how NULLs sort and count.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-null","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"NULL in SQL","item":"https://sqlvisualstudio.com/guides/sql-null"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">NULL in SQL</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 5 of 6</p><h1>NULL in SQL: IS NULL, COALESCE and the traps to avoid</h1>
+<p class="lede"><code>NULL</code> is the most misunderstood word in SQL. It does not mean zero, and it does not mean an empty string. It means <strong>there is no known value here</strong>. That one idea explains every strange NULL behaviour you will meet.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#null-is-not-zero-and-not-empty-text">NULL is not zero and not empty text</a></li><li><a href="#why-null-never-matches">Why = NULL never matches</a></li><li><a href="#the-silent-trap-not-equal-drops-null-rows-too">The silent trap: not-equal drops NULL rows too</a></li><li><a href="#replacing-null-with-coalesce">Replacing NULL with COALESCE</a></li><li><a href="#how-null-behaves-in-counts-and-totals">How NULL behaves in counts and totals</a></li><li><a href="#not-in-and-null-the-query-that-returns-nothing">NOT IN and NULL: the query that returns nothing</a></li><li><a href="#where-do-nulls-sort">Where do NULLs sort?</a></li><li><a href="#a-short-null-checklist">A short NULL checklist</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<p>We use the same tables as in the other guides. Look at the <code>city</code> and <code>email</code> columns of <code>customers</code>: Chen has no email, and Eli has neither a city nor an email.</p>
+<div class="sqlbox"><div class="cap">Table: customers</div><div class="res"><div class="rl">5 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td class="num">3</td><td>Chen</td><td>Austin</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td class="num">5</td><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<h2 id="null-is-not-zero-and-not-empty-text">NULL is not zero and not empty text</h2>
+<p>A cell holding 0 says &quot;the value is zero&quot;. A cell holding empty text says &quot;the value is a string with nothing in it&quot;. A <code>NULL</code> cell says &quot;we do not know the value&quot; or &quot;it does not apply&quot;. These are three different facts, and SQL treats them differently. Order 107 in our shop has a <code>NULL</code> amount because the price was not confirmed yet, which is very different from a free order.</p>
+<h2 id="why-null-never-matches">Why = NULL never matches</h2>
+<p>Because <code>NULL</code> means unknown, comparing anything to it gives an unknown answer, not true or false. Even comparing <code>NULL</code> to <code>NULL</code> is unknown: two unknowns might or might not be the same thing.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="k">NULL</span> = <span class="k">NULL</span> <span class="k">AS</span> equals_null,
+       <span class="k">NULL</span> <span class="k">IS</span> <span class="k">NULL</span> <span class="k">AS</span> is_null,
+       <span class="n">1</span> + <span class="k">NULL</span>     <span class="k">AS</span> arithmetic,
+       <span class="n">5</span> &gt; <span class="k">NULL</span>     <span class="k">AS</span> comparison;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>equals_null</th><th class="num">is_null</th><th>arithmetic</th><th>comparison</th></tr></thead><tbody><tr><td class="nul">NULL</td><td class="num">1</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p><code>WHERE</code> keeps a row only if its condition is <strong>true</strong>. &quot;Unknown&quot; is not true, so the row is dropped. That is why this finds nobody:</p>
+<div class="sqlbox"><div class="cap">Wrong: matches nothing</div><pre><code class="nohl"><span class="k">SELECT</span> name
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> email = <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 0 rows</div><table><thead><tr><th>name</th></tr></thead><tbody></tbody></table><div class="more">No rows returned.</div></div></div>
+<p>The fix is the special test <code>IS NULL</code>, or <code>IS NOT NULL</code> for the opposite:</p>
+<div class="sqlbox"><div class="cap">Right</div><pre><code class="nohl"><span class="k">SELECT</span> name
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> email <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Chen</td></tr><tr><td>Eli</td></tr></tbody></table></div></div>
+<h2 id="the-silent-trap-not-equal-drops-null-rows-too">The silent trap: not-equal drops NULL rows too</h2>
+<p>This one catches experienced people. Who is <strong>not</strong> in Delhi?</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, city
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> city &lt;&gt; <span class="s">'Delhi'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th>city</th></tr></thead><tbody><tr><td>Ben</td><td>Leeds</td></tr><tr><td>Chen</td><td>Austin</td></tr></tbody></table></div></div>
+<p>Eli is missing. Eli's city is unknown, so <code>city &lt;&gt; 'Delhi'</code> is unknown, and the row is dropped. If you want people whose city is anything other than Delhi, <strong>including</strong> people with no city, say so explicitly:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, city
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> city &lt;&gt; <span class="s">'Delhi'</span>
+   <span class="k">OR</span> city <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th>city</th></tr></thead><tbody><tr><td>Ben</td><td>Leeds</td></tr><tr><td>Chen</td><td>Austin</td></tr><tr><td>Eli</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="replacing-null-with-coalesce">Replacing NULL with COALESCE</h2>
+<p><code>COALESCE</code> takes a list of values and returns the first one that is not <code>NULL</code>. It is the everyday tool for showing a friendly default:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name,
+       <span class="f">COALESCE</span>(city, <span class="s">'Unknown'</span>)  <span class="k">AS</span> city,
+       <span class="f">COALESCE</span>(email, <span class="s">'no email'</span>) <span class="k">AS</span> email
+<span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td>Chen</td><td>Austin</td><td>no email</td></tr><tr><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td>Eli</td><td>Unknown</td><td>no email</td></tr></tbody></table></div></div>
+<p>It is also how you make arithmetic safe. <code>COALESCE(amount, 0)</code> treats a missing amount as 0 so that it does not turn a whole calculation into <code>NULL</code>. Be careful that 0 really is the right default for your question.</p>
+<div class="note"><b>Note</b><p>SQLite also has <code>IFNULL(a, b)</code>, MySQL has <code>IFNULL</code>, SQL Server has <code>ISNULL</code> and Oracle has <code>NVL</code>. <code>COALESCE</code> is part of the SQL standard and works in all of them, so prefer it.</p></div>
+<h2 id="how-null-behaves-in-counts-and-totals">How NULL behaves in counts and totals</h2>
+<p>Aggregate functions skip <code>NULL</code> values, except <code>COUNT(*)</code>, which counts rows.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*)     <span class="k">AS</span> customers,
+       <span class="f">COUNT</span>(city)  <span class="k">AS</span> with_a_city,
+       <span class="f">COUNT</span>(email) <span class="k">AS</span> with_an_email
+<span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customers</th><th class="num">with_a_city</th><th class="num">with_an_email</th></tr></thead><tbody><tr><td class="num">5</td><td class="num">4</td><td class="num">3</td></tr></tbody></table></div></div>
+<p>Five customers, but only four have a city and three have an email. This is useful: <code>COUNT(column)</code> is a quick way to measure how complete your data is. More in <a href="/guides/sql-group-by-having">GROUP BY and HAVING</a>.</p>
+<h2 id="not-in-and-null-the-query-that-returns-nothing">NOT IN and NULL: the query that returns nothing</h2>
+<p><code>x NOT IN (1, 2, NULL)</code> means &quot;x is not 1, and not 2, and not NULL&quot;. The last part is unknown for every x, so the whole thing is never true:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="n">5</span> <span class="k">NOT</span> <span class="f">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>)    <span class="k">AS</span> without_null,
+       <span class="n">5</span> <span class="k">NOT</span> <span class="f">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="k">NULL</span>) <span class="k">AS</span> with_null;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">without_null</th><th>with_null</th></tr></thead><tbody><tr><td class="num">1</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>In real queries this happens when a subquery returns a <code>NULL</code> that you did not expect, and the whole <code>NOT IN</code> filter suddenly returns zero rows. The safer pattern is <code>NOT EXISTS</code>, or a <code>LEFT JOIN</code> with <code>IS NULL</code> as shown in <a href="/guides/sql-joins">the JOINs guide</a>.</p>
+<h2 id="where-do-nulls-sort">Where do NULLs sort?</h2>
+<p>The SQL standard does not say whether <code>NULL</code> sorts first or last, so databases differ. SQLite and MySQL treat <code>NULL</code> as smaller than any value, so it comes <strong>first</strong> when sorting ascending. PostgreSQL and Oracle treat it as larger, so it comes <strong>last</strong>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> amount;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">107</td><td class="nul">NULL</td></tr><tr><td class="num">103</td><td class="num">45.5</td></tr><tr><td class="num">105</td><td class="num">60</td></tr><tr><td class="num">102</td><td class="num">80</td></tr><tr><td class="num">106</td><td class="num">95</td></tr><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">104</td><td class="num">200</td></tr></tbody></table></div></div>
+<p>To control it, many databases (including SQLite 3.30+ and PostgreSQL) accept <code>NULLS FIRST</code> or <code>NULLS LAST</code> after the sort column:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> amount <span class="k">DESC</span> NULLS LAST;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">104</td><td class="num">200</td></tr><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">106</td><td class="num">95</td></tr><tr><td class="num">102</td><td class="num">80</td></tr><tr><td class="num">105</td><td class="num">60</td></tr><tr><td class="num">103</td><td class="num">45.5</td></tr><tr><td class="num">107</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<h2 id="a-short-null-checklist">A short NULL checklist</h2>
+<ul><li>Test for missing values with <code>IS NULL</code> and <code>IS NOT NULL</code>, never with <code>=</code> or <code>&lt;&gt;</code>.</li><li>When you filter with <code>&lt;&gt;</code> or <code>NOT IN</code>, ask yourself what should happen to rows with <code>NULL</code>.</li><li>Use <code>COALESCE</code> to supply a default, but only when the default is true to the meaning of the data.</li><li>Remember that <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code> and <code>COUNT(column)</code> all skip <code>NULL</code>.</li><li>When joining with <code>LEFT JOIN</code>, <code>NULL</code> on the right means &quot;no match&quot;.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What does NULL mean in SQL?</h3><p>It means no value is known, or the value does not apply. It is not zero, not an empty string and not the text &quot;NULL&quot;.</p><h3>Why does WHERE column = NULL return no rows?</h3><p>Comparing anything to <code>NULL</code> gives unknown, and <code>WHERE</code> keeps only rows where the condition is true. Use <code>IS NULL</code> instead.</p><h3>How do I replace NULL with a default value?</h3><p>Use <code>COALESCE(column, default)</code>. It returns the first value in the list that is not <code>NULL</code>.</p><h3>Does COUNT count NULL?</h3><p><code>COUNT(*)</code> counts every row. <code>COUNT(column)</code> skips rows where the column is <code>NULL</code>.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Spot NULL problems before they bite</h2><p>SQL Visual Studio's <strong>Visualize</strong> screen can flag common query flaws, such as a <code>NOT IN</code> list that contains <code>NULL</code>. Paste a query and see what it finds. You can also load your own CSV in <strong>Data</strong> to see where your real data has gaps.</p><a class="btn" href="/#/visualize">Check a query in Visualize</a><a class="btn ghost" href="/#/data">Open Data</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-select-where"><b>SELECT and WHERE</b><span>Choose columns, filter rows, sort and limit results.</span></a><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a><a class="card" href="/guides/sql-joins"><b>SQL JOINs</b><span>Combine tables with INNER and LEFT JOIN, and avoid the classic traps.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL SELECT and WHERE Explained · SQL Visual Studio</title>
+<meta name="description" content="How to pick columns with SELECT and filter rows with WHERE, AND, OR, IN, BETWEEN and LIKE, with real queries and their output, plus the mistakes beginners make.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-select-where">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-select-where">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL SELECT and WHERE Explained · SQL Visual Studio">
+<meta property="og:description" content="How to pick columns with SELECT and filter rows with WHERE, AND, OR, IN, BETWEEN and LIKE, with real queries and their output, plus the mistakes beginners make.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL SELECT and WHERE explained with examples","description":"How to pick columns with SELECT and filter rows with WHERE, AND, OR, IN, BETWEEN and LIKE, with real queries and their output, plus the mistakes beginners make.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-select-where","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"SELECT and WHERE","item":"https://sqlvisualstudio.com/guides/sql-select-where"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">SELECT and WHERE</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 2 of 6</p><h1>SQL SELECT and WHERE explained with examples</h1>
+<p class="lede"><code>SELECT</code> chooses which columns you see. <code>WHERE</code> chooses which rows you see. Almost every SQL query you will ever write is built from these two, so it is worth getting them completely comfortable.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>3 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#select-choosing-columns">SELECT: choosing columns</a></li><li><a href="#where-choosing-rows">WHERE: choosing rows</a></li><li><a href="#combining-conditions-with-and-or-and-not">Combining conditions with AND, OR and NOT</a></li><li><a href="#in-between-and-like">IN, BETWEEN and LIKE</a></li><li><a href="#order-by-and-limit-sorting-and-cutting-the-result">ORDER BY and LIMIT: sorting and cutting the result</a></li><li><a href="#common-mistakes-with-select-and-where">Common mistakes with SELECT and WHERE</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<p>The examples use two small tables, <code>customers</code> and <code>orders</code>. Here is <code>orders</code>; you saw <code>customers</code> in <a href="/guides/what-is-sql">the first guide</a>.</p>
+<div class="sqlbox"><div class="cap">Table: orders</div><div class="res"><div class="rl">7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<h2 id="select-choosing-columns">SELECT: choosing columns</h2>
+<p>List the columns after <code>SELECT</code>, separated by commas. The result has only those columns, in the order you wrote them.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status, amount
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td><td class="num">120</td></tr><tr><td class="num">102</td><td>paid</td><td class="num">80</td></tr><tr><td class="num">103</td><td>refunded</td><td class="num">45.5</td></tr><tr><td class="num">104</td><td>paid</td><td class="num">200</td></tr><tr><td class="num">105</td><td>pending</td><td class="num">60</td></tr><tr><td class="num">106</td><td>paid</td><td class="num">95</td></tr><tr><td class="num">107</td><td>pending</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>You can rename a column in the result with <code>AS</code>. This is called an <strong>alias</strong>, and it changes only the heading, not the table:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount <span class="k">AS</span> order_total
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">order_total</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">102</td><td class="num">80</td></tr><tr><td class="num">103</td><td class="num">45.5</td></tr><tr><td class="num">104</td><td class="num">200</td></tr><tr><td class="num">105</td><td class="num">60</td></tr><tr><td class="num">106</td><td class="num">95</td></tr><tr><td class="num">107</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>You can also calculate new columns. Here each amount is shown with a 10% discount:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount, amount * <span class="n">0.9</span> <span class="k">AS</span> discounted
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th class="num">discounted</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td><td class="num">108</td></tr><tr><td class="num">102</td><td class="num">80</td><td class="num">72</td></tr><tr><td class="num">103</td><td class="num">45.5</td><td class="num">40.95</td></tr><tr><td class="num">104</td><td class="num">200</td><td class="num">180</td></tr><tr><td class="num">105</td><td class="num">60</td><td class="num">54</td></tr><tr><td class="num">106</td><td class="num">95</td><td class="num">85.5</td></tr><tr><td class="num">107</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Order 107 has no amount (<code>NULL</code>), and any arithmetic with <code>NULL</code> gives <code>NULL</code>. That is not a bug. See the <a href="/guides/sql-null">guide to NULL</a>.</p>
+<h2 id="where-choosing-rows">WHERE: choosing rows</h2>
+<p><code>WHERE</code> is followed by a condition. The database keeps only the rows for which the condition is true.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount &gt; <span class="n">90</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">104</td><td class="num">200</td></tr><tr><td class="num">106</td><td class="num">95</td></tr></tbody></table></div></div>
+<p>The comparison operators are <code>=</code>, <code>&lt;&gt;</code> (not equal, also written <code>!=</code> in most databases), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>. Note that SQL uses a single <code>=</code> for &quot;equals&quot;, not two.</p>
+<p>Text and dates are compared the same way. Text goes in single quotes:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'paid'</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td></tr><tr><td class="num">102</td><td>paid</td></tr><tr><td class="num">104</td><td>paid</td></tr><tr><td class="num">106</td><td>paid</td></tr></tbody></table></div></div>
+<h2 id="combining-conditions-with-and-or-and-not">Combining conditions with AND, OR and NOT</h2>
+<p><code>AND</code> requires both conditions. <code>OR</code> requires at least one. <code>NOT</code> reverses a condition.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status, amount
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'paid'</span> <span class="k">AND</span> amount &gt;= <span class="n">100</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td><td class="num">120</td></tr><tr><td class="num">104</td><td>paid</td><td class="num">200</td></tr></tbody></table></div></div>
+<div class="warn"><b>AND binds tighter than OR</b><p>When you mix <code>AND</code> and <code>OR</code>, SQL works out the <code>AND</code> parts first, like multiplication before addition. Always add brackets so the meaning is obvious. These two queries differ only by brackets, and they return different rows:</p></div>
+<div class="sqlbox"><div class="cap">Without brackets: pending, OR (refunded AND over 50)</div><pre><code class="nohl"><span class="k">SELECT</span> order_id, status, amount
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'pending'</span>
+   <span class="k">OR</span> status = <span class="s">'refunded'</span> <span class="k">AND</span> amount &gt; <span class="n">50</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">105</td><td>pending</td><td class="num">60</td></tr><tr><td class="num">107</td><td>pending</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<div class="sqlbox"><div class="cap">With brackets: (pending OR refunded) AND over 50</div><pre><code class="nohl"><span class="k">SELECT</span> order_id, status, amount
+<span class="k">FROM</span> orders
+<span class="f">WHERE</span> (status = <span class="s">'pending'</span> <span class="k">OR</span> status = <span class="s">'refunded'</span>)
+  <span class="k">AND</span> amount &gt; <span class="n">50</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">105</td><td>pending</td><td class="num">60</td></tr></tbody></table></div></div>
+<h2 id="in-between-and-like">IN, BETWEEN and LIKE</h2>
+<p>Three shortcuts make filters shorter and easier to read.</p>
+<h3>IN: match any value from a list</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status <span class="f">IN</span> (<span class="s">'paid'</span>, <span class="s">'refunded'</span>);</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td></tr><tr><td class="num">102</td><td>paid</td></tr><tr><td class="num">103</td><td>refunded</td></tr><tr><td class="num">104</td><td>paid</td></tr><tr><td class="num">106</td><td>paid</td></tr></tbody></table></div></div>
+<h3>BETWEEN: a range, including both ends</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, order_date
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> order_date <span class="k">BETWEEN</span> <span class="s">'2026-02-01'</span> <span class="k">AND</span> <span class="s">'2026-02-28'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th></tr></thead><tbody><tr><td class="num">102</td><td>2026-02-11</td></tr><tr><td class="num">103</td><td>2026-02-14</td></tr></tbody></table></div></div>
+<p>Dates written as <code>'YYYY-MM-DD'</code> sort and compare correctly, which is one reason that format is recommended.</p>
+<h3>LIKE: match a pattern in text</h3>
+<p>In a <code>LIKE</code> pattern, <code>%</code> stands for any run of characters (including none) and <code>_</code> for exactly one character.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> name <span class="k">LIKE</span> <span class="s">'%a'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Dara</td></tr></tbody></table></div></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="order-by-and-limit-sorting-and-cutting-the-result">ORDER BY and LIMIT: sorting and cutting the result</h2>
+<p>Without <code>ORDER BY</code>, the database may return rows in any order, and that order can change. Add <code>ORDER BY</code> whenever order matters. <code>DESC</code> means largest first. <code>LIMIT</code> keeps only the first few rows.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> amount <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">3</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">104</td><td class="num">200</td></tr><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">106</td><td class="num">95</td></tr></tbody></table></div></div>
+<div class="note"><b>Note</b><p><code>LIMIT</code> works in SQLite, PostgreSQL and MySQL. SQL Server writes <code>SELECT TOP 3 ...</code> and Oracle uses <code>FETCH FIRST 3 ROWS ONLY</code>.</p></div>
+<h2 id="common-mistakes-with-select-and-where">Common mistakes with SELECT and WHERE</h2>
+<ul><li><strong>Double quotes around text.</strong> <code>WHERE status = &quot;paid&quot;</code> may work in some databases by accident and fails in others. Use single quotes.</li><li>**Forgetting brackets around <code>OR</code>.** See the two queries above.</li><li>**Comparing with NULL using <code>=</code>.** <code>WHERE amount = NULL</code> never matches anything. Use <code>WHERE amount IS NULL</code>.</li><li>**Using a column alias in <code>WHERE</code>.** The alias does not exist yet when <code>WHERE</code> runs. See <a href="/guides/sql-order-of-execution">the order SQL runs your query</a>.</li><li>**Filtering with <code>WHERE</code> on an aggregate such as <code>COUNT(*) &gt; 1</code>.** That belongs in <code>HAVING</code>, covered in <a href="/guides/sql-group-by-having">GROUP BY and HAVING</a>.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What is the difference between SELECT and WHERE?</h3><p><code>SELECT</code> chooses columns. <code>WHERE</code> chooses rows. A query can use both: <code>SELECT name FROM customers WHERE city = 'Delhi'</code> returns only the name column, and only for customers in Delhi.</p><h3>Can I use SELECT without WHERE?</h3><p>Yes. Without <code>WHERE</code>, the query returns every row in the table.</p><h3>Is WHERE case sensitive?</h3><p>The keyword is not. The text you compare may be, depending on the database. In SQLite <code>=</code> on text is case sensitive, while <code>LIKE</code> ignores case for plain English letters.</p><h3>How do I filter on two conditions?</h3><p>Join them with <code>AND</code> (both must be true) or <code>OR</code> (either may be true), and use brackets when you mix the two.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Practise filtering with live feedback</h2><p>The <strong>Practice</strong> screen has graded challenges that start with exactly this: picking columns and filtering rows. Each one checks your answer against the expected result.</p><a class="btn" href="/#/practice">Open Practice</a><a class="btn ghost" href="/#/visualize">Watch a WHERE run in Visualize</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/what-is-sql"><b>What is SQL?</b><span>Tables, rows, columns and your very first query.</span></a><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a><a class="card" href="/guides/sql-order-of-execution"><b>Order of execution</b><span>The order SQL really runs in, and why it explains most beginner errors.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

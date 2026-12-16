@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Order of Execution Explained · SQL Visual Studio</title>
+<meta name="description" content="SQL does not run in the order you write it. See the real order, from FROM to LIMIT, with every step shown, and why WHERE cannot use an alias.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-order-of-execution">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-order-of-execution">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Order of Execution Explained · SQL Visual Studio">
+<meta property="og:description" content="SQL does not run in the order you write it. See the real order, from FROM to LIMIT, with every step shown, and why WHERE cannot use an alias.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL order of execution: how a query really runs","description":"SQL does not run in the order you write it. See the real order, from FROM to LIMIT, with every step shown, and why WHERE cannot use an alias.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-order-of-execution","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Order of execution","item":"https://sqlvisualstudio.com/guides/sql-order-of-execution"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Order of execution</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 6 of 6</p><h1>SQL order of execution: how a query really runs</h1>
+<p class="lede">You write <code>SELECT</code> first, but the database does not run it first. SQL has a <strong>logical order of execution</strong> that is quite different from the order on the page, and learning it clears up a whole family of confusing errors.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#written-order-versus-running-order">Written order versus running order</a></li><li><a href="#following-one-query-through-every-step">Following one query through every step</a></li><li><a href="#what-the-order-explains">What the order explains</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="written-order-versus-running-order">Written order versus running order</h2>
+<p>This is the order you <strong>write</strong> the clauses:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> ...
+<span class="k">FROM</span> ...
+<span class="k">JOIN</span> ... <span class="k">ON</span> ...
+<span class="k">WHERE</span> ...
+<span class="k">GROUP</span> <span class="k">BY</span> ...
+<span class="k">HAVING</span> ...
+<span class="k">ORDER</span> <span class="k">BY</span> ...
+<span class="k">LIMIT</span> ...</code></pre></div>
+<p>This is the order the database <strong>logically processes</strong> them:</p>
+<table class="plain"><thead><tr><th>Step</th><th>Clause</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td><code>FROM</code> and <code>JOIN</code></td><td>Find the tables, combine them using the <code>ON</code> rules. The result is one big set of rows.</td></tr><tr><td>2</td><td><code>WHERE</code></td><td>Throw away rows that do not satisfy the condition.</td></tr><tr><td>3</td><td><code>GROUP BY</code></td><td>Sort the remaining rows into groups.</td></tr><tr><td>4</td><td><code>HAVING</code></td><td>Throw away whole groups that do not satisfy the condition.</td></tr><tr><td>5</td><td><code>SELECT</code></td><td>Calculate the output columns, including aliases and window functions.</td></tr><tr><td>6</td><td><code>DISTINCT</code></td><td>Remove duplicate rows from the output, if requested.</td></tr><tr><td>7</td><td><code>ORDER BY</code></td><td>Sort the output.</td></tr><tr><td>8</td><td><code>LIMIT</code> / <code>OFFSET</code></td><td>Keep only the requested slice of rows.</td></tr></tbody></table>
+<div class="note"><b>Note</b><p>This is the <strong>logical</strong> order, meaning the order that decides what a query means. A real database is free to run steps in a different physical order for speed, as long as the answer is the same.</p></div>
+<h2 id="following-one-query-through-every-step">Following one query through every step</h2>
+<p>Here is a query that uses most of the clauses. It asks: among <strong>paid</strong> orders, which customers have spent more than 100 in total, biggest spender first, showing only the top one?</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name,
+       <span class="f">COUNT</span>(*)      <span class="k">AS</span> paid_orders,
+       <span class="f">SUM</span>(o.amount) <span class="k">AS</span> total
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> c.name
+<span class="k">HAVING</span> <span class="f">SUM</span>(o.amount) &gt; <span class="n">100</span>
+<span class="k">ORDER</span> <span class="k">BY</span> total <span class="k">DESC</span>, c.name
+<span class="k">LIMIT</span> <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th><th class="num">paid_orders</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">2</td><td class="num">200</td></tr></tbody></table></div></div>
+<p>Now let us pause after each step and look at what the database is holding.</p>
+<h3>Step 1: FROM and JOIN</h3>
+<p>Customers and orders are matched up. Seven orders, each paired with its customer (Eli has no orders and an inner join leaves Eli out):</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id, o.status, o.amount
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> o.order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td><td>paid</td><td class="num">120</td></tr><tr><td>Asha</td><td class="num">102</td><td>paid</td><td class="num">80</td></tr><tr><td>Ben</td><td class="num">103</td><td>refunded</td><td class="num">45.5</td></tr><tr><td>Chen</td><td class="num">104</td><td>paid</td><td class="num">200</td></tr><tr><td>Dara</td><td class="num">105</td><td>pending</td><td class="num">60</td></tr><tr><td>Ben</td><td class="num">106</td><td>paid</td><td class="num">95</td></tr><tr><td>Asha</td><td class="num">107</td><td>pending</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<h3>Step 2: WHERE</h3>
+<p>Only paid orders survive. The pending and refunded ones are gone before grouping even starts:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id, o.status, o.amount
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> o.order_id;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td><td>paid</td><td class="num">120</td></tr><tr><td>Asha</td><td class="num">102</td><td>paid</td><td class="num">80</td></tr><tr><td>Chen</td><td class="num">104</td><td>paid</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">106</td><td>paid</td><td class="num">95</td></tr></tbody></table></div></div>
+<h3>Step 3: GROUP BY, with the aggregates calculated</h3>
+<p>The four rows are sorted into three groups, one per customer, and the aggregates are worked out for each:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, <span class="f">COUNT</span>(*) <span class="k">AS</span> paid_orders, <span class="f">SUM</span>(o.amount) <span class="k">AS</span> total
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> c.name
+<span class="k">ORDER</span> <span class="k">BY</span> c.name;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th class="num">paid_orders</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">2</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">1</td><td class="num">95</td></tr><tr><td>Chen</td><td class="num">1</td><td class="num">200</td></tr></tbody></table></div></div>
+<h3>Step 4: HAVING</h3>
+<p>Ben's group totals 95, which is not above 100, so the whole group is discarded. Asha and Chen both total 200:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, <span class="f">COUNT</span>(*) <span class="k">AS</span> paid_orders, <span class="f">SUM</span>(o.amount) <span class="k">AS</span> total
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> c.name
+<span class="k">HAVING</span> <span class="f">SUM</span>(o.amount) &gt; <span class="n">100</span>
+<span class="k">ORDER</span> <span class="k">BY</span> c.name;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th class="num">paid_orders</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">2</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">1</td><td class="num">200</td></tr></tbody></table></div></div>
+<h3>Steps 5 to 8: SELECT, ORDER BY and LIMIT</h3>
+<p>The output columns are produced and the aliases <code>paid_orders</code> and <code>total</code> now exist. The result is sorted by <code>total</code> descending, with the name as a tie-breaker because Asha and Chen both have 200. Then <code>LIMIT 1</code> keeps only the first row. That is the final answer shown at the top: Asha.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="what-the-order-explains">What the order explains</h2>
+<h3>Why you cannot use a SELECT alias in WHERE</h3>
+<p><code>WHERE</code> runs at step 2. Aliases are created at step 5. When <code>WHERE</code> runs, the alias does not exist yet. Most databases reject this outright. PostgreSQL says the column does not exist, and SQL Server, MySQL and Oracle give similar errors. SQLite happens to allow it as a convenience, which is a trap if you later move your query to another database. Repeat the expression instead:</p>
+<div class="sqlbox"><div class="cap">Fails in most databases</div><pre><code class="nohl"><span class="k">SELECT</span> amount * <span class="n">0.9</span> <span class="k">AS</span> discounted
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> discounted &gt; <span class="n">50</span>;</code></pre></div>
+<div class="sqlbox"><div class="cap">Works everywhere</div><pre><code class="nohl"><span class="k">SELECT</span> amount * <span class="n">0.9</span> <span class="k">AS</span> discounted
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount * <span class="n">0.9</span> &gt; <span class="n">50</span>;</code></pre></div>
+<h3>Why you can use an alias in ORDER BY</h3>
+<p><code>ORDER BY</code> runs at step 7, after the alias exists at step 5. That is why <code>ORDER BY total DESC</code> worked in the query above.</p>
+<h3>Why WHERE cannot use COUNT or SUM</h3>
+<p>The groups do not exist at step 2, so there is nothing to count yet. Conditions on aggregates must wait for <code>HAVING</code> at step 4. See <a href="/guides/sql-group-by-having">GROUP BY and HAVING</a>.</p>
+<h3>Why a LEFT JOIN with a WHERE condition loses rows</h3>
+<p>The join at step 1 keeps the unmatched rows with <code>NULL</code> on the right. <code>WHERE</code> at step 2 then removes any row whose condition is not true, including those. The <a href="/guides/sql-joins">JOINs guide</a> shows this and the fix.</p>
+<h3>Why window functions cannot be filtered in WHERE</h3>
+<p>Window functions such as <code>ROW_NUMBER() OVER (...)</code> are calculated when the output columns are produced, after <code>WHERE</code>, <code>GROUP BY</code> and <code>HAVING</code>. To filter on a window result, calculate it in a subquery or a <code>WITH</code> (common table expression) and filter in the outer query. Some databases also offer <code>QUALIFY</code> for this.</p>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What is the order of execution of a SQL query?</h3><p>FROM and JOIN, then WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, and finally LIMIT or OFFSET.</p><h3>Why can't I use a column alias in the WHERE clause?</h3><p>Because <code>WHERE</code> runs before <code>SELECT</code>, so the alias has not been created yet. Repeat the expression, or put the calculation in a subquery and filter in the outer query.</p><h3>Is HAVING executed before SELECT?</h3><p>Yes. <code>HAVING</code> filters groups at step 4, before the <code>SELECT</code> list is produced at step 5. That is why <code>HAVING</code> usually repeats the aggregate expression.</p><h3>Does the optimizer really run queries in this order?</h3><p>Not literally. Databases rearrange work to be fast, for example filtering early. The logical order is the contract that defines what the query means, and any real plan must give the same answer.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Watch the order happen</h2><p>This is exactly what <strong>Visualize</strong> was built for. Paste any query, press <strong>Watch it run</strong>, and it replays your query in the true order: FROM, JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT, showing the rows left after every step.</p><a class="btn" href="/#/visualize">Open Visualize</a><a class="btn ghost" href="/#/learn">Read the lessons</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-select-where"><b>SELECT and WHERE</b><span>Choose columns, filter rows, sort and limit results.</span></a><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a><a class="card" href="/guides/sql-joins"><b>SQL JOINs</b><span>Combine tables with INNER and LEFT JOIN, and avoid the classic traps.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

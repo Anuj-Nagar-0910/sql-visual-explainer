@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL JOINs Explained: INNER vs LEFT · SQL Visual Studio</title>
+<meta name="description" content="SQL JOINs combine tables. See INNER JOIN vs LEFT JOIN with real output, how to find rows with no match, and the ON vs WHERE mistake that drops rows.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-joins">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-joins">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL JOINs Explained: INNER vs LEFT · SQL Visual Studio">
+<meta property="og:description" content="SQL JOINs combine tables. See INNER JOIN vs LEFT JOIN with real output, how to find rows with no match, and the ON vs WHERE mistake that drops rows.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL JOINs explained: INNER JOIN and LEFT JOIN with examples","description":"SQL JOINs combine tables. See INNER JOIN vs LEFT JOIN with real output, how to find rows with no match, and the ON vs WHERE mistake that drops rows.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-joins","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"SQL JOINs","item":"https://sqlvisualstudio.com/guides/sql-joins"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">SQL JOINs</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 3 of 6</p><h1>SQL JOINs explained: INNER JOIN and LEFT JOIN with examples</h1>
+<p class="lede">Real data is split across tables so that nothing is stored twice. A <strong>join</strong> puts the pieces back together for one query. Once joins make sense, most of SQL does.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#why-we-need-joins">Why we need joins</a></li><li><a href="#inner-join-only-the-rows-that-match">INNER JOIN: only the rows that match</a></li><li><a href="#left-join-keep-everything-from-the-left-table">LEFT JOIN: keep everything from the left table</a></li><li><a href="#finding-rows-with-no-match">Finding rows with no match</a></li><li><a href="#the-mistake-that-quietly-turns-a-left-join-into-an-inner-join">The mistake that quietly turns a LEFT JOIN into an INNER JOIN</a></li><li><a href="#which-join-should-i-use">Which join should I use?</a></li><li><a href="#other-things-to-watch-for">Other things to watch for</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="why-we-need-joins">Why we need joins</h2>
+<p>Our shop keeps customers and orders in separate tables. An order does not repeat the customer's name and city; it stores only a <code>customer_id</code>. That number is a <strong>foreign key</strong>: it points to a row in <code>customers</code>. If a customer moves city, we change one row instead of hunting through every order.</p>
+<div class="sqlbox"><div class="cap">Table: customers</div><div class="res"><div class="rl">5 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td class="num">3</td><td>Chen</td><td>Austin</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td class="num">5</td><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div><div class="sqlbox"><div class="cap">Table: orders</div><div class="res"><div class="rl">7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<p>To show an order next to the name of the person who placed it, we join the tables on the matching id.</p>
+<h2 id="inner-join-only-the-rows-that-match">INNER JOIN: only the rows that match</h2>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id, o.amount
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">INNER</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> o.order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td><td class="num">120</td></tr><tr><td>Asha</td><td class="num">102</td><td class="num">80</td></tr><tr><td>Ben</td><td class="num">103</td><td class="num">45.5</td></tr><tr><td>Chen</td><td class="num">104</td><td class="num">200</td></tr><tr><td>Dara</td><td class="num">105</td><td class="num">60</td></tr><tr><td>Ben</td><td class="num">106</td><td class="num">95</td></tr><tr><td>Asha</td><td class="num">107</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Reading it step by step:</p>
+<ul><li><code>FROM customers AS c</code> starts with the customers table. <code>c</code> is a short alias so we can write <code>c.name</code> instead of <code>customers.name</code>.</li><li><code>INNER JOIN orders AS o</code> brings in the orders table.</li><li><code>ON o.customer_id = c.customer_id</code> is the matching rule: pair each order with the customer whose id equals the order's <code>customer_id</code>.</li><li>Prefix each column with its table alias so there is never any doubt which table it came from.</li></ul>
+<p>Seven orders gave seven rows. Notice who is missing: <strong>Eli</strong> has no orders, so there is no match for Eli, and an inner join leaves Eli out. That is exactly what &quot;inner&quot; means: keep only rows with a partner on both sides.</p>
+<h2 id="left-join-keep-everything-from-the-left-table">LEFT JOIN: keep everything from the left table</h2>
+<p>A <code>LEFT JOIN</code> keeps <strong>every</strong> row of the left table (the one written before the word JOIN). When there is no match on the right, the right-hand columns are filled with <code>NULL</code>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> c.customer_id, o.order_id;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td></tr><tr><td>Asha</td><td class="num">102</td></tr><tr><td>Asha</td><td class="num">107</td></tr><tr><td>Ben</td><td class="num">103</td></tr><tr><td>Ben</td><td class="num">106</td></tr><tr><td>Chen</td><td class="num">104</td></tr><tr><td>Dara</td><td class="num">105</td></tr><tr><td>Eli</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Eli now appears, with <code>NULL</code> where the order would be. Asha appears three times because Asha has three orders: a join produces one row per matching pair.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="finding-rows-with-no-match">Finding rows with no match</h2>
+<p>A very common question is &quot;which customers have never ordered?&quot; Use a <code>LEFT JOIN</code> and keep only the rows where the right side came back empty:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.order_id <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Eli</td></tr></tbody></table></div></div>
+<p>We test a column that can never be empty for a real order (its primary key), so <code>NULL</code> can only mean &quot;no match&quot;.</p>
+<h2 id="the-mistake-that-quietly-turns-a-left-join-into-an-inner-join">The mistake that quietly turns a LEFT JOIN into an INNER JOIN</h2>
+<p>Suppose you want every customer, with only their <strong>paid</strong> orders. It is tempting to filter in <code>WHERE</code>:</p>
+<div class="sqlbox"><div class="cap">Filter in WHERE: customers without a paid order vanish</div><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> c.customer_id, o.order_id;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td></tr><tr><td>Asha</td><td class="num">102</td></tr><tr><td>Ben</td><td class="num">106</td></tr><tr><td>Chen</td><td class="num">104</td></tr></tbody></table></div></div>
+<p>Dara and Eli are gone. Their rows had <code>NULL</code> (or a non-paid status) in <code>o.status</code>, and <code>WHERE</code> removes any row where the condition is not true. The <code>LEFT JOIN</code> did its job and <code>WHERE</code> then undid it. Move the condition into <code>ON</code>, where it only controls which orders count as matches:</p>
+<div class="sqlbox"><div class="cap">Filter in ON: every customer stays</div><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+ <span class="k">AND</span> o.status = <span class="s">'paid'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> c.customer_id, o.order_id;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td></tr><tr><td>Asha</td><td class="num">102</td></tr><tr><td>Ben</td><td class="num">106</td></tr><tr><td>Chen</td><td class="num">104</td></tr><tr><td>Dara</td><td class="nul">NULL</td></tr><tr><td>Eli</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<div class="tip"><b>Tip</b><p>Rule of thumb: for an outer join, conditions about <strong>which rows may match</strong> go in <code>ON</code>. Conditions about <strong>which final rows to keep</strong> go in <code>WHERE</code>.</p></div>
+<h2 id="which-join-should-i-use">Which join should I use?</h2>
+<table class="plain"><thead><tr><th>Join type</th><th>Keeps unmatched rows from the left table?</th><th>Keeps unmatched rows from the right table?</th><th>Typical use</th></tr></thead><tbody><tr><td>INNER JOIN</td><td>No</td><td>No</td><td>Only things that exist on both sides, such as orders with their customers.</td></tr><tr><td>LEFT JOIN</td><td>Yes</td><td>No</td><td>Everything from the main table, with optional extra details. Finding rows with no match.</td></tr><tr><td>RIGHT JOIN</td><td>No</td><td>Yes</td><td>The mirror of LEFT JOIN. Most people just swap the table order and use LEFT JOIN.</td></tr><tr><td>FULL OUTER JOIN</td><td>Yes</td><td>Yes</td><td>Comparing two lists and finding what is in one but not the other.</td></tr><tr><td>CROSS JOIN</td><td>Not applicable</td><td>Not applicable</td><td>Every combination of rows from both tables, for example sizes times colours.</td></tr></tbody></table>
+<div class="note"><b>Note</b><p>Plain <code>JOIN</code> means <code>INNER JOIN</code>. <code>RIGHT JOIN</code> and <code>FULL JOIN</code> need SQLite 3.39 or newer; MySQL has no <code>FULL JOIN</code> at all. If you are unsure, an <code>INNER JOIN</code> or <code>LEFT JOIN</code> will cover almost every real query.</p></div>
+<h2 id="other-things-to-watch-for">Other things to watch for</h2>
+<ul><li><strong>Row multiplication.</strong> Joining a customer to their orders gives one row per order. If you then add up a customer-level number, it is counted once per order. Aggregate carefully, as shown in <a href="/guides/sql-group-by-having">GROUP BY and HAVING</a>.</li><li><strong>Ambiguous column names.</strong> If both tables have a column called <code>id</code>, you must write <code>c.id</code> or <code>o.id</code>. Get into the habit of always prefixing.</li><li><strong>Joining on the wrong column.</strong> Join a foreign key to the primary key it points at. Joining on names or other text columns tends to produce wrong matches.</li><li><strong>Forgetting the ON clause.</strong> In some databases this silently produces a cross join with every combination of rows.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What is the difference between INNER JOIN and LEFT JOIN?</h3><p>An <code>INNER JOIN</code> returns only rows that have a match in both tables. A <code>LEFT JOIN</code> returns every row from the left table, and fills in <code>NULL</code> for the right-hand columns when there is no match.</p><h3>Is JOIN the same as INNER JOIN?</h3><p>Yes. <code>JOIN</code> on its own means <code>INNER JOIN</code>. Writing <code>INNER</code> is optional, but some people include it to be explicit.</p><h3>Can I join more than two tables?</h3><p>Yes. Add another <code>JOIN ... ON ...</code> for each extra table. The result of the first join becomes the input to the next.</p><h3>What is a self join?</h3><p>A table joined to itself, using two different aliases. A classic example is an <code>employees</code> table where each row stores its manager's employee id.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">See a join happen row by row</h2><p>Joins are much easier to understand when you can watch them. In <strong>Visualize</strong>, step through a join and see exactly which rows match, which are dropped and which are kept.</p><a class="btn" href="/#/visualize">Watch a JOIN run</a><a class="btn ghost" href="/#/data">See the tables as an ER diagram</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a><a class="card" href="/guides/sql-order-of-execution"><b>Order of execution</b><span>The order SQL really runs in, and why it explains most beginner errors.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

@@ -7,9 +7,9 @@
 <meta name="description" content="48 SQL interview questions with model answers as notes, verified example queries with their output, a mock interview room that scores answers point by point, and shareable feedback reports. Free, in your browser.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b0f19">
-<link rel="canonical" href="https://sqlvisualstudio.com/interview.html">
+<link rel="canonical" href="https://sqlvisualstudio.com/interview">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://sqlvisualstudio.com/interview.html">
+<meta property="og:url" content="https://sqlvisualstudio.com/interview">
 <meta property="og:site_name" content="SQL Visual Studio">
 <meta property="og:title" content="SQL interview practice · SQL Visual Studio">
 <meta property="og:description" content="48 SQL interview questions with model answers, runnable examples, a mock interview room and feedback reports.">
@@ -495,7 +495,7 @@ function renderLib() {
   else if (r.partial) top = '<div class="note">No question contains every word, so these are the closest matches.</div>';
   const list = hits.length ? '<div class="cards">' + hits.map(h => cardHtml(Q[h.di], depth, S.q ? h : null)).join('') + '</div>' : '<div class="empty">Nothing matches the current search and filters.<br><button class="btn sm" style="margin-top:10px" data-act="clear">Clear search and filters</button></div>';
   const hero = '<div class="hero"><h1>SQL interview questions, answered as notes.</h1><div class="stats"><div class="stat"><b>' + N + '</b><span>questions</span></div><div class="stat"><b>' + D.meta.runnable + '</b><span>queries executed</span></div><div class="stat"><b>' + GORDER.length + '</b><span>topics</span></div></div></div><div class="ex"><span>Try:</span>' + ['second highest', 'NULL', 'window', 'slow query', 'RANK', 'duplicates', 'top 3', 'consecutive months'].map(x => '<button data-act="ex" data-v="' + x + '">' + x + '</button>').join('') + '<span>or filters like <code class="kw">g:joins</code> <code class="kw">lvl:3</code> <code class="kw">has:output</code></span></div>';
-  $('#app').innerHTML = (S.q || S.topics.size ? '' : hero) + '<div class="lib">' + rail + '<div>' + tool + top + list + '<p class="foot">Notes are written for interviews: say the one-liner first, then add detail. Output tables come from running each query on the practice data (see Practice data). Want to see a query run clause by clause? Paste it into <a href="./#/visualize" style="color:var(--accent)">Visualize</a>.</p></div></div>';
+  $('#app').innerHTML = (S.q || S.topics.size ? '' : hero) + '<div class="lib">' + rail + '<div>' + tool + top + list + '<p class="foot">Notes are written for interviews: say the one-liner first, then add detail. Output tables come from running each query on the practice data (see Practice data). Want to see a query run clause by clause? Paste it into <a href="./#/visualize" style="color:var(--accent)">Visualize</a>. New to SQL? Start with the <a href="/guides/" style="color:var(--accent)">beginner guides</a>. <a href="/about" style="color:var(--accent)">About</a> · <a href="/contact" style="color:var(--accent)">Contact</a> · <a href="/privacy" style="color:var(--accent)">Privacy</a> · <a href="/terms" style="color:var(--accent)">Terms</a></p></div></div>';
 }
 
 /* ---------- interview room ---------- */
