@@ -291,6 +291,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
   .modes small{display:none}
   main{padding-bottom:110px}
 }
+.pre p{margin:12px 0;max-width:72ch;line-height:1.6}.pre h2{margin:20px 0 6px;font-size:1.15rem}.pre ul{padding-left:20px;line-height:1.7}.pre a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -330,7 +331,35 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
     <button class="tb" data-act="data" title="Tables used by the example queries">Practice data</button>
   </nav>
 </div></header>
-<main id="app"></main>
+<main id="app">
+<!-- Shown until the script starts, and to search engines and visitors without JavaScript. The script replaces it. -->
+<div class="pre">
+<div class="hero"><h1>SQL interview questions, answered as notes.</h1></div>
+<p>SQL Visual Studio, also called SQL Visual Explainer, has 48 common SQL interview questions in 10 topics. Every answer starts with a one-line summary to say first, then the key points, example queries that were run on practice data, common traps and likely follow-up questions. The interview room asks you questions, scores your answers against the model answer and gives you a feedback report. Everything runs in your browser, and nothing is sent to a server.</p>
+<h2>Foundations</h2>
+<ul><li>What is SQL? Why is it important for data analysis?</li><li>What are the types of databases?</li><li>Explain the difference between CHAR and VARCHAR</li><li>Write a basic SELECT statement</li></ul>
+<h2>Keys &amp; Schema</h2>
+<ul><li>What is a schema in context to DBMS?</li><li>What is a primary key of a table?</li><li>Can multiple tables have the same primary key?</li><li>Primary key vs Composite key</li><li>What is a surrogate key?</li><li>What is a Slowly Changing Dimension?</li></ul>
+<h2>Filtering &amp; Patterns</h2>
+<ul><li>How do you filter data with WHERE?</li><li>Select orders where amount BETWEEN 100 and 500 inclusive</li><li>Return customers whose names start with 'A' and end with 'n'</li><li>Select users whose email domain is 'example.com'</li><li>How do you order results?</li><li>Write a query to split full_name into first_name and last_name</li><li>Write a CASE expression to bucket ages: &lt;18, 18-35, 36-60, &gt;60</li></ul>
+<h2>Dates &amp; Time</h2>
+<ul><li>How to find orders from the last 30 days?</li><li>How to find customers/orders in two consecutive months?</li></ul>
+<h2>Aggregation</h2>
+<ul><li>How do you group data and apply aggregates (SUM, COUNT)?</li><li>Explain the difference between WHERE and HAVING with an example</li><li>Return orders with item counts per order_id</li><li>How to find the top 3 customers by number of orders?</li><li>How to find the top 3 countries by number of orders?</li></ul>
+<h2>Duplicates &amp; NULLs</h2>
+<ul><li>Explain differences between DISTINCT and GROUP BY for de-dup</li><li>What’s the use of the DISTINCT keyword?</li><li>When should we avoid DISTINCT?</li><li>How do you remove duplicate records using SQL?</li><li>Difference between duplicate and missing values</li></ul>
+<h2>Joins &amp; Subqueries</h2>
+<ul><li>Difference between Joins</li><li>Explain INNER vs LEFT JOIN in the context of DML SELECT</li><li>Use of subquery</li><li>CTE vs Subquery</li></ul>
+<h2>Window Functions</h2>
+<ul><li>What are window functions?</li><li>Types of window functions</li><li>How to find the 2nd highest salary per department?</li><li>How to find the 2nd highest salary per department using RANK()?</li><li>Write a SQL query to calculate the cumulative sum of salaries by department</li><li>Write a SQL query to calculate the year-over-year percentage change in sales from one year to the next</li><li>What are some advanced SQL formulas?</li></ul>
+<h2>DML &amp; DDL</h2>
+<ul><li>How do you INSERT multiple rows in a single statement?</li><li>Insert default values when columns are omitted</li><li>Insert results of a SELECT into another table</li><li>Update product prices by +5% for category 'A'</li><li>How to create a stored procedure that takes a region as input?</li></ul>
+<h2>Performance</h2>
+<ul><li>What is indexing?</li><li>Partitioning vs Indexing</li><li>SQL optimization</li></ul>
+<p>New to SQL? Start with the <a href="/guides/">beginner guides</a>, or watch a query run step by step in <a href="/#/visualize">Visualize</a>. <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+<noscript><p>Please turn on JavaScript to open the answers, search the questions and use the interview room.</p></noscript>
+</div>
+</main>
 <div id="over"></div>
 <div id="toastbox" aria-live="polite"></div>
 

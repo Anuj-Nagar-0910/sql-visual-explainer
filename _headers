@@ -32,3 +32,10 @@
 
 /og-preview.png
   Cache-Control: public, max-age=604800
+
+# Keep the pages.dev copies of the site out of search results (the real address is sqlvisualstudio.com)
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

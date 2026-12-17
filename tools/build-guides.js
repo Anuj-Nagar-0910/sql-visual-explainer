@@ -21,16 +21,15 @@ const BUILT = process.env.BUILD_DATE || '2026-12-17';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/* inline markup: {{code}}  **bold**  [text](url) */
+/* inline markup: {{code}}  **bold**  [text](url)
+ * Code is swapped for numbered placeholders first, so bold and links can wrap code ("**Forgetting {{END}}.**"). */
 function inline(s) {
-  const parts = String(s).split(/(\{\{[^}]+\}\})/);
-  return parts.map(p => {
-    if (/^\{\{[^}]+\}\}$/.test(p)) return '<code>' + esc(p.slice(2, -2)) + '</code>';
-    let t = esc(p);
-    t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => '<a href="' + u + '">' + a + '</a>');
-    return t;
-  }).join('');
+  const codes = [];
+  let t = String(s).replace(/\{\{([^}]+)\}\}/g, (m, c) => { codes.push('<code>' + esc(c) + '</code>'); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  t = esc(t);
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => '<a href="' + u + '">' + a + '</a>');
+  return t.replace(/\u0000(\d+)\u0000/g, (m, i) => codes[+i]);
 }
 const plain = s => String(s).replace(/\{\{|\}\}/g, '').replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 const slugify = s => plain(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -158,7 +157,7 @@ const pubLd = { '@type': 'Organization', name: 'SQL Visual Studio', alternateNam
 function words(html) { return html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; }
 
 const report = [];
-const urls = [{ loc: '/', mod: '2026-12-15', pri: '1.0', freq: 'weekly' }, { loc: '/interview', mod: '2026-12-16', pri: '0.8', freq: 'monthly' }];
+const urls = [{ loc: '/', mod: '2026-12-17', pri: '1.0', freq: 'weekly' }, { loc: '/interview', mod: '2026-12-17', pri: '0.8', freq: 'monthly' }];
 
 /* ---- guides ---- */
 for (const g of GUIDES) {

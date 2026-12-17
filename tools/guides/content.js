@@ -379,7 +379,7 @@ const GUIDES = [
     { t: 'p', x: 'Add {{GROUP BY}} and the aggregate is calculated separately for each distinct value of the column you name.' },
     { t: 'sql', sql: 'SELECT status,\n       COUNT(*)    AS orders,\n       SUM(amount) AS revenue\nFROM orders\nGROUP BY status\nORDER BY status;', expectRows: 3 },
     { t: 'p', x: 'The database sorted the seven rows into three piles, one per status, then summarised each pile. Every row in the result stands for a **group**, not an order.' },
-    { t: 'warn', title: 'The golden rule', x: ['Every column in {{SELECT}} must either be named in {{GROUP BY}} or be inside an aggregate function. Otherwise the database has no way to know which value of that column to show for the group. PostgreSQL, SQL Server and Oracle stop with an error. SQLite and older MySQL quietly pick an arbitrary row, which is worse because the mistake stays hidden.'] },
+    { t: 'warn', title: 'The golden rule', x: ['Every column in {{SELECT}} must either be named in {{GROUP BY}} or be inside an aggregate function. Otherwise the database has no way to know which value of that column to show for the group. PostgreSQL, SQL Server and Oracle stop with an error. (PostgreSQL makes one exception: if you group by a table\'s primary key, you may show that table\'s other columns.) SQLite and older MySQL quietly pick an arbitrary row, which is worse because the mistake stays hidden.'] },
 
     { t: 'h2', x: 'Grouping after a join' },
     { t: 'p', x: 'Most real questions combine a join with a grouping. How many orders, and how much money, per customer?' },
@@ -2038,7 +2038,7 @@ FROM customers;`, expectRows: 5 },
     { t: 'sql', sql: `SELECT name || ' (' || COALESCE(city, 'no city') || ')' AS label
 FROM customers;`, expectRows: 5 },
     { t: 'h3', x: 'CONCAT and CONCAT_WS' },
-    { t: 'p', x: 'Newer versions of SQLite, and the other main databases, also have functions for this. {{CONCAT}} joins its arguments and treats NULL as empty text. {{CONCAT_WS}} puts a separator between the pieces ("WS" means "with separator") and simply skips NULLs:' },
+    { t: 'p', x: 'Newer versions of SQLite, and the other main databases, also have functions for this. {{CONCAT}} joins its arguments. SQLite, PostgreSQL and SQL Server treat a NULL argument as empty text, but in MySQL a single NULL makes the whole result NULL. {{CONCAT_WS}} puts a separator between the pieces ("WS" means "with separator") and simply skips NULLs, in all four databases:' },
     { t: 'sql', sql: `SELECT CONCAT(name, ' (', city, ')')        AS with_concat,
        CONCAT_WS(', ', name, city, email)     AS with_separator
 FROM customers;`, expectRows: 5 },
@@ -2089,7 +2089,7 @@ WHERE order_id IN (101, 103);`, expectRows: 2 },
       ['Number of characters', '{{LENGTH(s)}}', '{{length(s)}}', '{{CHAR_LENGTH(s)}}. {{LENGTH}} counts bytes.', '{{LEN(s)}}, which ignores trailing spaces'],
       ['Position of {{@}}', '{{INSTR(s, \'@\')}}', '{{strpos(s, \'@\')}} or {{position(\'@\' in s)}}', '{{INSTR(s, \'@\')}} or {{LOCATE(\'@\', s)}}', '{{CHARINDEX(\'@\', s)}}: what to find comes first'],
       ['Part of a value', '{{SUBSTR(s, 1, 3)}}', '{{substr(s, 1, 3)}} or {{substring(...)}}', '{{SUBSTRING(s, 1, 3)}}', '{{SUBSTRING(s, 1, 3)}}; the length is required in SQL Server 2022 and earlier'],
-      ['Join text', '{{a || b}} or {{CONCAT(a, b)}}', '{{a || b}} or {{concat(a, b)}}', '{{CONCAT(a, b)}}. {{||}} means OR by default.', '{{a + b}} or {{CONCAT(a, b)}}'],
+      ['Join text', '{{a || b}} or {{CONCAT(a, b)}}', '{{a || b}} or {{concat(a, b)}}', '{{CONCAT(a, b)}}, which gives NULL if any piece is NULL. {{||}} means OR by default.', '{{a + b}} or {{CONCAT(a, b)}}'],
       ['Join with a separator', '{{CONCAT_WS}}', '{{concat_ws}}', '{{CONCAT_WS}}', '{{CONCAT_WS}} (SQL Server 2017 and later)'],
       ['Trim spaces', '{{TRIM(s)}}', '{{trim(s)}}', '{{TRIM(s)}}', '{{TRIM(s)}} (SQL Server 2017 and later)'],
       ['Match ignoring capitals', '{{LIKE}} (plain letters)', '{{ILIKE}}', '{{LIKE}} with the default collation', 'Depends on the collation; usually {{LIKE}}']
