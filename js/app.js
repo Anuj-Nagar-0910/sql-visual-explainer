@@ -118,7 +118,7 @@
   /* ---------------- routing ---------------- */
   const ROUTES = { '': 'Main', visualize: 'Main', visualizer: 'Main', learn: 'Learn', practice: 'Practice', challenges: 'Practice', build: 'Build', builder: 'Build', data: 'Data', tables: 'Data' };
   const TITLES = {
-    Main: 'SQL Visual Studio · SQL Visual Explainer — see every step of your SQL query',
+    Main: 'SQL Visual Studio · SQL Visual Explainer: See How SQL Runs',
     Learn: 'Learn SQL in 51 lessons · SQL Visual Studio (SQL Visual Explainer)',
     Practice: '260 SQL practice challenges · SQL Visual Studio (SQL Visual Explainer)',
     Build: 'Visual SQL query builder · SQL Visual Studio (SQL Visual Explainer)',
