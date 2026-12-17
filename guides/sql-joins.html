@@ -37,7 +37,7 @@
 <div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">SQL JOINs</span></nav>
 <article id="main">
-<header class="page-head"><p class="kicker">SQL guide 3 of 6</p><h1>SQL JOINs explained: INNER JOIN and LEFT JOIN with examples</h1>
+<header class="page-head"><p class="kicker">SQL guide 3 of 14</p><h1>SQL JOINs explained: INNER JOIN and LEFT JOIN with examples</h1>
 <p class="lede">Real data is split across tables so that nothing is stored twice. A <strong>join</strong> puts the pieces back together for one query. Once joins make sense, most of SQL does.</p>
 <p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#why-we-need-joins">Why we need joins</a></li><li><a href="#inner-join-only-the-rows-that-match">INNER JOIN: only the rows that match</a></li><li><a href="#left-join-keep-everything-from-the-left-table">LEFT JOIN: keep everything from the left table</a></li><li><a href="#finding-rows-with-no-match">Finding rows with no match</a></li><li><a href="#the-mistake-that-quietly-turns-a-left-join-into-an-inner-join">The mistake that quietly turns a LEFT JOIN into an INNER JOIN</a></li><li><a href="#which-join-should-i-use">Which join should I use?</a></li><li><a href="#other-things-to-watch-for">Other things to watch for</a></li></ol></nav>
@@ -71,7 +71,7 @@
 <span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
   <span class="k">ON</span> o.customer_id = c.customer_id
 <span class="k">WHERE</span> o.order_id <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Eli</td></tr></tbody></table></div></div>
-<p>We test a column that can never be empty for a real order (its primary key), so <code>NULL</code> can only mean &quot;no match&quot;.</p>
+<p>We test a column that can never be empty for a real order (its primary key), so <code>NULL</code> can only mean &quot;no match&quot;. The same question can also be asked with <code>NOT EXISTS</code> (<a href="/guides/sql-subqueries">subqueries</a>) or <code>EXCEPT</code> (<a href="/guides/sql-union-intersect-except">set operations</a>).</p>
 <h2 id="the-mistake-that-quietly-turns-a-left-join-into-an-inner-join">The mistake that quietly turns a LEFT JOIN into an INNER JOIN</h2>
 <p>Suppose you want every customer, with only their <strong>paid</strong> orders. It is tempting to filter in <code>WHERE</code>:</p>
 <div class="sqlbox"><div class="cap">Filter in WHERE: customers without a paid order vanish</div><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id

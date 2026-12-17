@@ -20,7 +20,7 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
 
 ![Challenges & Bug Hunts with ER Diagram](docs/preview-challenges.png)
 
-- **Beginner guides** (`guides/`, generated): six plain-English SQL guides (what SQL is, SELECT and WHERE, JOINs, GROUP BY, NULL, order of execution), plus About, Contact, Privacy and Terms pages. Every example is run on SQLite while building, so the shown results are real.
+- **Beginner guides** (`guides/`, generated): 14 plain-English SQL guides (what SQL is, SELECT and WHERE, JOINs, GROUP BY, NULL, order of execution, window functions, CTEs, subqueries, date functions, CASE, UNION / INTERSECT / EXCEPT, the history of SQL and installing SQLite), plus About, Contact, Privacy and Terms pages. Every example is run on SQLite while building, so the shown results are real.
 - **SQL Interview Practice** (`interview.html`)
   - **48 interview questions** across 10 topics, each answered as notes you can zoom from a one-line answer to the full detail: key points, verified example queries with their output, traps and follow-up questions.
   - A **mock Interview room** where the notes double as a scoring checklist (or self-check mode that spots the points you typed), and a **Feedback** report you can copy or share as a code.

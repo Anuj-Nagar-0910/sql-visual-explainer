@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install SQLite and Practise SQL Locally · SQL Visual Studio</title>
+<meta name="description" content="Get SQLite on Windows, macOS or Linux, open a database file, run your first query, import a CSV file, and try DB Browser for SQLite, a point-and-click tool.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/install-sqlite">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/install-sqlite">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="Install SQLite and Practise SQL Locally · SQL Visual Studio">
+<meta property="og:description" content="Get SQLite on Windows, macOS or Linux, open a database file, run your first query, import a CSV file, and try DB Browser for SQLite, a point-and-click tool.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Install SQLite and practise SQL on your own computer","description":"Get SQLite on Windows, macOS or Linux, open a database file, run your first query, import a CSV file, and try DB Browser for SQLite, a point-and-click tool.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/install-sqlite","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Install SQLite","item":"https://sqlvisualstudio.com/guides/install-sqlite"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Install SQLite</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 14 of 14</p><h1>Install SQLite and practise SQL on your own computer</h1>
+<p class="lede">You never need to install anything to use SQL Visual Studio: a real SQLite database already runs in your browser. But sooner or later you may want a database of your own, on your own computer. SQLite is the easiest place to start. There is no server to set up, no account and no password. A whole database is one ordinary file.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>6 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#why-install-sqlite-at-all">Why install SQLite at all?</a></li><li><a href="#step-1-get-the-sqlite3-program">Step 1: get the sqlite3 program</a></li><li><a href="#step-2-open-or-create-a-database-file">Step 2: open or create a database file</a></li><li><a href="#step-3-your-first-table-and-query">Step 3: your first table and query</a></li><li><a href="#step-4-import-a-csv-file">Step 4: import a CSV file</a></li><li><a href="#step-5-optional-a-point-and-click-tool">Step 5 (optional): a point-and-click tool</a></li><li><a href="#sqlite-next-to-other-databases">SQLite next to other databases</a></li><li><a href="#common-mistakes-when-starting-out">Common mistakes when starting out</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="why-install-sqlite-at-all">Why install SQLite at all?</h2>
+<ul><li>To keep your own data in a file that stays on your computer.</li><li>To learn the command-line tool that many real projects use.</li><li>To use the same database from your own programs. Python, for example, includes a <code>sqlite3</code> module in its standard library.</li><li>To keep practising when you are offline.</li></ul>
+<p>If none of that matters yet, keep practising in the browser. Everything you learn carries over, because it is the same SQLite engine.</p>
+<h2 id="step-1-get-the-sqlite3-program">Step 1: get the sqlite3 program</h2>
+<h3>Windows</h3>
+<ol><li>Open the official download page, <a href="https://www.sqlite.org/download.html">sqlite.org/download.html</a>.</li><li>In the Windows section, download the zip file whose name starts with <code>sqlite-tools-win-x64</code>. It contains the command-line program, <code>sqlite3.exe</code>.</li><li>Unzip it into a folder you can find again, such as <code>C:\sqlite</code>.</li><li>Open that folder in File Explorer, click the address bar, type <code>cmd</code> and press Enter. A Command Prompt window opens in that folder.</li></ol>
+<div class="note"><b>Note</b><p>You can also double-click <code>sqlite3.exe</code>. The SQLite documentation explains that it then uses a temporary in-memory database, which is deleted when you close the window. That is fine for a quick experiment, but nothing is saved until you open a file, as in step 2.</p></div>
+<h3>macOS</h3>
+<p>macOS already includes <code>sqlite3</code>. Open <strong>Terminal</strong> and type <code>sqlite3 -version</code>. If it prints a version number, you are ready. The built-in copy may be older than the newest release, which is fine for learning.</p>
+<h3>Linux</h3>
+<p>Most distributions have a package. On Debian or Ubuntu, run <code>sudo apt install sqlite3</code>. Then check it with <code>sqlite3 -version</code>.</p>
+<h2 id="step-2-open-or-create-a-database-file">Step 2: open or create a database file</h2>
+<p>In the terminal, type <code>sqlite3</code> followed by a file name. If the file does not exist yet, SQLite creates it for you:</p>
+<div class="sqlbox"><pre><code class="nohl">sqlite3 shop.db</code></pre></div>
+<p>The prompt changes to <code>sqlite&gt;</code>. You can now type SQL statements, each ending with a semicolon, or <strong>dot commands</strong>. Dot commands start with a full stop, control the program itself, and do not need a semicolon. These are the ones you will use most:</p>
+<table class="plain"><thead><tr><th>Dot command</th><th>What it does</th></tr></thead><tbody><tr><td><code>.help</code></td><td>Lists every dot command</td></tr><tr><td><code>.tables</code></td><td>Lists the tables in the database</td></tr><tr><td><code>.schema customers</code></td><td>Shows the <code>CREATE TABLE</code> statement for a table</td></tr><tr><td><code>.headers on</code></td><td>Shows column names above results</td></tr><tr><td><code>.mode column</code></td><td>Lines results up in neat columns</td></tr><tr><td><code>.open other.db</code></td><td>Opens a different database file</td></tr><tr><td><code>.import --csv file.csv name</code></td><td>Loads a CSV file into a table</td></tr><tr><td><code>.quit</code></td><td>Leaves SQLite</td></tr></tbody></table>
+<h2 id="step-3-your-first-table-and-query">Step 3: your first table and query</h2>
+<p>Type these lines at the <code>sqlite&gt;</code> prompt. They create the same <code>customers</code> table used in all our guides:</p>
+<div class="sqlbox"><pre><code class="nohl">.headers <span class="k">on</span>
+.mode column
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">customers</span> (customer_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>, name TEXT <span class="k">NOT</span> <span class="k">NULL</span>, city TEXT, email TEXT);
+<span class="k">INSERT</span> <span class="k">INTO</span> customers <span class="f">VALUES</span>
+ (<span class="n">1</span>,<span class="s">'Asha'</span>,<span class="s">'Delhi'</span>,<span class="s">'asha@example.com'</span>),
+ (<span class="n">2</span>,<span class="s">'Ben'</span>,<span class="s">'Leeds'</span>,<span class="s">'ben@example.com'</span>),
+ (<span class="n">3</span>,<span class="s">'Chen'</span>,<span class="s">'Austin'</span>,<span class="k">NULL</span>),
+ (<span class="n">4</span>,<span class="s">'Dara'</span>,<span class="s">'Delhi'</span>,<span class="s">'dara@example.com'</span>),
+ (<span class="n">5</span>,<span class="s">'Eli'</span>,<span class="k">NULL</span>,<span class="k">NULL</span>);</code></pre></div>
+<p>Now ask it a question. You should see the same two rows that appear here:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, city
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> city = <span class="s">'Delhi'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th>city</th></tr></thead><tbody><tr><td>Asha</td><td>Delhi</td></tr><tr><td>Dara</td><td>Delhi</td></tr></tbody></table></div></div>
+<p>The table is saved in <code>shop.db</code> straight away. Type <code>.quit</code>, start <code>sqlite3 shop.db</code> again, and <code>.tables</code> still lists <code>customers</code>. If filtering is new to you, read <a href="/guides/sql-select-where">SELECT and WHERE</a> next.</p>
+<h2 id="step-4-import-a-csv-file">Step 4: import a CSV file</h2>
+<p>SQL Visual Studio has a sample file of 60 made-up orders. <a href="/examples/sample-sales.csv">Download sample-sales.csv</a> and save it in the same folder as <code>shop.db</code>. Then, at the <code>sqlite&gt;</code> prompt:</p>
+<div class="sqlbox"><pre><code class="nohl">.import <span class="c">--csv sample-sales.csv sales</span>
+.tables</code></pre></div>
+<p>Because there was no table called <code>sales</code> yet, SQLite created one and used the first line of the file for the column names. Check that every row arrived:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> sales;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">orders</th></tr></thead><tbody><tr><td class="num">60</td></tr></tbody></table></div></div>
+<h3>The catch: every column arrives as text</h3>
+<p>The import does not guess what kind of data each column holds. Every value is stored as text, and text sorts character by character. Ask for the three most expensive items and see what happens:</p>
+<div class="sqlbox"><div class="cap">Sorted as text: wrong</div><pre><code class="nohl"><span class="k">SELECT</span> product, unit_price
+<span class="k">FROM</span> sales
+<span class="k">ORDER</span> <span class="k">BY</span> unit_price <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">3</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>product</th><th>unit_price</th></tr></thead><tbody><tr><td>Office Chair</td><td>8659.46</td></tr><tr><td>Office Chair</td><td>8631.55</td></tr><tr><td>Office Chair</td><td>8298.71</td></tr></tbody></table></div></div>
+<p>Those are not the most expensive items. The monitors cost over 11,000, but as text &quot;11342.64&quot; starts with &quot;1&quot;, and &quot;1&quot; sorts below &quot;8&quot;. Convert the text to a number with <code>CAST</code> and the answer is right:</p>
+<div class="sqlbox"><div class="cap">Sorted as numbers: right</div><pre><code class="nohl"><span class="k">SELECT</span> product, unit_price
+<span class="k">FROM</span> sales
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="f">CAST</span>(unit_price <span class="k">AS</span> REAL) <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">3</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>product</th><th>unit_price</th></tr></thead><tbody><tr><td>Monitor 24in</td><td>11342.64</td></tr><tr><td>Monitor 24in</td><td>11190.88</td></tr><tr><td>Monitor 24in</td><td>10642.28</td></tr></tbody></table></div></div>
+<p>With the conversion in place, the data is ready for real questions. Here is the revenue for each region:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> region,
+       <span class="f">COUNT</span>(*) <span class="k">AS</span> orders,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(<span class="f">CAST</span>(quantity <span class="k">AS</span> INTEGER) * <span class="f">CAST</span>(unit_price <span class="k">AS</span> REAL)), <span class="n">2</span>) <span class="k">AS</span> revenue
+<span class="k">FROM</span> sales
+<span class="k">GROUP</span> <span class="k">BY</span> region
+<span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>region</th><th class="num">orders</th><th class="num">revenue</th></tr></thead><tbody><tr><td>North</td><td class="num">19</td><td class="num">95685.74</td></tr><tr><td>West</td><td class="num">16</td><td class="num">46753.33</td></tr><tr><td>South</td><td class="num">14</td><td class="num">36678.2</td></tr><tr><td>East</td><td class="num">9</td><td class="num">23499.2</td></tr><tr><td></td><td class="num">2</td><td class="num">6444.93</td></tr></tbody></table></div></div>
+<p>Four regions were expected, but there is a fifth row with a blank name. Two orders in the file (1017 and 1044) have nothing in the region column. A CSV file has no way to say <code>NULL</code>, so the import stored empty text instead. <code>NULLIF(region, '')</code> turns empty text into a real <code>NULL</code>, and <a href="/guides/sql-null">COALESCE</a> then gives it a label:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COALESCE</span>(<span class="f">NULLIF</span>(region, <span class="s">''</span>), <span class="s">'unknown'</span>) <span class="k">AS</span> region,
+       <span class="f">COUNT</span>(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> sales
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">1</span>
+<span class="k">ORDER</span> <span class="k">BY</span> orders <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>region</th><th class="num">orders</th></tr></thead><tbody><tr><td>North</td><td class="num">19</td></tr><tr><td>West</td><td class="num">16</td></tr><tr><td>South</td><td class="num">14</td></tr><tr><td>East</td><td class="num">9</td></tr><tr><td>unknown</td><td class="num">2</td></tr></tbody></table></div></div>
+<p>Real data is rarely perfectly clean, and imported files are where the gaps show up first. It is worth checking each column for blanks before you trust a total.</p>
+<p>The long-term fix is to create the table yourself, with the right types, before importing. When the table already exists, SQLite treats every line of the file as data, including the heading line, so tell it to skip that line:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">sales</span> (
+  order_id INTEGER, order_date TEXT, customer TEXT, region TEXT, city TEXT,
+  product TEXT, category TEXT, quantity INTEGER, unit_price REAL,
+  discount REAL, payment_method TEXT, status TEXT
+);
+.import <span class="c">--csv --skip 1 sample-sales.csv sales</span></code></pre></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="step-5-optional-a-point-and-click-tool">Step 5 (optional): a point-and-click tool</h2>
+<p><strong>DB Browser for SQLite</strong> is a free program that opens SQLite files in a window. You can browse tables like a spreadsheet and run SQL in a separate tab. It is a separate project, not part of SQLite. Download it from its official page, <a href="https://sqlitebrowser.org/dl/">sqlitebrowser.org/dl</a>, which has versions for Windows, macOS and Linux, then open the <code>shop.db</code> file you made above.</p>
+<p>Graphical tools are comfortable, but it is worth knowing the command line too. It is the same everywhere, it is easy to script, and every answer you find online about SQLite will assume it.</p>
+<h2 id="sqlite-next-to-other-databases">SQLite next to other databases</h2>
+<p>SQLite is a library that reads and writes a file. PostgreSQL, MySQL and SQL Server are servers: programs that run all the time, accept connections from many users, and need an account and password. That makes them a bigger first step. The SQL you write is mostly the same, and our guides point out the differences. <a href="/guides/history-of-sql">Where did SQL come from?</a> lists the official download page for each.</p>
+<h2 id="common-mistakes-when-starting-out">Common mistakes when starting out</h2>
+<ul><li><strong>Typing SQL at the wrong prompt.</strong> SQL goes after <code>sqlite&gt;</code>, not at the normal Command Prompt or Terminal prompt.</li><li><strong>Forgetting the semicolon.</strong> Without it, SQLite waits for more and shows a continuation prompt, <code>...&gt;</code>. Type <code>;</code> and press Enter.</li><li>**Losing your work after double-clicking <code>sqlite3.exe</code>.** That starts a temporary database. Run <code>.open shop.db</code> before creating tables.</li><li><strong>Running the import from the wrong folder.</strong> <code>.import</code> looks for the file in the folder where you started <code>sqlite3</code>. Start it in the folder that holds the CSV, or give the full path.</li><li><strong>Trusting imported numbers.</strong> They arrive as text. Use <code>CAST</code>, or create the table with types before importing.</li><li><strong>Downloading from an unofficial site.</strong> Get SQLite from sqlite.org and DB Browser for SQLite from sqlitebrowser.org.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Is SQLite free?</h3><p>Yes. Its code is in the public domain, so it is free for any use, personal or commercial.</p><h3>Does SQLite need a server?</h3><p>No. It is a library that reads and writes an ordinary file. There is nothing to start or stop, and no user name or password.</p><h3>Is the SQLite on my computer the same as the one in SQL Visual Studio?</h3><p>Yes, it is the same engine. SQL Visual Studio (SQL Visual Explainer) runs SQLite built for the browser, so queries that work here work in the sqlite3 program too, as long as both versions support the features you use.</p><h3>Where is my database stored?</h3><p>In the file you named, in the folder where you started <code>sqlite3</code>. You can copy or back it up like any other file.</p><h3>How do I see which version I have?</h3><p>Run <code>sqlite3 -version</code> in the terminal, or <code>SELECT sqlite_version();</code> at the <code>sqlite&gt;</code> prompt.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Or load your CSV right here</h2><p>Not ready to install anything? The <strong>Data</strong> screen in SQL Visual Studio loads your own CSV, SQL or SQLite file straight into the browser. The file never leaves your computer.</p><a class="btn" href="/#/data">Open Data</a><a class="btn ghost" href="/#/practice">Open Practice</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/what-is-sql"><b>What is SQL?</b><span>Tables, rows, columns and your very first query.</span></a><a class="card" href="/guides/sql-select-where"><b>SELECT and WHERE</b><span>Choose columns, filter rows, sort and limit results.</span></a><a class="card" href="/guides/history-of-sql"><b>History of SQL</b><span>From a 1970 research paper to the databases you use today.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

@@ -186,7 +186,7 @@ for (const g of GUIDES) {
     '<h2 id="practice">Then practise</h2><p>Reading only gets you so far. These parts of SQL Visual Studio (SQL Visual Explainer) let you run what you learned:</p>\n' +
     '<ul><li><a href="/#/visualize">Visualize</a> replays a query step by step in the order the database runs it.</li><li><a href="/#/learn">Learn</a> has 51 short lessons with live examples.</li><li><a href="/#/practice">Practice</a> has 260 graded challenges across five sample databases.</li><li><a href="/interview">Interview</a> has 48 common SQL interview questions with model answers.</li><li><a href="/#/data">Data</a> lets you load your own CSV file and ask questions of it.</li></ul>\n' +
     '<p class="meta"><span>Written by ' + AUTHOR + '</span><span>Updated ' + BUILT + '</span></p>\n</article>';
-  const desc = 'Free beginner SQL guides: what SQL is, SELECT and WHERE, JOINs, GROUP BY, NULL and the order SQL runs your query. Real examples with real output.';
+  const desc = 'Free beginner SQL guides: SELECT, JOINs, GROUP BY, NULL, window functions, CTEs, subqueries, dates, CASE and more. Every example shows its real output.';
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'SQL guides for beginners', description: desc, url: SITE + '/guides/', publisher: pubLd, hasPart: GUIDES.map(g => ({ '@type': 'Article', headline: g.h1, url: SITE + '/guides/' + g.slug })) }, crumbLd([['Home', '/'], ['Guides', '/guides/']])];
   fs.writeFileSync(path.join(ROOT, 'guides', 'index.html'), shell({ url: '/guides/', title: 'SQL Guides for Beginners · SQL Visual Studio', desc, body, ld }));
   urls.splice(1, 0, { loc: '/guides/', mod: BUILT, pri: '0.9', freq: 'weekly' });

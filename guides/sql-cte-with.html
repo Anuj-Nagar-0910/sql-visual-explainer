@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL CTEs Explained: How to Use WITH · SQL Visual Studio</title>
+<meta name="description" content="A CTE names one step of a query with WITH, so long queries read top to bottom. Learn chained CTEs, recursive queries, org charts and the common mistakes.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-cte-with">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-cte-with">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL CTEs Explained: How to Use WITH · SQL Visual Studio">
+<meta property="og:description" content="A CTE names one step of a query with WITH, so long queries read top to bottom. Learn chained CTEs, recursive queries, org charts and the common mistakes.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL CTEs explained: write readable queries with WITH","description":"A CTE names one step of a query with WITH, so long queries read top to bottom. Learn chained CTEs, recursive queries, org charts and the common mistakes.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-cte-with","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"CTEs (WITH)","item":"https://sqlvisualstudio.com/guides/sql-cte-with"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">CTEs (WITH)</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 8 of 14</p><h1>SQL CTEs explained: write readable queries with WITH</h1>
+<p class="lede">Long queries tend to grow inwards: a query inside a query inside a query, read from the middle out. A <strong>common table expression</strong>, or <strong>CTE</strong>, lets you pull each step out, give it a name, and write the steps from top to bottom, like a recipe.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>8 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#what-a-cte-is">What a CTE is</a></li><li><a href="#why-bother-the-same-query-without-a-cte">Why bother? The same query without a CTE</a></li><li><a href="#several-ctes-in-a-row">Several CTEs in a row</a></li><li><a href="#cte-subquery-or-view">CTE, subquery or view?</a></li><li><a href="#recursive-ctes-a-query-that-uses-its-own-result">Recursive CTEs: a query that uses its own result</a></li><li><a href="#recursive-when-you-need-the-word">RECURSIVE: when you need the word</a></li><li><a href="#common-mistakes-with-ctes">Common mistakes with CTEs</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="what-a-cte-is">What a CTE is</h2>
+<p>A CTE is a <strong>named, temporary result</strong> that you define at the top of a query with the word <code>WITH</code>. The rest of the query can then use that name as if it were a table. Here the name is <code>paid</code>, and it holds the total of each customer's paid orders:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> paid <span class="f">AS</span> (
+  <span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> total
+  <span class="k">FROM</span> orders
+  <span class="k">WHERE</span> status = <span class="s">'paid'</span>
+  <span class="k">GROUP</span> <span class="k">BY</span> customer_id
+)
+<span class="k">SELECT</span> c.name, p.total
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> paid <span class="k">AS</span> p <span class="k">ON</span> p.customer_id = c.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> p.total <span class="k">DESC</span>, c.name;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">95</td></tr></tbody></table></div></div>
+<p>Read it in two parts. The query in brackets after <code>WITH paid AS</code> is an ordinary query. It runs, and its result gets the name <code>paid</code>. The main query underneath joins <code>customers</code> to <code>paid</code> exactly as it would join a real table. Ben shows 95, because Ben's refunded order of 45.5 is not paid and the CTE filtered it out.</p>
+<div class="note"><b>Note</b><p>A CTE exists only while this one statement runs. Nothing is saved in the database, and the next query you run cannot see <code>paid</code>.</p></div>
+<h2 id="why-bother-the-same-query-without-a-cte">Why bother? The same query without a CTE</h2>
+<p>Now a harder question: which customers have paid more than the average customer? Without a CTE, the &quot;paid totals&quot; query has to be written out twice, once to show the totals and once again inside the average:</p>
+<div class="sqlbox"><div class="cap">Nested version: read it from the middle out</div><pre><code class="nohl"><span class="k">SELECT</span> c.name, t.total
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="f">JOIN</span> (<span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> total
+      <span class="k">FROM</span> orders
+      <span class="k">WHERE</span> status = <span class="s">'paid'</span>
+      <span class="k">GROUP</span> <span class="k">BY</span> customer_id) <span class="k">AS</span> t
+  <span class="k">ON</span> t.customer_id = c.customer_id
+<span class="k">WHERE</span> t.total &gt; (
+  <span class="k">SELECT</span> <span class="f">AVG</span>(total)
+  <span class="f">FROM</span> (<span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> total
+        <span class="k">FROM</span> orders
+        <span class="k">WHERE</span> status = <span class="s">'paid'</span>
+        <span class="k">GROUP</span> <span class="k">BY</span> customer_id) <span class="k">AS</span> t2
+)
+<span class="k">ORDER</span> <span class="k">BY</span> c.name;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">200</td></tr></tbody></table></div></div>
+<p>It works, but it is hard to read and easy to break. If the rule for &quot;paid&quot; ever changes, you have to remember to change it in two places. With a CTE, the totals are worked out once, named once, and used twice:</p>
+<div class="sqlbox"><div class="cap">CTE version: read it from top to bottom</div><pre><code class="nohl"><span class="k">WITH</span> paid <span class="f">AS</span> (
+  <span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> total
+  <span class="k">FROM</span> orders
+  <span class="k">WHERE</span> status = <span class="s">'paid'</span>
+  <span class="k">GROUP</span> <span class="k">BY</span> customer_id
+)
+<span class="k">SELECT</span> c.name, p.total
+<span class="k">FROM</span> paid <span class="k">AS</span> p
+<span class="k">JOIN</span> customers <span class="k">AS</span> c <span class="k">ON</span> c.customer_id = p.customer_id
+<span class="k">WHERE</span> p.total &gt; (<span class="k">SELECT</span> <span class="f">AVG</span>(total) <span class="k">FROM</span> paid)
+<span class="k">ORDER</span> <span class="k">BY</span> c.name;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">200</td></tr></tbody></table></div></div>
+<p>Same answer: the average paid total is 165, and Asha and Chen are above it with 200 each. But now each idea has its own name. That is the real point of a CTE. It is <strong>a way to make a query readable</strong>, not a way to make it faster.</p>
+<h2 id="several-ctes-in-a-row">Several CTEs in a row</h2>
+<p>You can define more than one CTE. Write <code>WITH</code> once and separate the CTEs with commas. Each one can use the ones above it, so a long question becomes a short list of steps. This query has three: total paid revenue per month, put the month before beside each month, then work out the change.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> monthly <span class="f">AS</span> (
+  <span class="k">SELECT</span> <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, order_date) <span class="k">AS</span> month,
+         <span class="f">SUM</span>(amount) <span class="k">AS</span> revenue
+  <span class="k">FROM</span> orders
+  <span class="k">WHERE</span> status = <span class="s">'paid'</span>
+  <span class="k">GROUP</span> <span class="k">BY</span> month
+),
+compared <span class="f">AS</span> (
+  <span class="k">SELECT</span> month, revenue,
+         <span class="f">LAG</span>(revenue) <span class="f">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> month) <span class="k">AS</span> previous
+  <span class="k">FROM</span> monthly
+)
+<span class="k">SELECT</span> month, revenue, previous,
+       revenue - previous <span class="k">AS</span> change
+<span class="k">FROM</span> compared
+<span class="k">ORDER</span> <span class="k">BY</span> month;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>month</th><th class="num">revenue</th><th class="num">previous</th><th class="num">change</th></tr></thead><tbody><tr><td>2026-01</td><td class="num">120</td><td class="nul">NULL</td><td class="nul">NULL</td></tr><tr><td>2026-02</td><td class="num">80</td><td class="num">120</td><td class="num">-40</td></tr><tr><td>2026-03</td><td class="num">295</td><td class="num">80</td><td class="num">215</td></tr></tbody></table></div></div>
+<p>Read each step on its own. <code>monthly</code> groups the paid orders by month (<code>strftime</code> is explained in the <a href="/guides/sql-date-functions">date functions guide</a>). <code>compared</code> uses <code>LAG</code> from the <a href="/guides/sql-window-functions">window functions guide</a> to fetch the month before. The final <code>SELECT</code> only has to subtract. March was the best month, 215 up on February.</p>
+<div class="tip"><b>Debug one step at a time</b><p>When a long query gives a strange answer, change the final line to <code>SELECT * FROM monthly</code>, or whichever step you doubt, and look at what that step really produces. Named steps make this easy. Nested brackets make it painful.</p></div>
+<h2 id="cte-subquery-or-view">CTE, subquery or view?</h2>
+<p>All three let one query use the result of another. The difference is mostly where the query is written and how long it lasts:</p>
+<table class="plain"><thead><tr><th></th><th>Where it is written</th><th>How long it lasts</th><th>Best for</th></tr></thead><tbody><tr><td>CTE (<code>WITH</code>)</td><td>At the top of the query</td><td>One statement</td><td>Breaking a long query into named steps, or using the same result twice</td></tr><tr><td>Subquery</td><td>Inside the query, in brackets</td><td>One statement</td><td>A small one-off piece, such as <code>WHERE amount &gt; (SELECT AVG(amount) FROM orders)</code></td></tr><tr><td>View (<code>CREATE VIEW</code>)</td><td>Saved in the database</td><td>Until someone drops it</td><td>A query that many reports or many people need again and again</td></tr></tbody></table>
+<p>There is no wrong choice. A short subquery is often clearer than a CTE. Once a query has more than one level of brackets, a CTE usually reads better. The <a href="/guides/sql-subqueries">subqueries guide</a> covers the other side.</p>
+<div class="note"><b>Are CTEs faster?</b><p>Usually not, and usually not slower either. Some databases fold a CTE into the main query, and some work it out once and reuse the result. PostgreSQL, for example, always did the second before version 12, and since then folds simple CTEs into the main query. Choose a CTE because it makes the query easier to read.</p></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="recursive-ctes-a-query-that-uses-its-own-result">Recursive CTEs: a query that uses its own result</h2>
+<p>A <strong>recursive</strong> CTE refers to itself. That sounds strange, so start with the smallest possible example, counting from 1 to 5:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> RECURSIVE <span class="f">n</span>(x) <span class="f">AS</span> (
+  <span class="k">SELECT</span> <span class="n">1</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> x + <span class="n">1</span> <span class="k">FROM</span> n <span class="k">WHERE</span> x &lt; <span class="n">5</span>
+)
+<span class="k">SELECT</span> x <span class="k">FROM</span> n;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th class="num">x</th></tr></thead><tbody><tr><td class="num">1</td></tr><tr><td class="num">2</td></tr><tr><td class="num">3</td></tr><tr><td class="num">4</td></tr><tr><td class="num">5</td></tr></tbody></table></div></div>
+<p>The <code>n(x)</code> after <code>WITH RECURSIVE</code> names the CTE <code>n</code> and its one column <code>x</code>. Inside, a recursive CTE always has two parts joined by <code>UNION ALL</code>:</p>
+<ol><li><strong>The starting row.</strong> <code>SELECT 1</code> makes the first row: 1.</li><li><strong>The repeating step.</strong> <code>SELECT x + 1 FROM n WHERE x &lt; 5</code> reads the rows made in the previous round and makes the next ones. Round one turns 1 into 2, round two turns 2 into 3, and so on.</li><li><strong>The stop.</strong> Once <code>x</code> reaches 5, <code>WHERE x &lt; 5</code> lets nothing through. No new rows appear, so the recursion ends.</li></ol>
+<p>Without that stop, the query would count for ever. Getting the stop right is the most important part of any recursive query.</p>
+<h3>Walking an org chart</h3>
+<p>Counting is a toy. The real use is data that points at itself, such as a tree. Here is a small, made-up <code>staff</code> table for the shop. Each person's <code>manager_id</code> points at another row of the same table:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> * <span class="k">FROM</span> staff;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">staff_id</th><th>name</th><th>role</th><th class="num">manager_id</th></tr></thead><tbody><tr><td class="num">1</td><td>Maya</td><td>Owner</td><td class="nul">NULL</td></tr><tr><td class="num">2</td><td>Ravi</td><td>Shop manager</td><td class="num">1</td></tr><tr><td class="num">3</td><td>Lena</td><td>Online lead</td><td class="num">1</td></tr><tr><td class="num">4</td><td>Tom</td><td>Sales assistant</td><td class="num">2</td></tr><tr><td class="num">5</td><td>Priya</td><td>Sales assistant</td><td class="num">2</td></tr><tr><td class="num">6</td><td>Sam</td><td>Web developer</td><td class="num">3</td></tr></tbody></table></div></div>
+<p>This query lists everyone under the owner, how many levels down they are, and the chain of managers above them:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> RECURSIVE chart <span class="f">AS</span> (
+  <span class="k">SELECT</span> staff_id, name, role, <span class="n">0</span> <span class="k">AS</span> level, name <span class="k">AS</span> chain
+  <span class="k">FROM</span> staff
+  <span class="k">WHERE</span> manager_id <span class="k">IS</span> <span class="k">NULL</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> s.staff_id, s.name, s.role, c.level + <span class="n">1</span>,
+         c.chain || <span class="s">' &gt; '</span> || s.name
+  <span class="k">FROM</span> staff <span class="k">AS</span> s
+  <span class="k">JOIN</span> chart <span class="k">AS</span> c <span class="k">ON</span> s.manager_id = c.staff_id
+)
+<span class="k">SELECT</span> level, name, role, chain
+<span class="k">FROM</span> chart
+<span class="k">ORDER</span> <span class="k">BY</span> chain;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">level</th><th>name</th><th>role</th><th>chain</th></tr></thead><tbody><tr><td class="num">0</td><td>Maya</td><td>Owner</td><td>Maya</td></tr><tr><td class="num">1</td><td>Lena</td><td>Online lead</td><td>Maya &gt; Lena</td></tr><tr><td class="num">2</td><td>Sam</td><td>Web developer</td><td>Maya &gt; Lena &gt; Sam</td></tr><tr><td class="num">1</td><td>Ravi</td><td>Shop manager</td><td>Maya &gt; Ravi</td></tr><tr><td class="num">2</td><td>Priya</td><td>Sales assistant</td><td>Maya &gt; Ravi &gt; Priya</td></tr><tr><td class="num">2</td><td>Tom</td><td>Sales assistant</td><td>Maya &gt; Ravi &gt; Tom</td></tr></tbody></table></div></div>
+<p>The starting row is the one person with no manager: Maya, at level 0. Each round then finds the people whose manager was found in the round before, adds 1 to the level, and adds their name to the chain. Round one finds Ravi and Lena. Round two finds Tom, Priya and Sam. Round three finds nobody, so the query stops by itself. Sorting by <code>chain</code> puts everyone straight after their manager, like an indented list.</p>
+<div class="note"><b>In other databases</b><p><code>||</code> joins text in SQLite, PostgreSQL and Oracle. In MySQL it means OR by default, so write <code>CONCAT(c.chain, ' &gt; ', s.name)</code> instead. <code>CONCAT</code> also works in PostgreSQL and SQL Server.</p><p>MySQL and SQL Server decide how long the <code>chain</code> text may be from the starting row, so a growing chain can be cut short or rejected. Widen it in the starting row: <code>CAST(name AS CHAR(200))</code> in MySQL, <code>CAST(name AS VARCHAR(200))</code> in SQL Server.</p></div>
+<h3>Filling the gaps: a row for every month</h3>
+<p>Another everyday use is to make a list your data does not have. The shop had no orders in April, so grouping orders by month simply leaves April out. A recursive CTE can make every month first, and a <code>LEFT JOIN</code> then fills in the counts:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> RECURSIVE <span class="f">months</span>(month_start) <span class="f">AS</span> (
+  <span class="k">SELECT</span> <span class="s">'2026-01-01'</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> <span class="f">date</span>(month_start, <span class="s">'+1 month'</span>)
+  <span class="k">FROM</span> months
+  <span class="k">WHERE</span> month_start &lt; <span class="s">'2026-04-01'</span>
+)
+<span class="k">SELECT</span> <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, m.month_start) <span class="k">AS</span> month,
+       <span class="f">COUNT</span>(o.order_id) <span class="k">AS</span> orders
+<span class="k">FROM</span> months <span class="k">AS</span> m
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, o.order_date) = <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, m.month_start)
+<span class="k">GROUP</span> <span class="k">BY</span> m.month_start
+<span class="k">ORDER</span> <span class="k">BY</span> m.month_start;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>month</th><th class="num">orders</th></tr></thead><tbody><tr><td>2026-01</td><td class="num">1</td></tr><tr><td>2026-02</td><td class="num">2</td></tr><tr><td>2026-03</td><td class="num">4</td></tr><tr><td>2026-04</td><td class="num">0</td></tr></tbody></table></div></div>
+<p>April now appears with 0 orders. That matters on a chart: a missing month makes it look as if nothing was recorded, when really the month was skipped. <code>date(month_start, '+1 month')</code> is how SQLite adds a month, and other databases spell it differently, as the <a href="/guides/sql-date-functions">date functions guide</a> shows. PostgreSQL also has a built-in <code>generate_series</code> function that makes lists like this without recursion.</p>
+<h2 id="recursive-when-you-need-the-word">RECURSIVE: when you need the word</h2>
+<p>The SQL standard says a recursive CTE must start with <code>WITH RECURSIVE</code>. Databases do not all agree, and they also differ in how they protect you from a query that never stops:</p>
+<table class="plain"><thead><tr><th>Database</th><th>WITH available from</th><th>The word RECURSIVE</th><th>Built-in limit on rounds</th></tr></thead><tbody><tr><td>SQLite</td><td>Version 3.8.3 (2014)</td><td>Allowed, but not required</td><td>None. Your stop condition must work. A <code>LIMIT</code> inside the CTE also stops it.</td></tr><tr><td>PostgreSQL</td><td>Version 8.4 (2009)</td><td>Required when a CTE refers to itself</td><td>None. Your stop condition must work.</td></tr><tr><td>MySQL</td><td>Version 8.0</td><td>Required when a CTE refers to itself</td><td>1,000 levels by default (<code>cte_max_recursion_depth</code>)</td></tr><tr><td>SQL Server</td><td>2005</td><td>Not used. Write plain <code>WITH</code>.</td><td>100 levels by default. Change it with <code>OPTION (MAXRECURSION n)</code>.</td></tr></tbody></table>
+<p>So the habit that travels best is: write <code>WITH RECURSIVE</code> for a recursive CTE everywhere except SQL Server, where you leave the word out.</p>
+<h2 id="common-mistakes-with-ctes">Common mistakes with CTEs</h2>
+<ul><li><strong>Expecting a CTE to last.</strong> It exists for one statement only. Run another query and the name is gone. If many queries need the same result, create a view.</li><li><strong>A semicolon after the CTE.</strong> The main query must follow the closing bracket directly. A semicolon there ends the statement before the main query starts.</li><li><strong>A comma after the last CTE.</strong> Commas go between CTEs, never between the last CTE and the main <code>SELECT</code>.</li><li>**Writing <code>WITH</code> once per CTE.** For several CTEs, write <code>WITH</code> only at the very start and separate them with commas.</li><li>**Forgetting <code>RECURSIVE</code> in PostgreSQL or MySQL.** The query fails because the CTE cannot see its own name. SQLite lets it pass, which hides the problem until you move the query.</li><li><strong>No way to stop.</strong> Make sure the repeating step eventually returns no rows. If the data might contain a loop, for example two people recorded as each other's manager, also stop at a maximum depth with a condition such as <code>WHERE c.level &lt; 10</code>.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What does CTE stand for?</h3><p>Common table expression. It is a named, temporary result defined with <code>WITH</code> at the start of a query.</p><h3>Is a CTE better than a subquery?</h3><p>Not better, but easier to read when a query has several steps or uses the same result twice. For a short one-off value, a subquery is fine. Speed is usually about the same.</p><h3>Is a CTE saved in the database?</h3><p>No. It disappears when the statement finishes. A view is the saved version of the same idea.</p><h3>Do I always need the word RECURSIVE?</h3><p>In PostgreSQL and MySQL, yes, for a CTE that refers to itself. SQLite accepts the query without it, and SQL Server does not use the word at all.</p><h3>When should I use a recursive CTE?</h3><p>When rows point at other rows in the same table, such as staff and managers, categories and sub-categories, or replies to replies. It is also handy for making lists your data lacks, such as every month in a range.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Build a query one step at a time</h2><p>Paste any query from this guide into <strong>Visualize</strong> to run it on a real SQLite database in your browser and step through it. Then try the <strong>Windows &amp; CTEs</strong> track in Practice, where each challenge checks your answer.</p><a class="btn" href="/#/visualize">Open Visualize</a><a class="btn ghost" href="/#/practice">Practise CTEs</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-subqueries"><b>Subqueries</b><span>A query inside a query: one value, a list, a table or a yes / no check.</span></a><a class="card" href="/guides/sql-window-functions"><b>Window functions</b><span>Keep every row and add totals, ranks and running sums beside it.</span></a><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

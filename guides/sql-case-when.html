@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL CASE WHEN Explained with Examples · SQL Visual Studio</title>
+<meta name="description" content="CASE is how SQL does if / else. Learn searched and simple CASE, how to sort values into buckets, conditional counts with SUM, custom sorting and the NULL traps.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-case-when">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-case-when">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL CASE WHEN Explained with Examples · SQL Visual Studio">
+<meta property="og:description" content="CASE is how SQL does if / else. Learn searched and simple CASE, how to sort values into buckets, conditional counts with SUM, custom sorting and the NULL traps.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL CASE WHEN explained: if / else logic inside a query","description":"CASE is how SQL does if / else. Learn searched and simple CASE, how to sort values into buckets, conditional counts with SUM, custom sorting and the NULL traps.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-case-when","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"CASE expressions","item":"https://sqlvisualstudio.com/guides/sql-case-when"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">CASE expressions</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 12 of 14</p><h1>SQL CASE WHEN explained: if / else logic inside a query</h1>
+<p class="lede">Spreadsheets have <code>IF</code>. Programming languages have <code>if</code> and <code>else</code>. SQL has <code>CASE</code>: an expression that checks conditions in order and returns the value for the first one that is true. It is how you add labels, sort values into buckets and count only the rows you care about.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>6 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#your-first-case">Your first CASE</a></li><li><a href="#the-first-true-when-wins">The first true WHEN wins</a></li><li><a href="#no-else-means-null">No ELSE means NULL</a></li><li><a href="#the-short-form-simple-case">The short form: simple CASE</a></li><li><a href="#sorting-values-into-buckets">Sorting values into buckets</a></li><li><a href="#counting-with-case-inside-sum">Counting with CASE inside SUM</a></li><li><a href="#choosing-your-own-sort-order">Choosing your own sort order</a></li><li><a href="#case-in-other-databases">CASE in other databases</a></li><li><a href="#common-mistakes-with-case">Common mistakes with CASE</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="your-first-case">Your first CASE</h2>
+<p>Label every order as small, medium or large, and say so when the amount is missing:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount,
+       <span class="k">CASE</span> <span class="k">WHEN</span> amount <span class="k">IS</span> <span class="k">NULL</span> <span class="k">THEN</span> <span class="s">'unknown'</span>
+            <span class="k">WHEN</span> amount &gt;= <span class="n">100</span>  <span class="k">THEN</span> <span class="s">'large'</span>
+            <span class="k">WHEN</span> amount &gt;= <span class="n">60</span>   <span class="k">THEN</span> <span class="s">'medium'</span>
+            <span class="k">ELSE</span> <span class="s">'small'</span>
+       <span class="k">END</span> <span class="k">AS</span> size
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th>size</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td><td>large</td></tr><tr><td class="num">102</td><td class="num">80</td><td>medium</td></tr><tr><td class="num">103</td><td class="num">45.5</td><td>small</td></tr><tr><td class="num">104</td><td class="num">200</td><td>large</td></tr><tr><td class="num">105</td><td class="num">60</td><td>medium</td></tr><tr><td class="num">106</td><td class="num">95</td><td>medium</td></tr><tr><td class="num">107</td><td class="nul">NULL</td><td>unknown</td></tr></tbody></table></div></div>
+<p>Read it like a list of questions, top to bottom. Is the amount missing? Then &quot;unknown&quot;. If not, is it 100 or more? Then &quot;large&quot;. If not, is it 60 or more? Then &quot;medium&quot;. If nothing matched, <code>ELSE</code> gives &quot;small&quot;. The whole thing, from <code>CASE</code> to <code>END</code>, is a single value, so it gets an alias like any other column.</p>
+<ul><li><code>CASE</code> starts the expression and <code>END</code> finishes it.</li><li>Each <code>WHEN condition THEN value</code> is one rule.</li><li><code>ELSE value</code> is the fallback when no rule matched. It is optional.</li></ul>
+<h2 id="the-first-true-when-wins">The first true WHEN wins</h2>
+<p>The database stops at the first <code>WHEN</code> that is true and ignores the rest. So the order of the rules matters. Here are the same rules in a careless order:</p>
+<div class="sqlbox"><div class="cap">Wrong order: nothing can ever be large</div><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount,
+       <span class="k">CASE</span> <span class="k">WHEN</span> amount &gt;= <span class="n">60</span>  <span class="k">THEN</span> <span class="s">'medium'</span>
+            <span class="k">WHEN</span> amount &gt;= <span class="n">100</span> <span class="k">THEN</span> <span class="s">'large'</span>
+            <span class="k">ELSE</span> <span class="s">'small'</span>
+       <span class="k">END</span> <span class="k">AS</span> size
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th>size</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td><td>medium</td></tr><tr><td class="num">102</td><td class="num">80</td><td>medium</td></tr><tr><td class="num">103</td><td class="num">45.5</td><td>small</td></tr><tr><td class="num">104</td><td class="num">200</td><td>medium</td></tr><tr><td class="num">105</td><td class="num">60</td><td>medium</td></tr><tr><td class="num">106</td><td class="num">95</td><td>medium</td></tr><tr><td class="num">107</td><td class="nul">NULL</td><td>small</td></tr></tbody></table></div></div>
+<p>Every amount of 100 or more is also 60 or more, so it stops at &quot;medium&quot; and never reaches the &quot;large&quot; rule. There is a second problem: order 107, with no amount, is now called &quot;small&quot;. Comparing <code>NULL</code> with anything is never true, so it fell straight through to <code>ELSE</code>. That is why the first query checked <code>IS NULL</code> before anything else.</p>
+<div class="tip"><b>Tip</b><p>Put the narrowest rule first, or write ranges that cannot overlap, such as <code>amount &gt;= 60 AND amount &lt; 100</code>. Then the order no longer matters.</p></div>
+<h2 id="no-else-means-null">No ELSE means NULL</h2>
+<p>If no <code>WHEN</code> is true and there is no <code>ELSE</code>, the result is <code>NULL</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status,
+       <span class="k">CASE</span> <span class="k">WHEN</span> status = <span class="s">'paid'</span> <span class="k">THEN</span> <span class="s">'counts as revenue'</span> <span class="k">END</span> <span class="k">AS</span> note
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th><th>note</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td><td>counts as revenue</td></tr><tr><td class="num">102</td><td>paid</td><td>counts as revenue</td></tr><tr><td class="num">103</td><td>refunded</td><td class="nul">NULL</td></tr><tr><td class="num">104</td><td>paid</td><td>counts as revenue</td></tr><tr><td class="num">105</td><td>pending</td><td class="nul">NULL</td></tr><tr><td class="num">106</td><td>paid</td><td>counts as revenue</td></tr><tr><td class="num">107</td><td>pending</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Sometimes that is exactly what you want. Often it is a surprise. Write an <code>ELSE</code> whenever an empty value would confuse the reader.</p>
+<h2 id="the-short-form-simple-case">The short form: simple CASE</h2>
+<p>When every rule compares the same column with a fixed value, you can write the column once, straight after <code>CASE</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status,
+       <span class="k">CASE</span> status
+         <span class="k">WHEN</span> <span class="s">'paid'</span>     <span class="k">THEN</span> <span class="s">'Money in'</span>
+         <span class="k">WHEN</span> <span class="s">'refunded'</span> <span class="k">THEN</span> <span class="s">'Money back'</span>
+         <span class="k">WHEN</span> <span class="s">'pending'</span>  <span class="k">THEN</span> <span class="s">'Waiting'</span>
+         <span class="k">ELSE</span> <span class="s">'Other'</span>
+       <span class="k">END</span> <span class="k">AS</span> label
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th><th>label</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td><td>Money in</td></tr><tr><td class="num">102</td><td>paid</td><td>Money in</td></tr><tr><td class="num">103</td><td>refunded</td><td>Money back</td></tr><tr><td class="num">104</td><td>paid</td><td>Money in</td></tr><tr><td class="num">105</td><td>pending</td><td>Waiting</td></tr><tr><td class="num">106</td><td>paid</td><td>Money in</td></tr><tr><td class="num">107</td><td>pending</td><td>Waiting</td></tr></tbody></table></div></div>
+<p>This is called a <strong>simple CASE</strong>. The longer form, with a full condition after each <code>WHEN</code>, is a <strong>searched CASE</strong>. The searched form can do everything the simple one can, plus ranges, <code>IS NULL</code> and conditions on several columns.</p>
+<div class="warn"><b>Simple CASE cannot find NULL</b><p>A simple CASE compares with <code>=</code>, and <code>NULL = NULL</code> is not true. So <code>CASE city WHEN NULL THEN 'no city' ...</code> never matches. Use the searched form instead:</p></div>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name,
+       <span class="k">CASE</span> city <span class="k">WHEN</span> <span class="k">NULL</span> <span class="k">THEN</span> <span class="s">'no city'</span> <span class="k">ELSE</span> city <span class="k">END</span>      <span class="k">AS</span> simple_form,
+       <span class="k">CASE</span> <span class="k">WHEN</span> city <span class="k">IS</span> <span class="k">NULL</span> <span class="k">THEN</span> <span class="s">'no city'</span> <span class="k">ELSE</span> city <span class="k">END</span> <span class="k">AS</span> searched_form
+<span class="k">FROM</span> customers
+<span class="k">ORDER</span> <span class="k">BY</span> customer_id;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>name</th><th>simple_form</th><th>searched_form</th></tr></thead><tbody><tr><td>Asha</td><td>Delhi</td><td>Delhi</td></tr><tr><td>Ben</td><td>Leeds</td><td>Leeds</td></tr><tr><td>Chen</td><td>Austin</td><td>Austin</td></tr><tr><td>Dara</td><td>Delhi</td><td>Delhi</td></tr><tr><td>Eli</td><td class="nul">NULL</td><td>no city</td></tr></tbody></table></div></div>
+<p>Look at Eli's row: the simple form missed the missing city, and the searched form caught it. For this particular job there is an even shorter way, <code>COALESCE(city, 'no city')</code>, explained in the <a href="/guides/sql-null">NULL guide</a>.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="sorting-values-into-buckets">Sorting values into buckets</h2>
+<p><code>CASE</code> is an expression, so you can group by it. Count the orders in each size bucket:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="k">CASE</span> <span class="k">WHEN</span> amount <span class="k">IS</span> <span class="k">NULL</span> <span class="k">THEN</span> <span class="s">'unknown'</span>
+            <span class="k">WHEN</span> amount &gt;= <span class="n">100</span>  <span class="k">THEN</span> <span class="s">'large'</span>
+            <span class="k">WHEN</span> amount &gt;= <span class="n">60</span>   <span class="k">THEN</span> <span class="s">'medium'</span>
+            <span class="k">ELSE</span> <span class="s">'small'</span>
+       <span class="k">END</span> <span class="k">AS</span> size,
+       <span class="f">COUNT</span>(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> size
+<span class="k">ORDER</span> <span class="k">BY</span> orders <span class="k">DESC</span>, size;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>size</th><th class="num">orders</th></tr></thead><tbody><tr><td>medium</td><td class="num">3</td></tr><tr><td>large</td><td class="num">2</td></tr><tr><td>small</td><td class="num">1</td></tr><tr><td>unknown</td><td class="num">1</td></tr></tbody></table></div></div>
+<p>Grouping by the alias <code>size</code> works in SQLite, PostgreSQL and MySQL. SQL Server does not allow a <code>SELECT</code> alias in <code>GROUP BY</code>, so there you repeat the whole <code>CASE</code> expression in the <code>GROUP BY</code>. The <a href="/guides/sql-order-of-execution">order of execution guide</a> explains why aliases are tricky.</p>
+<h2 id="counting-with-case-inside-sum">Counting with CASE inside SUM</h2>
+<p>This is the trick that makes <code>CASE</code> a favourite. Put it inside an aggregate and you can count or add up only some of the rows, several different ways at once:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> all_orders,
+       <span class="f">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> status = <span class="s">'paid'</span> <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>)          <span class="k">AS</span> paid_orders,
+       <span class="f">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> status = <span class="s">'paid'</span> <span class="k">THEN</span> amount <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>)     <span class="k">AS</span> paid_revenue,
+       <span class="f">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> status = <span class="s">'refunded'</span> <span class="k">THEN</span> amount <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> refunded
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">all_orders</th><th class="num">paid_orders</th><th class="num">paid_revenue</th><th class="num">refunded</th></tr></thead><tbody><tr><td class="num">7</td><td class="num">4</td><td class="num">495</td><td class="num">45.5</td></tr></tbody></table></div></div>
+<p>For each row, the <code>CASE</code> gives 1 or 0 (or the amount or 0), and <code>SUM</code> adds them up. Add <code>GROUP BY</code> and you get a small report with one row per customer:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name,
+       <span class="f">COUNT</span>(o.order_id) <span class="k">AS</span> orders,
+       <span class="f">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> o.status = <span class="s">'paid'</span>    <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> paid,
+       <span class="f">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> o.status = <span class="s">'pending'</span> <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> pending
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">GROUP</span> <span class="k">BY</span> c.customer_id, c.name
+<span class="k">ORDER</span> <span class="k">BY</span> c.customer_id;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>name</th><th class="num">orders</th><th class="num">paid</th><th class="num">pending</th></tr></thead><tbody><tr><td>Asha</td><td class="num">3</td><td class="num">2</td><td class="num">1</td></tr><tr><td>Ben</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td>Chen</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td>Dara</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td>Eli</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></div>
+<p>The statuses used to be values in rows. Now each one has its own column. This is often called a <strong>pivot</strong>. Eli has no orders at all, and the <code>LEFT JOIN</code> keeps Eli in the report with zeros. See <a href="/guides/sql-group-by-having">GROUP BY and HAVING</a> for more on grouping.</p>
+<div class="note"><b>Note</b><p>SQLite and PostgreSQL also accept <code>COUNT(*) FILTER (WHERE status = 'paid')</code>, which says the same thing more directly. The <code>CASE</code> version works in every database.</p></div>
+<h2 id="choosing-your-own-sort-order">Choosing your own sort order</h2>
+<p>A <code>CASE</code> in <code>ORDER BY</code> lets you sort by your own rules instead of alphabetically. Show pending orders first, because they need attention, then paid, then everything else:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, status, amount
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="k">CASE</span> status
+           <span class="k">WHEN</span> <span class="s">'pending'</span> <span class="k">THEN</span> <span class="n">1</span>
+           <span class="k">WHEN</span> <span class="s">'paid'</span>    <span class="k">THEN</span> <span class="n">2</span>
+           <span class="k">ELSE</span> <span class="n">3</span>
+         <span class="k">END</span>,
+         order_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">105</td><td>pending</td><td class="num">60</td></tr><tr><td class="num">107</td><td>pending</td><td class="nul">NULL</td></tr><tr><td class="num">101</td><td>paid</td><td class="num">120</td></tr><tr><td class="num">102</td><td>paid</td><td class="num">80</td></tr><tr><td class="num">104</td><td>paid</td><td class="num">200</td></tr><tr><td class="num">106</td><td>paid</td><td class="num">95</td></tr><tr><td class="num">103</td><td>refunded</td><td class="num">45.5</td></tr></tbody></table></div></div>
+<h2 id="case-in-other-databases">CASE in other databases</h2>
+<p><code>CASE</code> is part of the SQL standard and works the same way in SQLite, PostgreSQL, MySQL, SQL Server and Oracle. Some databases also have a shorter &quot;if&quot; function. These are handy, but they do not carry over from one database to another:</p>
+<table class="plain"><thead><tr><th>Database</th><th>Shorter form</th><th>Example</th></tr></thead><tbody><tr><td>SQLite</td><td><code>iif()</code>, from version 3.32.0</td><td><code>iif(amount &gt;= 100, 'large', 'small')</code></td></tr><tr><td>MySQL</td><td><code>IF()</code></td><td><code>IF(amount &gt;= 100, 'large', 'small')</code></td></tr><tr><td>SQL Server</td><td><code>IIF()</code></td><td><code>IIF(amount &gt;= 100, 'large', 'small')</code></td></tr><tr><td>PostgreSQL</td><td>None</td><td>Use <code>CASE</code></td></tr><tr><td>Oracle</td><td><code>DECODE()</code>, for simple equality checks only</td><td><code>DECODE(status, 'paid', 'Money in', 'Other')</code></td></tr></tbody></table>
+<p>If you learn only one, learn <code>CASE</code>.</p>
+<h2 id="common-mistakes-with-case">Common mistakes with CASE</h2>
+<ul><li>**Forgetting <code>END</code>.** Every <code>CASE</code> needs one, even a short one. It is the most common syntax error with <code>CASE</code>.</li><li><strong>Rules in the wrong order.</strong> The first true <code>WHEN</code> wins, so put narrow rules before broad ones.</li><li>**Forgetting <code>NULL</code>.** A <code>NULL</code> value fails every comparison and falls through to <code>ELSE</code>. Test <code>IS NULL</code> first if missing values need their own label.</li><li>**<code>WHEN NULL</code> in a simple CASE.** It never matches. Use the searched form with <code>IS NULL</code>.</li><li><strong>Mixing types in the results.</strong> Make every <code>THEN</code> and the <code>ELSE</code> return the same kind of value. SQLite mixes text and numbers without complaint, but PostgreSQL rejects the query, and SQL Server tries to convert everything to one type and can fail while the query runs.</li><li>**Forgetting that <code>CASE</code> returns a value, not an action.** It cannot run a different query or skip a row. To leave rows out, filter with <code>WHERE</code>.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Is there an IF statement in SQL?</h3><p>Inside a query, use <code>CASE</code>. Some databases add short forms (<code>iif</code> in SQLite, <code>IIF</code> in SQL Server, <code>IF</code> in MySQL), but <code>CASE</code> is the standard way to choose a value in a query.</p><h3>What is the difference between a simple CASE and a searched CASE?</h3><p>A simple CASE compares one value with a list of fixed values: <code>CASE status WHEN 'paid' THEN ...</code>. A searched CASE has a full condition after each <code>WHEN</code>: <code>CASE WHEN amount &gt;= 100 THEN ...</code>. The searched form is more flexible.</p><h3>Can I use CASE in WHERE, GROUP BY or ORDER BY?</h3><p>Yes. <code>CASE</code> is an expression, so it can go anywhere a value can, as the bucket and sorting examples above show.</p><h3>Does CASE stop at the first match?</h3><p>Yes. Once a <code>WHEN</code> is true, the later ones are not checked.</p><h3>What does CASE return when nothing matches?</h3><p>The <code>ELSE</code> value, or <code>NULL</code> if there is no <code>ELSE</code>.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Practise CASE on live data</h2><p>Paste any query from this guide into <strong>Visualize</strong> and change the rules to see how the labels move. The <strong>Expressions &amp; Types</strong> lessons in Learn cover <code>CASE</code> with more examples.</p><a class="btn" href="/#/visualize">Open Visualize</a><a class="btn ghost" href="/#/learn">Open Learn</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a><a class="card" href="/guides/sql-select-where"><b>SELECT and WHERE</b><span>Choose columns, filter rows, sort and limit results.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>
