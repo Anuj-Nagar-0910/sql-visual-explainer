@@ -37,7 +37,7 @@
 <div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Install SQLite</span></nav>
 <article id="main">
-<header class="page-head"><p class="kicker">SQL guide 14 of 14</p><h1>Install SQLite and practise SQL on your own computer</h1>
+<header class="page-head"><p class="kicker">SQL guide 14 of 24</p><h1>Install SQLite and practise SQL on your own computer</h1>
 <p class="lede">You never need to install anything to use SQL Visual Studio: a real SQLite database already runs in your browser. But sooner or later you may want a database of your own, on your own computer. SQLite is the easiest place to start. There is no server to set up, no account and no password. A whole database is one ordinary file.</p>
 <p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>6 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#why-install-sqlite-at-all">Why install SQLite at all?</a></li><li><a href="#step-1-get-the-sqlite3-program">Step 1: get the sqlite3 program</a></li><li><a href="#step-2-open-or-create-a-database-file">Step 2: open or create a database file</a></li><li><a href="#step-3-your-first-table-and-query">Step 3: your first table and query</a></li><li><a href="#step-4-import-a-csv-file">Step 4: import a CSV file</a></li><li><a href="#step-5-optional-a-point-and-click-tool">Step 5 (optional): a point-and-click tool</a></li><li><a href="#sqlite-next-to-other-databases">SQLite next to other databases</a></li><li><a href="#common-mistakes-when-starting-out">Common mistakes when starting out</a></li></ol></nav>
@@ -105,7 +105,7 @@
 <span class="k">FROM</span> sales
 <span class="k">GROUP</span> <span class="k">BY</span> <span class="n">1</span>
 <span class="k">ORDER</span> <span class="k">BY</span> orders <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>region</th><th class="num">orders</th></tr></thead><tbody><tr><td>North</td><td class="num">19</td></tr><tr><td>West</td><td class="num">16</td></tr><tr><td>South</td><td class="num">14</td></tr><tr><td>East</td><td class="num">9</td></tr><tr><td>unknown</td><td class="num">2</td></tr></tbody></table></div></div>
-<p>Real data is rarely perfectly clean, and imported files are where the gaps show up first. It is worth checking each column for blanks before you trust a total.</p>
+<p>Real data is rarely perfectly clean, and imported files are where the gaps show up first. It is worth checking each column for blanks before you trust a total. The <a href="/guides/sql-analyze-csv">CSV analysis guide</a> checks and cleans this same file step by step, then answers real questions with it.</p>
 <p>The long-term fix is to create the table yourself, with the right types, before importing. When the table already exists, SQLite treats every line of the file as data, including the heading line, so tell it to skip that line:</p>
 <div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">sales</span> (
   order_id INTEGER, order_date TEXT, customer TEXT, region TEXT, city TEXT,

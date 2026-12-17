@@ -37,7 +37,7 @@
 <div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">SELECT and WHERE</span></nav>
 <article id="main">
-<header class="page-head"><p class="kicker">SQL guide 2 of 14</p><h1>SQL SELECT and WHERE explained with examples</h1>
+<header class="page-head"><p class="kicker">SQL guide 2 of 24</p><h1>SQL SELECT and WHERE explained with examples</h1>
 <p class="lede"><code>SELECT</code> chooses which columns you see. <code>WHERE</code> chooses which rows you see. Almost every SQL query you will ever write is built from these two, so it is worth getting them completely comfortable.</p>
 <p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#select-choosing-columns">SELECT: choosing columns</a></li><li><a href="#where-choosing-rows">WHERE: choosing rows</a></li><li><a href="#combining-conditions-with-and-or-and-not">Combining conditions with AND, OR and NOT</a></li><li><a href="#in-between-and-like">IN, BETWEEN and LIKE</a></li><li><a href="#order-by-and-limit-sorting-and-cutting-the-result">ORDER BY and LIMIT: sorting and cutting the result</a></li><li><a href="#common-mistakes-with-select-and-where">Common mistakes with SELECT and WHERE</a></li></ol></nav>
@@ -91,7 +91,7 @@
 <span class="k">WHERE</span> order_date <span class="k">BETWEEN</span> <span class="s">'2026-02-01'</span> <span class="k">AND</span> <span class="s">'2026-02-28'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th></tr></thead><tbody><tr><td class="num">102</td><td>2026-02-11</td></tr><tr><td class="num">103</td><td>2026-02-14</td></tr></tbody></table></div></div>
 <p>Dates written as <code>'YYYY-MM-DD'</code> sort and compare correctly, which is one reason that format is recommended. The <a href="/guides/sql-date-functions">date functions guide</a> goes further, including a trap with <code>BETWEEN</code> and times.</p>
 <h3>LIKE: match a pattern in text</h3>
-<p>In a <code>LIKE</code> pattern, <code>%</code> stands for any run of characters (including none) and <code>_</code> for exactly one character.</p>
+<p>In a <code>LIKE</code> pattern, <code>%</code> stands for any run of characters (including none) and <code>_</code> for exactly one character. The <a href="/guides/sql-string-functions">string functions guide</a> has more ways to search and change text.</p>
 <div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name
 <span class="k">FROM</span> customers
 <span class="k">WHERE</span> name <span class="k">LIKE</span> <span class="s">'%a'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Dara</td></tr></tbody></table></div></div>

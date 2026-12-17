@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Top N Per Group: 4 Methods and Ties · SQL Visual Studio</title>
+<meta name="description" content="Get the top rows in each group: ROW_NUMBER, RANK, a correlated subquery and MAX. Handle ties, NULLs and empty groups, on a simple and a 5-table database.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-top-n-per-group">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-top-n-per-group">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Top N Per Group: 4 Methods and Ties · SQL Visual Studio">
+<meta property="og:description" content="Get the top rows in each group: ROW_NUMBER, RANK, a correlated subquery and MAX. Handle ties, NULLs and empty groups, on a simple and a 5-table database.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Top N per group in SQL: the best rows in every group","description":"Get the top rows in each group: ROW_NUMBER, RANK, a correlated subquery and MAX. Handle ties, NULLs and empty groups, on a simple and a 5-table database.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-top-n-per-group","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Top N per group","item":"https://sqlvisualstudio.com/guides/sql-top-n-per-group"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Top N per group</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 23 of 24</p><h1>Top N per group in SQL: the best rows in every group</h1>
+<p class="lede">&quot;Show the two best-paid people in <strong>each</strong> department.&quot; &quot;Show each customer's <strong>latest</strong> order.&quot; Questions like these are called <strong>top N per group</strong>, and they come up in real work and in interviews all the time. The <a href="/guides/sql-window-functions">window functions guide</a> showed the basic pattern. This guide goes further: four ways to write it, what happens with ties, NULLs and empty groups, and two real problems on a five-table database.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>11 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#the-simple-database-hr-staff">The simple database: HR &amp; Staff</a></li><li><a href="#method-1-number-the-rows-in-each-group-with-row-number">Method 1: number the rows in each group with ROW_NUMBER</a></li><li><a href="#ties-decide-what-top-2-means">Ties: decide what &quot;top 2&quot; means</a></li><li><a href="#nulls-where-does-a-missing-value-sort">NULLs: where does a missing value sort?</a></li><li><a href="#empty-groups-show-finance-too">Empty groups: show Finance too</a></li><li><a href="#method-2-a-correlated-subquery-that-counts">Method 2: a correlated subquery that counts</a></li><li><a href="#method-3-only-the-top-1-with-max">Method 3: only the top 1, with MAX</a></li><li><a href="#a-bigger-database-banking-fintech">A bigger database: Banking &amp; FinTech</a></li><li><a href="#which-method-should-you-use">Which method should you use?</a></li><li><a href="#shortcuts-in-postgresql-mysql-and-sql-server">Shortcuts in PostgreSQL, MySQL and SQL Server</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="the-simple-database-hr-staff">The simple database: HR &amp; Staff</h2>
+<p>The first half of this guide uses <strong>HR &amp; Staff</strong>, one of the sample databases in SQL Visual Studio. It has two tables: <code>departments</code> (5 rows) and <code>employees</code> (12 rows). It was made with a few awkward rows on purpose, and each one will catch out a careless query:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> e.dept_id, d.dept_name, e.name, e.salary
+<span class="k">FROM</span> employees <span class="k">AS</span> e
+<span class="k">LEFT</span> <span class="k">JOIN</span> departments <span class="k">AS</span> d <span class="k">ON</span> d.dept_id = e.dept_id
+<span class="k">ORDER</span> <span class="k">BY</span> e.dept_id, e.salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">All 12 employees</div><table><thead><tr><th class="num">dept_id</th><th>dept_name</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td class="nul">NULL</td><td class="nul">NULL</td><td>Jay</td><td class="num">55000</td></tr><tr><td class="num">1</td><td>Engineering</td><td>Asha</td><td class="num">150000</td></tr><tr><td class="num">1</td><td>Engineering</td><td>Bala</td><td class="num">120000</td></tr><tr><td class="num">1</td><td>Engineering</td><td>Chitra</td><td class="num">120000</td></tr><tr><td class="num">1</td><td>Engineering</td><td>Lata</td><td class="num">110000</td></tr><tr><td class="num">2</td><td>Sales</td><td>Kiran</td><td class="num">95000</td></tr><tr><td class="num">2</td><td>Sales</td><td>Dev</td><td class="num">90000</td></tr><tr><td class="num">2</td><td>Sales</td><td>Esha</td><td class="num">85000</td></tr><tr><td class="num">2</td><td>Sales</td><td>Farhan</td><td class="num">85000</td></tr><tr><td class="num">3</td><td>Marketing</td><td>Gita</td><td class="num">70000</td></tr><tr><td class="num">3</td><td>Marketing</td><td>Hari</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>HR</td><td>Isha</td><td class="num">60000</td></tr></tbody></table></div></div>
+<ul><li><strong>A tie:</strong> Bala and Chitra in Engineering both earn 120,000. So do Esha and Farhan in Sales, with 85,000.</li><li><strong>A missing value:</strong> Hari in Marketing has no salary (<code>NULL</code>).</li><li><strong>No group:</strong> Jay has no department.</li><li><strong>An empty group:</strong> the Finance department (dept_id 5) has nobody in it, so it does not appear above at all.</li></ul>
+<p>Why not just sort and use <code>LIMIT 2</code>? Because <code>LIMIT</code> counts rows in the whole result, not inside each department. It gives the two best-paid people in the company:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> dept_id, name, salary
+<span class="k">FROM</span> employees
+<span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>, name
+<span class="k">LIMIT</span> <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td></tr><tr><td class="num">1</td><td>Bala</td><td class="num">120000</td></tr></tbody></table></div></div>
+<p>Both are in Engineering. We need a limit that starts again for every department.</p>
+<h2 id="method-1-number-the-rows-in-each-group-with-row-number">Method 1: number the rows in each group with ROW_NUMBER</h2>
+<p><code>ROW_NUMBER()</code> gives each row a number. <code>PARTITION BY dept_id</code> makes the numbering start again at 1 for every department, and <code>ORDER BY salary DESC</code> decides who gets number 1. A window function cannot go in WHERE, so the numbering happens inside a <a href="/guides/sql-cte-with">CTE</a> and the outer query keeps rows 1 and 2:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> ranked <span class="f">AS</span> (
+  <span class="k">SELECT</span> dept_id, name, salary,
+         <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> row_num
+  <span class="k">FROM</span> employees
+)
+<span class="k">SELECT</span> dept_id, name, salary, row_num
+<span class="k">FROM</span> ranked
+<span class="k">WHERE</span> row_num &lt;= <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> dept_id, row_num;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th><th class="num">row_num</th></tr></thead><tbody><tr><td class="nul">NULL</td><td>Jay</td><td class="num">55000</td><td class="num">1</td></tr><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td><td class="num">1</td></tr><tr><td class="num">1</td><td>Bala</td><td class="num">120000</td><td class="num">2</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td><td class="num">1</td></tr><tr><td class="num">2</td><td>Dev</td><td class="num">90000</td><td class="num">2</td></tr><tr><td class="num">3</td><td>Gita</td><td class="num">70000</td><td class="num">1</td></tr><tr><td class="num">3</td><td>Hari</td><td class="nul">NULL</td><td class="num">2</td></tr><tr><td class="num">4</td><td>Isha</td><td class="num">60000</td><td class="num">1</td></tr></tbody></table></div></div>
+<p>It works, and it shows three of the traps at once:</p>
+<ol><li><strong>Chitra is missing.</strong> She earns exactly the same as Bala, but <code>ROW_NUMBER</code> always gives different numbers, so one of them had to be number 3. Nothing in the query says who, so the database picked. Another database, or the same one on another day, may pick Chitra.</li><li><strong>Hari is Marketing's number 2</strong>, with no salary at all. SQLite sorts NULL below every number, so with <code>DESC</code> it comes last, but it still gets a number.</li><li><strong>Jay forms a group of his own.</strong> <code>PARTITION BY</code> puts all the NULL department ids together, so &quot;no department&quot; is treated like one more department.</li></ol>
+<p>The rest of this guide shows how to decide what you want in each case, and then how to say it in SQL.</p>
+<h2 id="ties-decide-what-top-2-means">Ties: decide what &quot;top 2&quot; means</h2>
+<p>When two rows tie, &quot;the top 2&quot; can mean three different things. There is a ranking function for each. Here are all three side by side for Engineering and Sales. The ROW_NUMBER now has <code>name</code> as a tie-breaker, so its choice is no longer random:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> dept_id, name, salary,
+       <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>, name) <span class="k">AS</span> row_num,
+       <span class="f">RANK</span>()       <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>)       <span class="k">AS</span> rank_num,
+       <span class="f">DENSE_RANK</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>)       <span class="k">AS</span> dense_num
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> dept_id <span class="f">IN</span> (<span class="n">1</span>, <span class="n">2</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> dept_id, salary <span class="k">DESC</span>, name;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th><th class="num">row_num</th><th class="num">rank_num</th><th class="num">dense_num</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td class="num">1</td><td>Bala</td><td class="num">120000</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">1</td><td>Chitra</td><td class="num">120000</td><td class="num">3</td><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">1</td><td>Lata</td><td class="num">110000</td><td class="num">4</td><td class="num">4</td><td class="num">3</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td class="num">2</td><td>Dev</td><td class="num">90000</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">2</td><td>Esha</td><td class="num">85000</td><td class="num">3</td><td class="num">3</td><td class="num">3</td></tr><tr><td class="num">2</td><td>Farhan</td><td class="num">85000</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr></tbody></table></div></div>
+<table class="plain"><thead><tr><th>Keep rows where...</th><th>You get</th><th>Engineering, top 2</th><th>Use it when</th></tr></thead><tbody><tr><td><code>row_num &lt;= 2</code></td><td>Exactly 2 rows per group, never more</td><td>Asha, Bala</td><td>You need a fixed number, such as 3 products per category on a web page. Always add a tie-breaker.</td></tr><tr><td><code>rank_num &lt;= 2</code></td><td>At least 2 rows; more when there is a tie on the border</td><td>Asha, Bala, Chitra</td><td>Fairness matters: nobody who earns the same as someone kept should be left out.</td></tr><tr><td><code>dense_num &lt;= 2</code></td><td>Everyone on the top 2 <strong>values</strong>, however many people that is</td><td>Asha, Bala, Chitra</td><td>The question is about values: &quot;the two highest salaries in each department&quot;.</td></tr></tbody></table>
+<p>RANK and DENSE_RANK give the same answer for Engineering's top 2. They differ for top 3: Lata is <code>rank_num</code> 4 (two people share rank 2, so there is no rank 3) but <code>dense_num</code> 3. In Sales, Esha and Farhan tie for third, so a &quot;top 3&quot; by RANK returns four people.</p>
+<p>Here is &quot;everyone on the top 2 salaries in each department&quot;, with people who have no salary left out (more on that next):</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> ranked <span class="f">AS</span> (
+  <span class="k">SELECT</span> dept_id, name, salary,
+         <span class="f">DENSE_RANK</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> dense_num
+  <span class="k">FROM</span> employees
+  <span class="k">WHERE</span> salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+)
+<span class="k">SELECT</span> dept_id, name, salary, dense_num
+<span class="k">FROM</span> ranked
+<span class="k">WHERE</span> dense_num &lt;= <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> dept_id, dense_num, name;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th><th class="num">dense_num</th></tr></thead><tbody><tr><td class="nul">NULL</td><td>Jay</td><td class="num">55000</td><td class="num">1</td></tr><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td><td class="num">1</td></tr><tr><td class="num">1</td><td>Bala</td><td class="num">120000</td><td class="num">2</td></tr><tr><td class="num">1</td><td>Chitra</td><td class="num">120000</td><td class="num">2</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td><td class="num">1</td></tr><tr><td class="num">2</td><td>Dev</td><td class="num">90000</td><td class="num">2</td></tr><tr><td class="num">3</td><td>Gita</td><td class="num">70000</td><td class="num">1</td></tr><tr><td class="num">4</td><td>Isha</td><td class="num">60000</td><td class="num">1</td></tr></tbody></table></div></div>
+<p>Bala and Chitra are both in. Hari is gone, because the WHERE removes him before the ranking starts.</p>
+<h2 id="nulls-where-does-a-missing-value-sort">NULLs: where does a missing value sort?</h2>
+<p>Here is Marketing, sorted by salary from high to low:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, salary
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> dept_id = <span class="n">3</span>
+<span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td>Gita</td><td class="num">70000</td></tr><tr><td>Hari</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>In SQLite a NULL is &quot;considered less than any other value&quot;, in the words of its documentation, so it sorts to the bottom of a DESC list. <strong>PostgreSQL does the opposite.</strong> Its documentation says NULLs sort &quot;as if larger than any non-null value&quot;, so NULLS FIRST is the default for DESC. Run Method 1 on PostgreSQL and Hari, who has no salary, becomes Marketing's <strong>top earner</strong>.</p>
+<table class="plain"><thead><tr><th>Database</th><th>NULLs in ORDER BY ... DESC</th><th>Can you choose?</th></tr></thead><tbody><tr><td>SQLite</td><td>Last (NULL is the smallest value)</td><td>Yes: <code>NULLS FIRST</code> / <code>NULLS LAST</code>, since version 3.30.0</td></tr><tr><td>PostgreSQL</td><td><strong>First</strong> (NULL counts as the largest value)</td><td>Yes: <code>NULLS FIRST</code> / <code>NULLS LAST</code></td></tr><tr><td>MySQL</td><td>Last</td><td>Use the WHERE filter below</td></tr><tr><td>SQL Server</td><td>Last (NULL is the lowest value)</td><td>No: <code>NULLS LAST</code> is not in its ORDER BY syntax. Use the WHERE filter below.</td></tr></tbody></table>
+<p>The fix that works everywhere is to say what you mean. If a row with no value should not be ranked, remove it first with <code>WHERE salary IS NOT NULL</code>, as in the query above. The <a href="/guides/sql-null">NULL guide</a> explains why NULL behaves so differently from other values.</p>
+<h2 id="empty-groups-show-finance-too">Empty groups: show Finance too</h2>
+<p>Nobody works in Finance, so it never appears in a ranking of employees. If the report should list every department, start from <code>departments</code> and LEFT JOIN the ranked rows to it:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> ranked <span class="f">AS</span> (
+  <span class="k">SELECT</span> dept_id, name, salary,
+         <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>, emp_id) <span class="k">AS</span> row_num
+  <span class="k">FROM</span> employees
+  <span class="k">WHERE</span> salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+)
+<span class="k">SELECT</span> d.dept_name, r.name, r.salary
+<span class="k">FROM</span> departments <span class="k">AS</span> d
+<span class="k">LEFT</span> <span class="k">JOIN</span> ranked <span class="k">AS</span> r
+       <span class="k">ON</span> r.dept_id = d.dept_id
+      <span class="k">AND</span> r.row_num &lt;= <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> d.dept_id, r.row_num;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th>dept_name</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td>Engineering</td><td>Asha</td><td class="num">150000</td></tr><tr><td>Engineering</td><td>Bala</td><td class="num">120000</td></tr><tr><td>Sales</td><td>Kiran</td><td class="num">95000</td></tr><tr><td>Sales</td><td>Dev</td><td class="num">90000</td></tr><tr><td>Marketing</td><td>Gita</td><td class="num">70000</td></tr><tr><td>HR</td><td>Isha</td><td class="num">60000</td></tr><tr><td>Finance</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Finance now shows up with empty values. Jay is gone, because his department id matches no department. Notice where <code>r.row_num &lt;= 2</code> went: into the <code>ON</code> part of the join, not into WHERE. In WHERE it would throw away the Finance row, whose <code>row_num</code> is NULL. The <a href="/guides/sql-joins">joins guide</a> shows this ON-versus-WHERE difference for LEFT JOIN step by step.</p>
+<h2 id="method-2-a-correlated-subquery-that-counts">Method 2: a correlated subquery that counts</h2>
+<p>Before window functions existed, the classic way was to describe the top 2 in words: <strong>&quot;fewer than 2 people in the same department earn more than me.&quot;</strong> That turns straight into SQL. For each employee, the <a href="/guides/sql-subqueries">subquery</a> counts the people in the same department with a higher salary:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> e.dept_id, e.name, e.salary
+<span class="k">FROM</span> employees <span class="k">AS</span> e
+<span class="f">WHERE</span> (<span class="k">SELECT</span> <span class="f">COUNT</span>(*)
+       <span class="k">FROM</span> employees <span class="k">AS</span> e2
+       <span class="k">WHERE</span> e2.dept_id = e.dept_id
+         <span class="k">AND</span> e2.salary &gt; e.salary) &lt; <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> e.dept_id, e.salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 9 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td class="nul">NULL</td><td>Jay</td><td class="num">55000</td></tr><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td></tr><tr><td class="num">1</td><td>Bala</td><td class="num">120000</td></tr><tr><td class="num">1</td><td>Chitra</td><td class="num">120000</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td></tr><tr><td class="num">2</td><td>Dev</td><td class="num">90000</td></tr><tr><td class="num">3</td><td>Gita</td><td class="num">70000</td></tr><tr><td class="num">3</td><td>Hari</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Isha</td><td class="num">60000</td></tr></tbody></table></div></div>
+<p>Bala and Chitra are both kept: one person (Asha) earns more than each of them, and 1 is fewer than 2. So this method behaves like RANK. But look at Hari. For him, <code>e2.salary &gt; NULL</code> is never true, so the count is 0 and he passes the test. Once again, remove the NULLs first:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> e.dept_id, e.name, e.salary
+<span class="k">FROM</span> employees <span class="k">AS</span> e
+<span class="k">WHERE</span> e.salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+  <span class="f">AND</span> (<span class="k">SELECT</span> <span class="f">COUNT</span>(*)
+       <span class="k">FROM</span> employees <span class="k">AS</span> e2
+       <span class="k">WHERE</span> e2.dept_id = e.dept_id
+         <span class="k">AND</span> e2.salary &gt; e.salary) &lt; <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> e.dept_id, e.salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td class="nul">NULL</td><td>Jay</td><td class="num">55000</td></tr><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td></tr><tr><td class="num">1</td><td>Bala</td><td class="num">120000</td></tr><tr><td class="num">1</td><td>Chitra</td><td class="num">120000</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td></tr><tr><td class="num">2</td><td>Dev</td><td class="num">90000</td></tr><tr><td class="num">3</td><td>Gita</td><td class="num">70000</td></tr><tr><td class="num">4</td><td>Isha</td><td class="num">60000</td></tr></tbody></table></div></div>
+<p>Jay is still here, which is worth a second look. Nobody matches <code>e2.dept_id = e.dept_id</code> for him, because NULL never equals anything. So his count is 0 and he passes. This method works in every database, including old ones without window functions. On a big table it can be slow, because the count may run once for every row.</p>
+<h2 id="method-3-only-the-top-1-with-max">Method 3: only the top 1, with MAX</h2>
+<p>When you only need the single highest value per group, compare each row with the group's MAX:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> e.dept_id, e.name, e.salary
+<span class="k">FROM</span> employees <span class="k">AS</span> e
+<span class="k">WHERE</span> e.salary = (<span class="k">SELECT</span> <span class="f">MAX</span>(e2.salary)
+                  <span class="k">FROM</span> employees <span class="k">AS</span> e2
+                  <span class="k">WHERE</span> e2.dept_id = e.dept_id)
+<span class="k">ORDER</span> <span class="k">BY</span> e.dept_id;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td></tr><tr><td class="num">3</td><td>Gita</td><td class="num">70000</td></tr><tr><td class="num">4</td><td>Isha</td><td class="num">60000</td></tr></tbody></table></div></div>
+<p>If two people shared the top salary, both would be kept. Hari is left out without any extra filter: MAX ignores NULLs, and <code>NULL = 70000</code> is not true. But <strong>Jay has vanished</strong>. For him, <code>e2.dept_id = NULL</code> matches nobody, so the MAX is NULL, and his salary is not equal to NULL. Whether that is right depends on the question, so decide on purpose.</p>
+<h3>A SQLite-only shortcut</h3>
+<p>SQLite has one more way, which you will see in other people's queries. In a GROUP BY query with exactly one <code>MAX()</code> or <code>MIN()</code>, the other columns come from the row that holds the maximum or minimum:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> dept_id, name, <span class="f">MAX</span>(salary) <span class="k">AS</span> top_salary
+<span class="k">FROM</span> employees
+<span class="k">GROUP</span> <span class="k">BY</span> dept_id
+<span class="k">ORDER</span> <span class="k">BY</span> dept_id;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th class="num">dept_id</th><th>name</th><th class="num">top_salary</th></tr></thead><tbody><tr><td class="nul">NULL</td><td>Jay</td><td class="num">55000</td></tr><tr><td class="num">1</td><td>Asha</td><td class="num">150000</td></tr><tr><td class="num">2</td><td>Kiran</td><td class="num">95000</td></tr><tr><td class="num">3</td><td>Gita</td><td class="num">70000</td></tr><tr><td class="num">4</td><td>Isha</td><td class="num">60000</td></tr></tbody></table></div></div>
+<p>It is short and it works in SQLite, but it is a SQLite quirk, not standard SQL. If two rows tie for the maximum, SQLite's documentation says the values are &quot;chosen arbitrarily from one of those rows&quot;. PostgreSQL and SQL Server refuse this query with an error, and so does MySQL with its default settings (<code>ONLY_FULL_GROUP_BY</code>). The <a href="/guides/sql-group-by-having">GROUP BY guide</a> explains the rule it breaks.</p>
+<!-- ad slot "undefined": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="a-bigger-database-banking-fintech">A bigger database: Banking &amp; FinTech</h2>
+<p>Real questions rarely live in one table. <strong>Banking &amp; FinTech</strong>, another sample database in SQL Visual Studio, has five linked tables:</p>
+<table class="plain"><thead><tr><th>Table</th><th>Rows</th><th>Links to</th></tr></thead><tbody><tr><td><code>branches</code></td><td>4</td><td>-</td></tr><tr><td><code>clients</code></td><td>10</td><td>a branch (<code>branch_id</code>), and the client who referred them (<code>referrer_id</code>)</td></tr><tr><td><code>accounts</code></td><td>14</td><td>a client (<code>client_id</code>)</td></tr><tr><td><code>transactions</code></td><td>26</td><td>an account (<code>account_id</code>), and for transfers, a second account</td></tr><tr><td><code>fraud_alerts</code></td><td>7</td><td>a transaction (<code>tx_id</code>)</td></tr></tbody></table>
+<p>The method stays the same. The extra work is in building the right rows to rank. Doing that in named steps with <code>WITH</code> keeps it readable.</p>
+<h3>Problem 1: the two richest clients at each branch</h3>
+<p>A client can have several accounts, in rupees (INR) and in US dollars (USD). You cannot add rupees to dollars, so this problem counts only active INR accounts. Step 1 totals each client's balance. Step 2 ranks clients inside their branch. The last step adds the branch name and keeps the top 2:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> client_totals <span class="f">AS</span> (
+  <span class="k">SELECT</span> c.client_id, c.branch_id, c.full_name,
+         <span class="f">SUM</span>(a.balance) <span class="k">AS</span> inr_balance
+  <span class="k">FROM</span> clients <span class="k">AS</span> c
+  <span class="k">JOIN</span> accounts <span class="k">AS</span> a <span class="k">ON</span> a.client_id = c.client_id
+  <span class="k">WHERE</span> a.currency = <span class="s">'INR'</span> <span class="k">AND</span> a.status = <span class="s">'active'</span>
+  <span class="k">GROUP</span> <span class="k">BY</span> c.client_id, c.branch_id, c.full_name
+),
+ranked <span class="f">AS</span> (
+  <span class="k">SELECT</span> branch_id, full_name, inr_balance,
+         <span class="f">RANK</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> branch_id <span class="k">ORDER</span> <span class="k">BY</span> inr_balance <span class="k">DESC</span>) <span class="k">AS</span> rank_num
+  <span class="k">FROM</span> client_totals
+)
+<span class="k">SELECT</span> b.branch_name, r.full_name, r.inr_balance, r.rank_num
+<span class="k">FROM</span> ranked <span class="k">AS</span> r
+<span class="k">JOIN</span> branches <span class="k">AS</span> b <span class="k">ON</span> b.branch_id = r.branch_id
+<span class="k">WHERE</span> r.rank_num &lt;= <span class="n">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> b.branch_name, r.rank_num;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>branch_name</th><th>full_name</th><th class="num">inr_balance</th><th class="num">rank_num</th></tr></thead><tbody><tr><td>Connaught Place</td><td>Kabir Malhotra</td><td class="num">12400</td><td class="num">1</td></tr><tr><td>Fort Flagship</td><td>Ananya Rao</td><td class="num">622000</td><td class="num">1</td></tr><tr><td>Fort Flagship</td><td>Sana Mirza</td><td class="num">165000</td><td class="num">2</td></tr><tr><td>Indiranagar Hub</td><td>Rohan Verma</td><td class="num">210000</td><td class="num">1</td></tr><tr><td>Indiranagar Hub</td><td>Vikram Seth</td><td class="num">95000</td><td class="num">2</td></tr></tbody></table></div></div>
+<p>Read the result as carefully as the query. <strong>Ananya Rao</strong> is first at Fort Flagship with 622,000, because her checking (142,000) and savings (480,000) accounts were added together. <strong>Connaught Place</strong> has only one client listed: Tarun Bose's only account is closed. <strong>Gift City Desk</strong> is missing, because no client belongs to it. <strong>Priya Menon</strong> is missing too, with 320,000 in an active INR account: she has no branch, so the last JOIN drops her. Each of these is the kind of thing to check before you send a report.</p>
+<h3>Problem 2: each client's latest transaction</h3>
+<p>&quot;The latest row per group&quot; is probably the most common top N question of all: the last login per user, the newest price per product, the most recent payment per client. It is a top 1 per group, sorted by time. Transactions belong to accounts, so it takes three tables to get from a client to their transactions:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> numbered <span class="f">AS</span> (
+  <span class="k">SELECT</span> c.full_name, t.tx_id, t.tx_type, t.amount, t.tx_time,
+         <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (
+           <span class="k">PARTITION</span> <span class="k">BY</span> c.client_id
+           <span class="k">ORDER</span> <span class="k">BY</span> t.tx_time <span class="k">DESC</span>, t.tx_id <span class="k">DESC</span>
+         ) <span class="k">AS</span> row_num
+  <span class="k">FROM</span> clients <span class="k">AS</span> c
+  <span class="k">JOIN</span> accounts     <span class="k">AS</span> a <span class="k">ON</span> a.client_id  = c.client_id
+  <span class="k">JOIN</span> transactions <span class="k">AS</span> t <span class="k">ON</span> t.account_id = a.account_id
+)
+<span class="k">SELECT</span> full_name, tx_id, tx_type, amount, tx_time
+<span class="k">FROM</span> numbered
+<span class="k">WHERE</span> row_num = <span class="n">1</span>
+<span class="k">ORDER</span> <span class="k">BY</span> tx_time <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 9 rows</div><table><thead><tr><th>full_name</th><th class="num">tx_id</th><th>tx_type</th><th class="num">amount</th><th>tx_time</th></tr></thead><tbody><tr><td>Rohan Verma</td><td class="num">1026</td><td>debit</td><td class="num">5500</td><td>2025-01-22 12:30:00</td></tr><tr><td>Vikram Seth</td><td class="num">1025</td><td>debit</td><td class="num">3100</td><td>2025-01-21 17:45:00</td></tr><tr><td>Ananya Rao</td><td class="num">1024</td><td>credit</td><td class="num">18000</td><td>2025-01-20 10:15:00</td></tr><tr><td>Priya Menon</td><td class="num">1023</td><td>credit</td><td class="num">6000</td><td>2025-01-19 11:10:00</td></tr><tr><td>Nisha Kulkarni</td><td class="num">1019</td><td>debit</td><td class="num">8200</td><td>2025-01-15 18:05:00</td></tr><tr><td>Tarun Bose</td><td class="num">1017</td><td>transfer</td><td class="num">4200</td><td>2025-01-13 01:45:00</td></tr><tr><td>Sana Mirza</td><td class="num">1016</td><td>credit</td><td class="num">50000</td><td>2025-01-12 10:30:00</td></tr><tr><td>Kabir Malhotra</td><td class="num">1013</td><td>fee</td><td class="num">250</td><td>2025-01-10 23:59:00</td></tr><tr><td>Meera Nair</td><td class="num">1008</td><td>debit</td><td class="num">6400</td><td>2025-01-07 19:12:00</td></tr></tbody></table></div></div>
+<p>Two choices in that query matter:</p>
+<ul><li><strong>The partition is the client, not the account.</strong> Ananya has two accounts. <code>PARTITION BY a.account_id</code> would give her two &quot;latest&quot; transactions, one per account.</li><li>**<code>tx_id DESC</code> breaks ties.** Two transactions can share the same time. The extra column makes sure the same one wins every time.</li></ul>
+<p>Ten clients, nine rows: Omar Farooq has no accounts, so the JOINs leave him out. Dates are stored as text in <code>YYYY-MM-DD HH:MM:SS</code> form, which is why sorting them as text gives the right order. The <a href="/guides/sql-date-functions">date functions guide</a> explains why that format matters.</p>
+<h2 id="which-method-should-you-use">Which method should you use?</h2>
+<table class="plain"><thead><tr><th>Method</th><th>Ties</th><th>Top N or only top 1</th><th>Works in</th></tr></thead><tbody><tr><td><code>ROW_NUMBER</code> in a CTE</td><td>Exactly N; add a tie-breaker</td><td>Any N</td><td>All four databases (MySQL from 8.0)</td></tr><tr><td><code>RANK</code> / <code>DENSE_RANK</code> in a CTE</td><td>Keeps ties</td><td>Any N</td><td>All four databases (MySQL from 8.0)</td></tr><tr><td>Correlated subquery with COUNT</td><td>Keeps ties (like RANK)</td><td>Any N</td><td>Every database, even old ones</td></tr><tr><td>Compare with MAX</td><td>Keeps ties</td><td>Top 1 only</td><td>Every database</td></tr><tr><td>Bare column with MAX</td><td>Picks one at random</td><td>Top 1 only</td><td>SQLite only</td></tr></tbody></table>
+<p>For most work, use a ranking function in a CTE. It reads clearly, handles any N, and makes you choose how ties are treated.</p>
+<h2 id="shortcuts-in-postgresql-mysql-and-sql-server">Shortcuts in PostgreSQL, MySQL and SQL Server</h2>
+<p>The ranking, subquery and MAX methods above are standard SQL and run in all four databases, apart from the SQLite-only shortcut (and SQL Server writes <code>LIMIT</code> as <code>TOP</code>). Watch the NULL sort order. The server databases also have shortcuts of their own. None of them works in SQLite, so they are shown here without results.</p>
+<h3>PostgreSQL: DISTINCT ON for the top 1</h3>
+<div class="sqlbox"><div class="cap">PostgreSQL only</div><pre><code class="nohl"><span class="k">SELECT</span> <span class="k">DISTINCT</span> <span class="f">ON</span> (dept_id) dept_id, name, salary
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+<span class="k">ORDER</span> <span class="k">BY</span> dept_id, salary <span class="k">DESC</span>;</code></pre></div>
+<p><code>DISTINCT ON</code> keeps the first row of each group. PostgreSQL's documentation warns that the first row &quot;is unpredictable unless ORDER BY is used&quot;, so the ORDER BY must start with the group column and then sort the way you want.</p>
+<h3>PostgreSQL and MySQL: LATERAL</h3>
+<div class="sqlbox"><div class="cap">PostgreSQL, and MySQL 8.0.14 or later</div><pre><code class="nohl"><span class="k">SELECT</span> d.dept_name, t.name, t.salary
+<span class="k">FROM</span> departments <span class="k">AS</span> d,
+     <span class="f">LATERAL</span> (<span class="k">SELECT</span> e.name, e.salary
+              <span class="k">FROM</span> employees <span class="k">AS</span> e
+              <span class="k">WHERE</span> e.dept_id = d.dept_id
+                <span class="k">AND</span> e.salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+              <span class="k">ORDER</span> <span class="k">BY</span> e.salary <span class="k">DESC</span>
+              <span class="k">LIMIT</span> <span class="n">2</span>) <span class="k">AS</span> t;</code></pre></div>
+<p>A <code>LATERAL</code> subquery can use columns from the tables before it, so it runs once per department with its own <code>ORDER BY</code> and <code>LIMIT</code>. It reads exactly like the question: &quot;for each department, the top 2 employees&quot;.</p>
+<h3>SQL Server: CROSS APPLY with TOP</h3>
+<div class="sqlbox"><div class="cap">SQL Server only</div><pre><code class="nohl"><span class="k">SELECT</span> d.dept_name, t.name, t.salary
+<span class="k">FROM</span> departments <span class="k">AS</span> d
+<span class="k">CROSS</span> <span class="f">APPLY</span> (<span class="k">SELECT</span> <span class="f">TOP</span> (<span class="n">2</span>) e.name, e.salary
+             <span class="k">FROM</span> employees <span class="k">AS</span> e
+             <span class="k">WHERE</span> e.dept_id = d.dept_id
+               <span class="k">AND</span> e.salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+             <span class="k">ORDER</span> <span class="k">BY</span> e.salary <span class="k">DESC</span>) <span class="k">AS</span> t;</code></pre></div>
+<p>SQL Server's <code>CROSS APPLY</code> works like LATERAL. Swap it for <code>OUTER APPLY</code> to keep departments with nobody in them, such as Finance. <code>TOP (2) WITH TIES</code> keeps extra rows that tie with the last one, and needs an ORDER BY.</p>
+<p>Sources: the SQLite documentation (data types, quirks and the 3.30.0 release notes), the PostgreSQL documentation (sorting rows, SELECT and table expressions), the MySQL 8.4 and 8.0 reference manuals (working with NULL values, server SQL modes and lateral derived tables) and the Microsoft SQL Server documentation (ORDER BY, TOP and FROM).</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Using LIMIT for a per-group question.</strong> LIMIT counts rows in the whole result. It never starts again for each group.</li><li><strong>Putting the window function in WHERE.</strong> WHERE runs before window functions are calculated. Number the rows in a CTE or subquery, then filter outside. The <a href="/guides/sql-order-of-execution">order of execution guide</a> shows why.</li><li><strong>ROW_NUMBER with no tie-breaker.</strong> Tied rows get numbers in an order nobody chose. Add a unique column, such as the id, at the end of the ORDER BY.</li><li><strong>Forgetting NULLs.</strong> A missing value can be ranked last in one database and first in another. Filter it out on purpose.</li><li><strong>Partitioning by the wrong column.</strong> &quot;Latest transaction per client&quot; needs <code>PARTITION BY client_id</code>, even though transactions belong to accounts.</li><li><strong>Filtering a LEFT JOIN in WHERE.</strong> <code>WHERE r.row_num &lt;= 2</code> throws away the empty groups that the LEFT JOIN kept. Put the condition in ON.</li><li><strong>Adding up different currencies or units.</strong> Rank on numbers that can really be compared.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>What is the easiest way to get the top N rows per group?</h3><p>Number the rows with <code>ROW_NUMBER() OVER (PARTITION BY group_column ORDER BY value DESC)</code> inside a CTE, then keep the rows where the number is N or less.</p><h3>How do I keep ties in a top N query?</h3><p>Use <code>RANK()</code> instead of <code>ROW_NUMBER()</code>. Rows with the same value get the same rank, so a tie on the border keeps both rows. Use <code>DENSE_RANK()</code> to keep everyone on the top N distinct values.</p><h3>How do I get the latest row for each group?</h3><p>It is a top 1 per group sorted by date: <code>ROW_NUMBER() OVER (PARTITION BY group_column ORDER BY date_column DESC, id DESC)</code>, then keep row number 1.</p><h3>Why is my top N query different in PostgreSQL?</h3><p>Most likely because of NULLs. PostgreSQL sorts NULL as the largest value, so with DESC a row with no value comes first. Filter NULLs out, or add <code>NULLS LAST</code>.</p><h3>Can I do this without window functions?</h3><p>Yes. Count how many rows in the same group have a higher value, and keep rows where that count is less than N. Method 2 above shows it.</p><h3>Where can I practise?</h3><p>In SQL Visual Studio (SQL Visual Explainer), both databases on this page are loaded in Visualize, and the Practice screen has a Windows &amp; CTEs track with graded challenges.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Run these on the same data</h2><p>Both databases on this page, <strong>HR &amp; Staff</strong> and <strong>Banking &amp; FinTech</strong>, are sample databases in SQL Visual Studio, and they are already loaded in <strong>Visualize</strong>. Paste any query from this page and you get the same rows, with each step of the query shown.</p><a class="btn" href="/#/visualize">Open Visualize</a><a class="btn ghost" href="/#/data">See the sample databases</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-window-functions"><b>Window functions</b><span>Keep every row and add totals, ranks and running sums beside it.</span></a><a class="card" href="/guides/sql-subqueries"><b>Subqueries</b><span>A query inside a query: one value, a list, a table or a yes / no check.</span></a><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Primary and Foreign Keys Explained · SQL Visual Studio</title>
+<meta name="description" content="What primary and foreign keys are, how they link tables, why SQLite needs PRAGMA foreign_keys = ON, and how to read the crow's foot lines in an ER diagram.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-primary-foreign-keys">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-primary-foreign-keys">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Primary and Foreign Keys Explained · SQL Visual Studio">
+<meta property="og:description" content="What primary and foreign keys are, how they link tables, why SQLite needs PRAGMA foreign_keys = ON, and how to read the crow's foot lines in an ER diagram.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Primary keys, foreign keys and ER diagrams","description":"What primary and foreign keys are, how they link tables, why SQLite needs PRAGMA foreign_keys = ON, and how to read the crow's foot lines in an ER diagram.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-primary-foreign-keys","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Primary and foreign keys","item":"https://sqlvisualstudio.com/guides/sql-primary-foreign-keys"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Primary and foreign keys</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 17 of 24</p><h1>Primary keys, foreign keys and ER diagrams</h1>
+<p class="lede">Keys are how a database keeps track of who is who. A <strong>primary key</strong> gives every row its own id. A <strong>foreign key</strong> is a column that points at a primary key in another table, which is how an order knows which customer placed it. Get the keys right and <a href="/guides/sql-joins">JOINs</a> become easy. Get them wrong and you end up with orders that belong to nobody.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>7 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#primary-key-one-id-per-row">Primary key: one id per row</a></li><li><a href="#foreign-key-a-column-that-points-at-another-table">Foreign key: a column that points at another table</a></li><li><a href="#index-your-foreign-keys">Index your foreign keys</a></li><li><a href="#reading-an-er-diagram">Reading an ER diagram</a></li><li><a href="#keys-in-other-databases">Keys in other databases</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<p>The shop data has two tables. Look at <code>customer_id</code>: it appears in both.</p>
+<div class="sqlbox"><div class="cap">Table: customers</div><div class="res"><div class="rl">5 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td class="num">3</td><td>Chen</td><td>Austin</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td class="num">5</td><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div><div class="sqlbox"><div class="cap">Table: orders</div><div class="res"><div class="rl">7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<p>In <code>customers</code>, <code>customer_id</code> is the primary key: each customer has a different one. In <code>orders</code>, <code>customer_id</code> is a foreign key: it says which customer each order belongs to. Orders 101, 102 and 107 all point at customer 1, Asha.</p>
+<h2 id="primary-key-one-id-per-row">Primary key: one id per row</h2>
+<p>A primary key is a column, or a group of columns, whose value is different in every row and never missing. It lets you point at exactly one row, even if two customers have the same name. Here is how the two tables were created:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, sql <span class="k">FROM</span> sqlite_schema <span class="k">WHERE</span> type = <span class="s">'table'</span>;</code></pre><div class="res"><div class="rl">How the shop tables were created: 2 rows</div><table><thead><tr><th>name</th><th>sql</th></tr></thead><tbody><tr><td>customers</td><td>CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, email TEXT)</td></tr><tr><td>orders</td><td>CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(customer_id), order_date TEXT, amount REAL, status TEXT)</td></tr></tbody></table></div></div>
+<p>Both use <code>INTEGER PRIMARY KEY</code>. In SQLite that type is special: leave the column out of an INSERT and SQLite fills in the next number for you. A second row with the same id is refused:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name) <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'Fay'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">UNIQUE constraint failed: customers.customer_id</div></div></div>
+<h3>Keys made of two columns</h3>
+<p>Sometimes no single column is unique, but a pair is. Suppose an order can contain several products, each on its own line. The same product can appear in many orders, and one order has many products, but a product appears only once per order. So the key is the pair <code>(order_id, product)</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">order_items</span> (
+  order_id INTEGER <span class="k">REFERENCES</span> <span class="f">orders</span> (order_id),
+  product  TEXT,
+  qty      INTEGER,
+  <span class="k">PRIMARY</span> <span class="f">KEY</span> (order_id, product)
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> order_items <span class="f">VALUES</span> (<span class="n">101</span>, <span class="s">'Mug'</span>, <span class="n">2</span>);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> order_items <span class="f">VALUES</span> (<span class="n">101</span>, <span class="s">'Mug'</span>, <span class="n">1</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">UNIQUE constraint failed: order_items.order_id, order_items.product</div></div></div>
+<h3>An SQLite trap: NULL in a primary key</h3>
+<p>The SQL standard says a primary key can never be NULL. Because of a bug in early versions, which it keeps for compatibility, SQLite allows NULL in a primary key that is not an <code>INTEGER PRIMARY KEY</code>. Two rows with no code at all are accepted:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">coupons</span> (code TEXT <span class="k">PRIMARY</span> <span class="k">KEY</span>, percent_off INTEGER);
+<span class="k">INSERT</span> <span class="k">INTO</span> coupons <span class="f">VALUES</span> (<span class="k">NULL</span>, <span class="n">10</span>), (<span class="k">NULL</span>, <span class="n">20</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> coupons;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>code</th><th class="num">percent_off</th></tr></thead><tbody><tr><td class="nul">NULL</td><td class="num">10</td></tr><tr><td class="nul">NULL</td><td class="num">20</td></tr></tbody></table></div></div>
+<p>Write <code>code TEXT NOT NULL PRIMARY KEY</code> to close the gap. STRICT tables and <code>WITHOUT ROWID</code> tables enforce it for you.</p>
+<h2 id="foreign-key-a-column-that-points-at-another-table">Foreign key: a column that points at another table</h2>
+<p>The orders table says <code>customer_id INTEGER REFERENCES customers(customer_id)</code>. That is a foreign key. It promises that every <code>customer_id</code> in orders matches a real customer, so you never have an order from a customer who does not exist.</p>
+<p>The table with the primary key (<code>customers</code>) is called the <strong>parent</strong>. The table that points at it (<code>orders</code>) is the <strong>child</strong>. One parent row can have many child rows.</p>
+<h3>SQLite does not check foreign keys unless you ask</h3>
+<p>This surprises almost everyone. For backwards compatibility, SQLite switches foreign key checking <strong>off</strong> by default, and you have to switch it on separately for each connection. With it off, an order for customer 99, who does not exist, goes straight in:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="f">VALUES</span> (<span class="n">108</span>, <span class="n">99</span>, <span class="s">'2026-04-01'</span>, <span class="n">30</span>, <span class="s">'paid'</span>);
+
+<span class="k">SELECT</span> o.order_id, o.customer_id, c.name
+<span class="k">FROM</span> orders <span class="k">AS</span> o
+<span class="k">LEFT</span> <span class="k">JOIN</span> customers <span class="k">AS</span> c <span class="k">ON</span> c.customer_id = o.customer_id
+<span class="k">WHERE</span> c.customer_id <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">An order that belongs to nobody: 1 row</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>name</th></tr></thead><tbody><tr><td class="num">108</td><td class="num">99</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>The <a href="/guides/sql-joins">LEFT JOIN</a> found the problem: order 108 points at no customer. Now switch checking on with <code>PRAGMA foreign_keys = ON</code> and try the same INSERT:</p>
+<div class="sqlbox"><pre><code class="nohl">PRAGMA foreign_keys = <span class="k">ON</span>;
+
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="f">VALUES</span> (<span class="n">108</span>, <span class="n">99</span>, <span class="s">'2026-04-01'</span>, <span class="n">30</span>, <span class="s">'paid'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">FOREIGN KEY constraint failed</div></div></div>
+<div class="tip"><b>Make it a habit</b><p>Run <code>PRAGMA foreign_keys = ON;</code> at the start of every SQLite session where you change data. It lasts until you close the connection. The SQLite in SQL Visual Studio and the sqlite3 command-line tool both start with it off.</p></div>
+<p>Switching checks on does not look at rows that are already wrong. To find those, <code>PRAGMA foreign_key_check</code> lists every child row whose parent is missing:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="f">VALUES</span> (<span class="n">108</span>, <span class="n">99</span>, <span class="s">'2026-04-01'</span>, <span class="n">30</span>, <span class="s">'paid'</span>);
+
+PRAGMA foreign_key_check;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>table</th><th class="num">rowid</th><th>parent</th><th class="num">fkid</th></tr></thead><tbody><tr><td>orders</td><td class="num">108</td><td>customers</td><td class="num">0</td></tr></tbody></table></div></div>
+<p>It reports the child table, the row's id (108) and the parent table it should match.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h3>Deleting a parent that still has children</h3>
+<p>With checks on, the rule works in the other direction too. Asha has three orders, so deleting her would leave three orders pointing at nobody. SQLite refuses:</p>
+<div class="sqlbox"><pre><code class="nohl">PRAGMA foreign_keys = <span class="k">ON</span>;
+
+<span class="k">DELETE</span> <span class="k">FROM</span> customers <span class="k">WHERE</span> customer_id = <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">FOREIGN KEY constraint failed</div></div></div>
+<p>You can tell the database what to do instead, by adding <code>ON DELETE</code> to the foreign key. This example uses two new tables, product categories and products:</p>
+<div class="sqlbox"><div class="cap">ON DELETE CASCADE: delete the children too</div><pre><code class="nohl">PRAGMA foreign_keys = <span class="k">ON</span>;
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">categories</span> (category_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>, name TEXT);
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id  INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  name        TEXT,
+  category_id INTEGER <span class="k">REFERENCES</span> <span class="f">categories</span> (category_id) <span class="k">ON</span> <span class="k">DELETE</span> CASCADE
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> categories <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'Kitchen'</span>), (<span class="n">2</span>, <span class="s">'Office'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> products <span class="f">VALUES</span> (<span class="n">10</span>, <span class="s">'Mug'</span>, <span class="n">1</span>), (<span class="n">11</span>, <span class="s">'Teapot'</span>, <span class="n">1</span>), (<span class="n">12</span>, <span class="s">'Stapler'</span>, <span class="n">2</span>);
+
+<span class="k">DELETE</span> <span class="k">FROM</span> categories <span class="k">WHERE</span> category_id = <span class="n">1</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> products;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">product_id</th><th>name</th><th class="num">category_id</th></tr></thead><tbody><tr><td class="num">12</td><td>Stapler</td><td class="num">2</td></tr></tbody></table></div></div>
+<p>Deleting the Kitchen category deleted its two products as well. With <code>ON DELETE SET NULL</code> instead, the products would stay, with an empty <code>category_id</code>:</p>
+<div class="sqlbox"><div class="cap">ON DELETE SET NULL: keep the children, clear the link</div><pre><code class="nohl">PRAGMA foreign_keys = <span class="k">ON</span>;
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">categories</span> (category_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>, name TEXT);
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id  INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  name        TEXT,
+  category_id INTEGER <span class="k">REFERENCES</span> <span class="f">categories</span> (category_id) <span class="k">ON</span> <span class="k">DELETE</span> <span class="k">SET</span> <span class="k">NULL</span>
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> categories <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'Kitchen'</span>), (<span class="n">2</span>, <span class="s">'Office'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> products <span class="f">VALUES</span> (<span class="n">10</span>, <span class="s">'Mug'</span>, <span class="n">1</span>), (<span class="n">11</span>, <span class="s">'Teapot'</span>, <span class="n">1</span>), (<span class="n">12</span>, <span class="s">'Stapler'</span>, <span class="n">2</span>);
+
+<span class="k">DELETE</span> <span class="k">FROM</span> categories <span class="k">WHERE</span> category_id = <span class="n">1</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> products;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th class="num">product_id</th><th>name</th><th class="num">category_id</th></tr></thead><tbody><tr><td class="num">10</td><td>Mug</td><td class="nul">NULL</td></tr><tr><td class="num">11</td><td>Teapot</td><td class="nul">NULL</td></tr><tr><td class="num">12</td><td>Stapler</td><td class="num">2</td></tr></tbody></table></div></div>
+<table class="plain"><thead><tr><th>ON DELETE ...</th><th>What happens to the child rows</th></tr></thead><tbody><tr><td><code>NO ACTION</code> (the default)</td><td>The delete is refused while children exist, as with Asha above.</td></tr><tr><td><code>RESTRICT</code></td><td>Refused, like NO ACTION. The two differ only in when the check happens, which matters in advanced cases.</td></tr><tr><td><code>CASCADE</code></td><td>The children are deleted too. Powerful, so use it with care.</td></tr><tr><td><code>SET NULL</code></td><td>The children stay, and their foreign key becomes NULL.</td></tr><tr><td><code>SET DEFAULT</code></td><td>The children stay, and their foreign key gets the column's DEFAULT value.</td></tr></tbody></table>
+<p><code>ON UPDATE</code> works the same way, for when a parent's id changes.</p>
+<h2 id="index-your-foreign-keys">Index your foreign keys</h2>
+<p>A primary key is indexed automatically, so looking up a customer by id is fast. A foreign key column is a different matter. Whenever a parent row is deleted, and in most joins, the database must find the matching child rows. Without an index on <code>orders.customer_id</code>, it reads every order to find them. SQLite's own documentation recommends an index on the child column of each foreign key in real systems:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_customer <span class="k">ON</span> <span class="f">orders</span> (customer_id);</code></pre></div>
+<p>PostgreSQL and SQL Server do not create this index for you either. MySQL (with its default InnoDB engine) creates one automatically if it does not exist. The <a href="/guides/sql-indexes-explain">indexes guide</a> shows how to check whether a query uses one.</p>
+<h2 id="reading-an-er-diagram">Reading an ER diagram</h2>
+<p>An <strong>ER diagram</strong> (entity relationship diagram) is a picture of the tables and the keys between them. Each table is a box listing its columns, with the primary key marked (often <code>PK</code>) and foreign keys marked <code>FK</code>. A line joins each foreign key to the primary key it points at.</p>
+<p>The ends of each line show <strong>how many</strong> rows can be on that side. The most common style is <strong>crow's foot</strong> notation, named after the three-pronged &quot;many&quot; symbol:</p>
+<table class="plain"><thead><tr><th>Line end</th><th>Means</th></tr></thead><tbody><tr><td>A short bar across the line, |</td><td>One</td></tr><tr><td>A circle, O</td><td>Zero, which makes that side optional</td></tr><tr><td>Three prongs, the crow's foot</td><td>Many</td></tr><tr><td>Two bars, ||</td><td>Exactly one</td></tr><tr><td>A circle and a crow's foot</td><td>Zero or many</td></tr><tr><td>A bar and a crow's foot</td><td>One or many</td></tr></tbody></table>
+<p>Between customers and orders, the customers end has two bars: each order belongs to exactly one customer. The orders end has a circle and a crow's foot: a customer can have zero or many orders. Eli is the &quot;zero&quot;: a customer with no orders at all.</p>
+<p>One detail is worth noticing. The sample <code>orders.customer_id</code> is allowed to be NULL. Strictly, then, the customers end should be &quot;zero or one&quot;, because an order could have no customer. Adding NOT NULL to the foreign key is what makes it &quot;exactly one&quot;. Diagrams are only as accurate as the rules in the tables.</p>
+<h3>The three kinds of relationship</h3>
+<ul><li><strong>One to many.</strong> One customer, many orders. The foreign key goes on the &quot;many&quot; side. This is the most common kind by far.</li><li><strong>Many to many.</strong> One order has many products, and one product appears in many orders. You cannot store that with a single foreign key. Add a table in the middle, like <code>order_items</code> above, with a foreign key to each side.</li><li><strong>One to one.</strong> One customer, at most one loyalty card. A foreign key that is also UNIQUE. Often the two tables could be one.</li></ul>
+<h2 id="keys-in-other-databases">Keys in other databases</h2>
+<table class="plain"><thead><tr><th></th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead><tbody><tr><td>Foreign keys checked</td><td>Only after <code>PRAGMA foreign_keys = ON</code>, per connection</td><td>Yes</td><td>Yes, with the default InnoDB engine</td><td>Yes</td></tr><tr><td>Index created on a foreign key</td><td>No</td><td>No</td><td>Yes, if none exists</td><td>No</td></tr><tr><td>Automatic id</td><td><code>INTEGER PRIMARY KEY</code></td><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td><td><code>IDENTITY(1,1)</code></td></tr></tbody></table>
+<p>Sources: SQLite's foreign key and CREATE TABLE pages, PostgreSQL's constraints chapter, MySQL 8.4's foreign key and InnoDB pages, and Microsoft's page on primary and foreign key constraints.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Assuming SQLite checks foreign keys.</strong> It does not until you run <code>PRAGMA foreign_keys = ON</code>, in every new connection.</li><li><strong>Using a name as a key.</strong> Names change and repeat. Use an id that means nothing and never changes.</li><li><strong>A foreign key with a different type from the key it points at.</strong> Keep both INTEGER, or both TEXT.</li><li><strong>CASCADE everywhere.</strong> One careless DELETE then removes far more than you expected. Use it only where the children truly cannot exist alone.</li><li><strong>No index on the foreign key column.</strong> Joins and deletes get slower as the child table grows.</li><li><strong>Forgetting NOT NULL on a text primary key in SQLite.</strong> NULL ids slip in.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Can a table have two primary keys?</h3><p>No. It has at most one primary key, but that key can be made of several columns. For other columns that must be unique, use UNIQUE.</p><h3>Does every table need a primary key?</h3><p>Almost always, yes. Without one there is no reliable way to point at one row, to update it, or to link another table to it.</p><h3>Can a foreign key be NULL?</h3><p>Yes, unless you add NOT NULL. A NULL foreign key means the row is not linked to anything, which may be fine, for example a product with no category yet.</p><h3>Can a table point at itself?</h3><p>Yes. A staff table can have <code>manager_id REFERENCES staff(staff_id)</code>. The <a href="/guides/sql-cte-with">CTE guide</a> walks such an org chart.</p><h3>Where can I see ER diagrams for practice data?</h3><p>On the Data screen of SQL Visual Studio (SQL Visual Explainer). Each sample database has one, drawn with crow's foot lines.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">See the keys drawn for you</h2><p>The <strong>Data</strong> screen in SQL Visual Studio draws an ER diagram for every sample database, with crow's foot lines between the keys. Load your own tables and it draws those too.</p><a class="btn" href="/#/data">Open Data</a><a class="btn ghost" href="/#/learn">Open Learn</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-joins"><b>SQL JOINs</b><span>Combine tables with INNER and LEFT JOIN, and avoid the classic traps.</span></a><a class="card" href="/guides/sql-create-table"><b>CREATE TABLE</b><span>Design a table: column types, and rules that keep bad data out.</span></a><a class="card" href="/guides/sql-insert-update-delete"><b>INSERT, UPDATE, DELETE</b><span>Add, change and remove rows without losing data you meant to keep.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

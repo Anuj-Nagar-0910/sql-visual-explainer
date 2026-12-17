@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Indexes and EXPLAIN QUERY PLAN · SQL Visual Studio</title>
+<meta name="description" content="Learn what a full table scan is, how an index lets the database jump straight to the rows it needs, and how to read SQLite's EXPLAIN QUERY PLAN output.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-indexes-explain">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-indexes-explain">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Indexes and EXPLAIN QUERY PLAN · SQL Visual Studio">
+<meta property="og:description" content="Learn what a full table scan is, how an index lets the database jump straight to the rows it needs, and how to read SQLite's EXPLAIN QUERY PLAN output.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is my query slow? Indexes and EXPLAIN QUERY PLAN","description":"Learn what a full table scan is, how an index lets the database jump straight to the rows it needs, and how to read SQLite's EXPLAIN QUERY PLAN output.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-indexes-explain","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Indexes and EXPLAIN","item":"https://sqlvisualstudio.com/guides/sql-indexes-explain"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Indexes and EXPLAIN</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 20 of 24</p><h1>Why is my query slow? Indexes and EXPLAIN QUERY PLAN</h1>
+<p class="lede">A query that takes no time on ten rows can crawl on ten million. Usually the reason is simple: the database is reading <strong>every row</strong> to find the few you asked for. An <strong>index</strong> fixes that, the same way the index at the back of a book saves you reading every page to find one word. This guide shows how to see what a query is doing with <code>EXPLAIN QUERY PLAN</code>, and when an index helps.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>7 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#asking-the-database-how-it-will-run-a-query">Asking the database how it will run a query</a></li><li><a href="#adding-an-index">Adding an index</a></li><li><a href="#how-big-is-the-difference">How big is the difference?</a></li><li><a href="#when-an-index-cannot-be-used">When an index cannot be used</a></li><li><a href="#sorting-and-grouping">Sorting and grouping</a></li><li><a href="#joins">Joins</a></li><li><a href="#indexes-have-a-cost">Indexes have a cost</a></li><li><a href="#query-plans-in-other-databases">Query plans in other databases</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="asking-the-database-how-it-will-run-a-query">Asking the database how it will run a query</h2>
+<p>Put <code>EXPLAIN QUERY PLAN</code> in front of any SELECT. SQLite does not run the query. Instead it describes how it would run it:</p>
+<div class="sqlbox"><pre><code class="nohl">EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">2</span>;</code></pre><div class="res"><div class="rl">The plan: 1 step</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">216</td><td>SCAN orders</td></tr></tbody></table></div></div>
+<p>Only the last column, <code>detail</code>, matters for us. The first three are numbers SQLite uses to arrange the steps. Here the plan is a single step: <code>SCAN orders</code>.</p>
+<p><strong>SCAN</strong> means a full table scan: SQLite reads every row of <code>orders</code> and checks each one for <code>customer_id = 2</code>. With seven orders, that costs nothing. With seven million, it is the slow query.</p>
+<h2 id="adding-an-index">Adding an index</h2>
+<p>An index is a sorted copy of one or more columns, with a pointer from each value back to its row. Because it is sorted, the database can jump straight to the value it wants, just as you would in a dictionary. Create one with <code>CREATE INDEX</code>, giving it a name, the table and the column:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_customer <span class="k">ON</span> <span class="f">orders</span> (customer_id);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">2</span>;</code></pre><div class="res"><div class="rl">The plan with an index: 1 step</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">61</td><td>SEARCH orders USING INDEX idx_orders_customer (customer_id=?)</td></tr></tbody></table></div></div>
+<p>The plan now says <strong>SEARCH</strong>, which SQLite's documentation explains as &quot;only a subset of the table rows are visited&quot;. It names the index it used, and <code>(customer_id=?)</code> shows which column it searched on. The query and its result are exactly the same as before. Only the route to the answer changed.</p>
+<div class="tip"><b>Tip</b><p>A common naming habit is <code>idx_</code> + table + column, as above. The name is only for you; the database picks the index by itself.</p></div>
+<h3>Primary keys are already indexed</h3>
+<p>You never need to index a primary key. Looking up an order by its id is a SEARCH straight away:</p>
+<div class="sqlbox"><pre><code class="nohl">EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> order_id = <span class="n">104</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">33</td><td>SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)</td></tr></tbody></table></div></div>
+<h3>A covering index</h3>
+<p>If every column the query needs is inside the index, SQLite does not have to visit the table at all. The plan then says <strong>COVERING INDEX</strong>, which is the fastest kind of lookup:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_customer <span class="k">ON</span> <span class="f">orders</span> (customer_id);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> customer_id <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">52</td><td>SEARCH orders USING COVERING INDEX idx_orders_customer (customer_id=?)</td></tr></tbody></table></div></div>
+<h2 id="how-big-is-the-difference">How big is the difference?</h2>
+<p>Seven rows are too few to feel any speed. So this example builds a table of 100,000 website visits, spread over 1,000 customers, inside the query's setup:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> visits,
+       <span class="f">COUNT</span>(<span class="k">DISTINCT</span> customer_id) <span class="k">AS</span> customers
+<span class="k">FROM</span> visits;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">visits</th><th class="num">customers</th></tr></thead><tbody><tr><td class="num">100000</td><td class="num">1000</td></tr></tbody></table></div></div>
+<p>Customer 7 has 100 of those visits. Without an index, finding them means a SCAN of all 100,000 rows:</p>
+<div class="sqlbox"><pre><code class="nohl">EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> visits <span class="k">WHERE</span> customer_id = <span class="n">7</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">216</td><td>SCAN visits</td></tr></tbody></table></div></div>
+<p>With an index, SQLite goes straight to those 100 rows and never looks at the other 99,900:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_visits_customer <span class="k">ON</span> <span class="f">visits</span> (customer_id);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> visits <span class="k">WHERE</span> customer_id = <span class="n">7</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">61</td><td>SEARCH visits USING INDEX idx_visits_customer (customer_id=?)</td></tr></tbody></table></div></div>
+<p>Reading 100 rows instead of 100,000 is a thousand times less work. That gap is why one index can turn a query that takes minutes into one that feels instant on a large table. The exact time depends on the computer and the data, so this guide shows the plan rather than a stopwatch.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="when-an-index-cannot-be-used">When an index cannot be used</h2>
+<p>An index only helps when the database can use its sorted order. These are the common ways to accidentally stop that.</p>
+<h3>1. Wrapping the column in a function</h3>
+<p>The index on <code>status</code> stores <code>paid</code>, <code>pending</code> and so on. It does not store <code>LOWER(status)</code>, so SQLite has to work that out for every row:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_status <span class="k">ON</span> <span class="f">orders</span> (status);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> <span class="f">LOWER</span>(status) = <span class="s">'paid'</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">216</td><td>SCAN orders</td></tr></tbody></table></div></div>
+<p>Compare the plain column and the index is used again: <code>WHERE status = 'paid'</code>. If you really do need to search on the function, SQLite (since version 3.9.0) can index the expression itself:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_lower_status <span class="k">ON</span> <span class="f">orders</span> (<span class="f">LOWER</span>(status));
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> <span class="f">LOWER</span>(status) = <span class="s">'paid'</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">61</td><td>SEARCH orders USING INDEX idx_orders_lower_status (&lt;expr&gt;=?)</td></tr></tbody></table></div></div>
+<h3>2. A wildcard at the start of LIKE</h3>
+<p>An index is sorted by the start of each value. <code>LIKE '%sha'</code> asks about the end, so the sorted order is no help and every row is checked:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_customers_name <span class="k">ON</span> <span class="f">customers</span> (name);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers <span class="k">WHERE</span> name <span class="k">LIKE</span> <span class="s">'%sha'</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">216</td><td>SCAN customers</td></tr></tbody></table></div></div>
+<p>A pattern with a fixed start, such as <code>'As%'</code>, can use an index, but in SQLite only an index that ignores capitals, because SQLite's LIKE ignores capitals too. Such an index is created with <code>COLLATE NOCASE</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_customers_name_nocase <span class="k">ON</span> <span class="f">customers</span> (name COLLATE NOCASE);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers <span class="k">WHERE</span> name <span class="k">LIKE</span> <span class="s">'As%'</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">164</td><td>SEARCH customers USING INDEX idx_customers_name_nocase (name&gt;? AND name&lt;?)</td></tr></tbody></table></div></div>
+<h3>3. Skipping the first column of a two-column index</h3>
+<p>An index on <code>(customer_id, order_date)</code> is sorted by customer first, then by date within each customer, like a phone book sorted by surname, then first name. It helps when you know the customer. It cannot help to find a date on its own, just as a phone book cannot find everyone called Ben:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_cust_date <span class="k">ON</span> <span class="f">orders</span> (customer_id, order_date);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> order_date = <span class="s">'2026-03-20'</span>;</code></pre><div class="res"><div class="rl">Date only: a full scan</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">0</td><td class="num">216</td><td>SCAN orders</td></tr></tbody></table></div></div>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_cust_date <span class="k">ON</span> <span class="f">orders</span> (customer_id, order_date);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders
+<span class="k">WHERE</span> customer_id = <span class="n">2</span> <span class="k">AND</span> order_date &gt;= <span class="s">'2026-03-01'</span>;</code></pre><div class="res"><div class="rl">Customer and date: the index is used</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">51</td><td>SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND order_date&gt;?)</td></tr></tbody></table></div></div>
+<h2 id="sorting-and-grouping">Sorting and grouping</h2>
+<p>Indexes help ORDER BY and GROUP BY too. Without one, SQLite builds a temporary sorted structure first, shown as <code>USE TEMP B-TREE</code>:</p>
+<div class="sqlbox"><pre><code class="nohl">EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> order_date;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">216</td><td>SCAN orders</td></tr><tr><td class="num">14</td><td class="num">0</td><td class="num">0</td><td>USE TEMP B-TREE FOR ORDER BY</td></tr></tbody></table></div></div>
+<p>With an index on <code>order_date</code>, the rows can be read in index order, so the extra sorting step disappears:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_date <span class="k">ON</span> <span class="f">orders</span> (order_date);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> order_date;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">4</td><td class="num">0</td><td class="num">225</td><td>SCAN orders USING INDEX idx_orders_date</td></tr></tbody></table></div></div>
+<p>The plan still says SCAN, because every order is returned, but there is no separate sort. The <a href="/guides/sql-order-of-execution">order of execution</a> guide explains where ORDER BY happens in a query.</p>
+<h2 id="joins">Joins</h2>
+<p>A plan for a <a href="/guides/sql-joins">JOIN</a> has one line per table:</p>
+<div class="sqlbox"><pre><code class="nohl">EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> c.name, o.amount
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0</td><td class="num">216</td><td>SCAN o</td></tr><tr><td class="num">5</td><td class="num">0</td><td class="num">45</td><td>SEARCH c USING INTEGER PRIMARY KEY (rowid=?)</td></tr></tbody></table></div></div>
+<p>Read it top to bottom: SQLite scans the orders (<code>o</code>), and for each one it searches for the matching customer (<code>c</code>) by primary key. That second step is fast because primary keys are indexed. Now filter on the customers side, and add an index on the foreign key <code>orders.customer_id</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_customer <span class="k">ON</span> <span class="f">orders</span> (customer_id);
+
+EXPLAIN QUERY PLAN
+<span class="k">SELECT</span> c.name, o.amount
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> c.city = <span class="s">'Delhi'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">id</th><th class="num">parent</th><th class="num">notused</th><th>detail</th></tr></thead><tbody><tr><td class="num">4</td><td class="num">0</td><td class="num">216</td><td>SCAN c</td></tr><tr><td class="num">8</td><td class="num">0</td><td class="num">61</td><td>SEARCH o USING INDEX idx_orders_customer (customer_id=?)</td></tr></tbody></table></div></div>
+<p>Now SQLite scans the customers and, for each one in Delhi, searches the new index for that customer's orders. This is why the <a href="/guides/sql-primary-foreign-keys">keys guide</a> recommends indexing foreign key columns.</p>
+<h2 id="indexes-have-a-cost">Indexes have a cost</h2>
+<p>If indexes make reads faster, why not index every column? Because each index is extra data that has to be kept up to date:</p>
+<ul><li>Every INSERT, UPDATE and DELETE must also update every index on the table, so writes get slower with each index you add.</li><li>Each index takes extra space, because it stores its own sorted copy of the columns.</li><li>On small tables, a scan is already fast, so an index makes little difference.</li></ul>
+<p>A sensible rule: index the columns you often search with WHERE, join on, or sort by, on tables that are large. Check the plan before and after, and drop an index that is never used with <code>DROP INDEX idx_name;</code>.</p>
+<p>To list the indexes in a SQLite database:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> INDEX idx_orders_customer <span class="k">ON</span> <span class="f">orders</span> (customer_id);
+
+<span class="k">SELECT</span> name, tbl_name <span class="k">FROM</span> sqlite_schema <span class="k">WHERE</span> type = <span class="s">'index'</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th><th>tbl_name</th></tr></thead><tbody><tr><td>idx_orders_customer</td><td>orders</td></tr></tbody></table></div></div>
+<p>One more use: a <strong>unique</strong> index, <code>CREATE UNIQUE INDEX</code>, also refuses duplicate values. The <a href="/guides/sql-distinct-duplicates">duplicates guide</a> uses one to stop the same email being added twice.</p>
+<h2 id="query-plans-in-other-databases">Query plans in other databases</h2>
+<p><code>CREATE INDEX name ON table (column)</code> looks much the same everywhere. Seeing the plan differs:</p>
+<table class="plain"><thead><tr><th>Database</th><th>How to see the plan</th><th>A full scan looks like</th></tr></thead><tbody><tr><td>SQLite</td><td><code>EXPLAIN QUERY PLAN SELECT ...</code></td><td><code>SCAN table</code></td></tr><tr><td>PostgreSQL</td><td><code>EXPLAIN SELECT ...</code></td><td><code>Seq Scan on table</code>; an index shows as <code>Index Scan</code></td></tr><tr><td>MySQL</td><td><code>EXPLAIN SELECT ...</code></td><td><code>ALL</code> in the <code>type</code> column</td></tr><tr><td>SQL Server</td><td>In SQL Server Management Studio, Query menu, then Display Estimated Execution Plan; or <code>SET SHOWPLAN_XML ON</code></td><td>A scan operator in the plan</td></tr></tbody></table>
+<p>Sources: SQLite's EXPLAIN QUERY PLAN, CREATE INDEX and expression index pages; PostgreSQL's &quot;Using EXPLAIN&quot;; MySQL 8.4's EXPLAIN output format; Microsoft's page on displaying the estimated execution plan.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Guessing instead of looking.</strong> Run EXPLAIN QUERY PLAN before and after adding an index. Let the plan tell you.</li><li><strong>A function on the searched column.</strong> <code>WHERE LOWER(email) = ...</code> or <code>WHERE amount + 0 &gt; 50</code> cannot use a plain index on that column.</li><li><strong>A leading wildcard.</strong> <code>LIKE '%text'</code> always reads every row.</li><li><strong>The wrong column first in a two-column index.</strong> Put the column you always filter on first.</li><li><strong>Indexing everything.</strong> Every index slows down writes and uses space. Index what your queries actually search.</li><li><strong>Forgetting the foreign key columns.</strong> They are not indexed automatically in SQLite, PostgreSQL or SQL Server.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Does an index change the result of a query?</h3><p>No. The same rows come back. An index only changes how quickly the database finds them, and sometimes the order of rows when you have not written an ORDER BY.</p><h3>How many indexes should a table have?</h3><p>There is no fixed number. Start with the primary key, add indexes for columns you often filter or join on in large tables, and check each one with the query plan.</p><h3>Why did SQLite ignore my index?</h3><p>Usually one of the cases above: a function on the column, a leading wildcard, or the wrong first column. On a tiny table, a scan may simply be cheaper.</p><h3>What does EXPLAIN without QUERY PLAN do in SQLite?</h3><p>It shows the low-level instructions SQLite's engine runs, which is mainly useful to SQLite's own developers. For tuning queries, use EXPLAIN QUERY PLAN.</p><h3>Can I see plans in SQL Visual Studio?</h3><p>Yes. Visualize in SQL Visual Studio (SQL Visual Explainer) has a query plan view for the query you run, plus performance checks.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">See the plan for any query</h2><p>In SQL Visual Studio, <strong>Visualize</strong> shows the query plan for the query you run, next to a step-by-step replay and performance checks. Try the examples on this page and watch SCAN turn into SEARCH.</p><a class="btn" href="/#/visualize">Open Visualize</a><a class="btn ghost" href="/#/learn">Open Learn</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-order-of-execution"><b>Order of execution</b><span>The order SQL really runs in, and why it explains most beginner errors.</span></a><a class="card" href="/guides/sql-primary-foreign-keys"><b>Primary and foreign keys</b><span>How tables point at each other, and how to read an ER diagram.</span></a><a class="card" href="/guides/sql-joins"><b>SQL JOINs</b><span>Combine tables with INNER and LEFT JOIN, and avoid the classic traps.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

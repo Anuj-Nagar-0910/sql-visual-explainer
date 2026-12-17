@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL DISTINCT and How to Find Duplicates · SQL Visual Studio</title>
+<meta name="description" content="Remove repeated values from a result with DISTINCT, count distinct values, find duplicate rows with GROUP BY and HAVING, and delete the extra copies safely.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-distinct-duplicates">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-distinct-duplicates">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL DISTINCT and How to Find Duplicates · SQL Visual Studio">
+<meta property="og:description" content="Remove repeated values from a result with DISTINCT, count distinct values, find duplicate rows with GROUP BY and HAVING, and delete the extra copies safely.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"DISTINCT, and how to find and remove duplicates","description":"Remove repeated values from a result with DISTINCT, count distinct values, find duplicate rows with GROUP BY and HAVING, and delete the extra copies safely.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-distinct-duplicates","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"DISTINCT and duplicates","item":"https://sqlvisualstudio.com/guides/sql-distinct-duplicates"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">DISTINCT and duplicates</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 18 of 24</p><h1>DISTINCT, and how to find and remove duplicates</h1>
+<p class="lede">Duplicates come in two kinds. Sometimes a <strong>result</strong> repeats a value, like the same city listed twice, and you only want each one once. That is what <code>DISTINCT</code> is for. Other times the <strong>table itself</strong> holds the same thing twice, like a customer who signed up two times. That is a data problem, and DISTINCT only hides it. This guide covers both.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>6 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#distinct-each-value-once">DISTINCT: each value once</a></li><li><a href="#finding-duplicate-rows-in-a-table">Finding duplicate rows in a table</a></li><li><a href="#removing-the-extra-copies-safely">Removing the extra copies safely</a></li><li><a href="#other-places-duplicates-are-removed">Other places duplicates are removed</a></li><li><a href="#duplicates-in-other-databases">Duplicates in other databases</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="distinct-each-value-once">DISTINCT: each value once</h2>
+<p>Ask for every customer's city and you get five rows, with Delhi twice:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> city <span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>city</th></tr></thead><tbody><tr><td>Delhi</td></tr><tr><td>Leeds</td></tr><tr><td>Austin</td></tr><tr><td>Delhi</td></tr><tr><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Add <code>DISTINCT</code> straight after <code>SELECT</code> and repeated rows are dropped from the result:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="k">DISTINCT</span> city <span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>city</th></tr></thead><tbody><tr><td>Delhi</td></tr><tr><td>Leeds</td></tr><tr><td>Austin</td></tr><tr><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Two things to notice. Delhi now appears once. And the missing city, Eli's <a href="/guides/sql-null">NULL</a>, is kept as one row: for DISTINCT, all NULLs count as the same.</p>
+<h3>DISTINCT looks at the whole row</h3>
+<p>With several columns, DISTINCT removes only rows where <strong>every</strong> column repeats. Customer 1 has two paid orders and one pending, so two different rows remain for that customer:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="k">DISTINCT</span> customer_id, status
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> customer_id;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">customer_id</th><th>status</th></tr></thead><tbody><tr><td class="num">1</td><td>paid</td></tr><tr><td class="num">1</td><td>pending</td></tr><tr><td class="num">2</td><td>refunded</td></tr><tr><td class="num">2</td><td>paid</td></tr><tr><td class="num">3</td><td>paid</td></tr><tr><td class="num">4</td><td>pending</td></tr></tbody></table></div></div>
+<p>A common surprise is expecting <code>DISTINCT customer_id, status</code> to give one row per customer. It cannot: DISTINCT is not a function of one column, even if you write brackets around it. For one row per customer, use <a href="/guides/sql-group-by-having">GROUP BY</a>.</p>
+<h3>COUNT(DISTINCT ...)</h3>
+<p>Inside <code>COUNT</code>, DISTINCT counts the different values. Compare the three counts:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*)             <span class="k">AS</span> customers,
+       <span class="f">COUNT</span>(city)          <span class="k">AS</span> with_a_city,
+       <span class="f">COUNT</span>(<span class="k">DISTINCT</span> city) <span class="k">AS</span> different_cities
+<span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customers</th><th class="num">with_a_city</th><th class="num">different_cities</th></tr></thead><tbody><tr><td class="num">5</td><td class="num">4</td><td class="num">3</td></tr></tbody></table></div></div>
+<p>Five customers, four with a city, three different cities. <code>COUNT(DISTINCT city)</code> ignores NULL, just as <code>COUNT(city)</code> does.</p>
+<h3>When DISTINCT hides a problem</h3>
+<p>Join customers to orders and each customer appears once per order:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Asha</td></tr><tr><td>Ben</td></tr><tr><td>Chen</td></tr><tr><td>Dara</td></tr><tr><td>Ben</td></tr><tr><td>Asha</td></tr></tbody></table></div></div>
+<p>Adding DISTINCT shrinks this to four names, and it is tempting to stop there. But if you find yourself reaching for DISTINCT after a <a href="/guides/sql-joins">JOIN</a>, ask why the rows repeat. Often the real question is &quot;which customers have at least one order?&quot;, and <code>WHERE EXISTS</code> answers it directly without making and then throwing away extra rows. The <a href="/guides/sql-subqueries">subqueries guide</a> shows how.</p>
+<h2 id="finding-duplicate-rows-in-a-table">Finding duplicate rows in a table</h2>
+<p>Now the second kind: the same thing stored twice. This newsletter sign-up list has a problem. Some people signed up more than once:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> * <span class="k">FROM</span> signups;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">signup_id</th><th>email</th><th>signed_up</th></tr></thead><tbody><tr><td class="num">1</td><td>asha@example.com</td><td>2026-01-03</td></tr><tr><td class="num">2</td><td>ben@example.com</td><td>2026-01-04</td></tr><tr><td class="num">3</td><td>asha@example.com</td><td>2026-01-09</td></tr><tr><td class="num">4</td><td>chen@example.com</td><td>2026-01-11</td></tr><tr><td class="num">5</td><td>Ben@Example.com</td><td>2026-01-15</td></tr><tr><td class="num">6</td><td>dara@example.com</td><td>2026-01-20</td></tr><tr><td class="num">7</td><td>asha@example.com</td><td>2026-02-02</td></tr><tr><td class="num">8</td><td>dara@example.com </td><td>2026-02-05</td></tr></tbody></table></div></div>
+<p>To find repeats, group by the column that should be unique and keep the groups with more than one row. <code>HAVING</code> filters groups, the way WHERE filters rows:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> email, <span class="f">COUNT</span>(*) <span class="k">AS</span> copies
+<span class="k">FROM</span> signups
+<span class="k">GROUP</span> <span class="k">BY</span> email
+<span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt; <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>email</th><th class="num">copies</th></tr></thead><tbody><tr><td>asha@example.com</td><td class="num">3</td></tr></tbody></table></div></div>
+<p>Asha signed up three times. But look at the table again: <code>ben@example.com</code> and <code>Ben@Example.com</code> are the same person, and so are the two Dara rows. Why did they not show up?</p>
+<h3>Near-duplicates: capitals and spaces</h3>
+<p>To SQLite, <code>Ben</code> and <code>ben</code> are different text, and so is an email with a space on the end. The space is invisible in a table. Putting square brackets around the value and counting its characters shows it:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> signup_id,
+       <span class="s">'['</span> || email || <span class="s">']'</span> <span class="k">AS</span> email_shown,
+       <span class="f">LENGTH</span>(email)       <span class="k">AS</span> characters
+<span class="k">FROM</span> signups
+<span class="k">WHERE</span> email <span class="k">LIKE</span> <span class="s">'dara%'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">signup_id</th><th>email_shown</th><th class="num">characters</th></tr></thead><tbody><tr><td class="num">6</td><td>[dara@example.com]</td><td class="num">16</td></tr><tr><td class="num">8</td><td>[dara@example.com ]</td><td class="num">17</td></tr></tbody></table></div></div>
+<p>The fix is to compare a cleaned-up version of the value: <code>TRIM</code> removes spaces at both ends and <code>LOWER</code> turns capitals into small letters. The <a href="/guides/sql-string-functions">string functions guide</a> covers both. Group by the cleaned value and all three people with repeats appear:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email)) <span class="k">AS</span> clean_email,
+       <span class="f">COUNT</span>(*)           <span class="k">AS</span> copies
+<span class="k">FROM</span> signups
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+<span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt; <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>clean_email</th><th class="num">copies</th></tr></thead><tbody><tr><td>asha@example.com</td><td class="num">3</td></tr><tr><td>ben@example.com</td><td class="num">2</td></tr><tr><td>dara@example.com</td><td class="num">2</td></tr></tbody></table></div></div>
+<h3>Seeing every copy</h3>
+<p>The grouped result tells you which emails repeat, but not which rows they are. Feed it into a <a href="/guides/sql-subqueries">subquery</a> to list the rows themselves:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> *
+<span class="k">FROM</span> signups
+<span class="k">WHERE</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email)) <span class="f">IN</span> (
+  <span class="k">SELECT</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+  <span class="k">FROM</span> signups
+  <span class="k">GROUP</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+  <span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt; <span class="n">1</span>
+)
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email)), signup_id;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">signup_id</th><th>email</th><th>signed_up</th></tr></thead><tbody><tr><td class="num">1</td><td>asha@example.com</td><td>2026-01-03</td></tr><tr><td class="num">3</td><td>asha@example.com</td><td>2026-01-09</td></tr><tr><td class="num">7</td><td>asha@example.com</td><td>2026-02-02</td></tr><tr><td class="num">2</td><td>ben@example.com</td><td>2026-01-04</td></tr><tr><td class="num">5</td><td>Ben@Example.com</td><td>2026-01-15</td></tr><tr><td class="num">6</td><td>dara@example.com</td><td>2026-01-20</td></tr><tr><td class="num">8</td><td>dara@example.com </td><td>2026-02-05</td></tr></tbody></table></div></div>
+<h3>Numbering the copies</h3>
+<p>A <a href="/guides/sql-window-functions">window function</a> can number each copy within its group. The first sign-up gets 1, the next 2, and so on. Every row numbered 2 or higher is an extra copy:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> signup_id, email,
+       <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (
+         <span class="k">PARTITION</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+         <span class="k">ORDER</span> <span class="k">BY</span> signup_id
+       ) <span class="k">AS</span> copy_no
+<span class="k">FROM</span> signups;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">signup_id</th><th>email</th><th class="num">copy_no</th></tr></thead><tbody><tr><td class="num">1</td><td>asha@example.com</td><td class="num">1</td></tr><tr><td class="num">3</td><td>asha@example.com</td><td class="num">2</td></tr><tr><td class="num">7</td><td>asha@example.com</td><td class="num">3</td></tr><tr><td class="num">2</td><td>ben@example.com</td><td class="num">1</td></tr><tr><td class="num">5</td><td>Ben@Example.com</td><td class="num">2</td></tr><tr><td class="num">4</td><td>chen@example.com</td><td class="num">1</td></tr><tr><td class="num">6</td><td>dara@example.com</td><td class="num">1</td></tr><tr><td class="num">8</td><td>dara@example.com </td><td class="num">2</td></tr></tbody></table></div></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="removing-the-extra-copies-safely">Removing the extra copies safely</h2>
+<p>Decide first which copy to keep. Here it is the earliest sign-up, which has the smallest <code>signup_id</code> in each group. Then follow the habit from the <a href="/guides/sql-insert-update-delete">INSERT, UPDATE and DELETE guide</a>: run a SELECT with the same WHERE before you delete anything.</p>
+<div class="sqlbox"><div class="cap">Step 1: look at the rows that will go</div><pre><code class="nohl"><span class="k">SELECT</span> *
+<span class="k">FROM</span> signups
+<span class="k">WHERE</span> signup_id <span class="k">NOT</span> <span class="f">IN</span> (
+  <span class="k">SELECT</span> <span class="f">MIN</span>(signup_id)
+  <span class="k">FROM</span> signups
+  <span class="k">GROUP</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+);</code></pre><div class="res"><div class="rl">The extra copies: 4 rows</div><table><thead><tr><th class="num">signup_id</th><th>email</th><th>signed_up</th></tr></thead><tbody><tr><td class="num">3</td><td>asha@example.com</td><td>2026-01-09</td></tr><tr><td class="num">5</td><td>Ben@Example.com</td><td>2026-01-15</td></tr><tr><td class="num">7</td><td>asha@example.com</td><td>2026-02-02</td></tr><tr><td class="num">8</td><td>dara@example.com </td><td>2026-02-05</td></tr></tbody></table></div></div>
+<p>Four extra copies: two of Asha's, one of Ben's and one of Dara's. Exactly what we want gone. Now swap SELECT * for DELETE:</p>
+<div class="sqlbox"><div class="cap">Step 2: delete them, then check</div><pre><code class="nohl"><span class="k">DELETE</span> <span class="k">FROM</span> signups
+<span class="k">WHERE</span> signup_id <span class="k">NOT</span> <span class="f">IN</span> (
+  <span class="k">SELECT</span> <span class="f">MIN</span>(signup_id)
+  <span class="k">FROM</span> signups
+  <span class="k">GROUP</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> signups;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th class="num">signup_id</th><th>email</th><th>signed_up</th></tr></thead><tbody><tr><td class="num">1</td><td>asha@example.com</td><td>2026-01-03</td></tr><tr><td class="num">2</td><td>ben@example.com</td><td>2026-01-04</td></tr><tr><td class="num">4</td><td>chen@example.com</td><td>2026-01-11</td></tr><tr><td class="num">6</td><td>dara@example.com</td><td>2026-01-20</td></tr></tbody></table></div></div>
+<p>One row per person remains. To keep the <strong>latest</strong> sign-up instead, use <code>MAX(signup_id)</code> in place of MIN. On real data, run the DELETE inside <code>BEGIN</code> and check before you <code>COMMIT</code>, so you can still roll back.</p>
+<h3>Stop it happening again</h3>
+<p>Cleaning up once is not enough if the next sign-up form adds another copy. A <strong>unique index</strong> makes the database refuse duplicates. Because the problem here is capitals and spaces, the index is built on the cleaned value. SQLite accepts a unique index on an expression like this:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">DELETE</span> <span class="k">FROM</span> signups
+<span class="k">WHERE</span> signup_id <span class="k">NOT</span> <span class="f">IN</span> (
+  <span class="k">SELECT</span> <span class="f">MIN</span>(signup_id) <span class="k">FROM</span> signups <span class="k">GROUP</span> <span class="k">BY</span> <span class="f">LOWER</span>(<span class="f">TRIM</span>(email))
+);
+<span class="k">CREATE</span> UNIQUE INDEX idx_signups_email <span class="k">ON</span> <span class="f">signups</span> (<span class="f">LOWER</span>(<span class="f">TRIM</span>(email)));
+
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">signups</span> (email, signed_up)
+<span class="f">VALUES</span> (<span class="s">'ASHA@example.com'</span>, <span class="s">'2026-03-01'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">UNIQUE constraint failed: index 'idx_signups_email'</div></div></div>
+<p>The index must be created <strong>after</strong> the clean-up, because it cannot be built while duplicates are still in the table. For a plain column, <code>UNIQUE</code> in <a href="/guides/sql-create-table">CREATE TABLE</a> does the same job.</p>
+<h2 id="other-places-duplicates-are-removed">Other places duplicates are removed</h2>
+<ul><li><strong>UNION</strong> combines two results and removes duplicate rows. <strong>UNION ALL</strong> keeps them all and is faster. See <a href="/guides/sql-union-intersect-except">set operations</a>.</li><li><strong>GROUP BY</strong> gives one row per group, so grouping by a column has the same effect as DISTINCT on it, plus the ability to count or add up each group.</li><li><strong>SUM(DISTINCT ...)</strong> and <strong>AVG(DISTINCT ...)</strong> exist too, but they skip repeated <strong>values</strong>, not repeated rows. Two different orders of 95 would be added once. That is rarely what you want.</li></ul>
+<h2 id="duplicates-in-other-databases">Duplicates in other databases</h2>
+<table class="plain"><thead><tr><th></th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead><tbody><tr><td><code>Ben</code> and <code>ben</code> by default</td><td>Different</td><td>Different (deterministic collation)</td><td>The same (default collation <code>utf8mb4_0900_ai_ci</code> ignores case)</td><td>Set at install from the server's locale; for US English, the same</td></tr><tr><td>One row per group, picking which</td><td>ROW_NUMBER() or MIN/MAX</td><td><code>DISTINCT ON (...)</code>, or ROW_NUMBER()</td><td>ROW_NUMBER()</td><td>ROW_NUMBER()</td></tr></tbody></table>
+<p>The first row matters most. A query that finds three duplicate groups in SQLite can find a different number in MySQL or SQL Server, because those usually treat capital and small letters as equal. One more MySQL difference: it does not allow the clean-up DELETE above as written. Its manual says &quot;You cannot delete from a table and select from the same table in a subquery&quot;, so in MySQL the rows to keep have to be found another way. Sources: PostgreSQL's collation and SELECT pages, MySQL 8.4's character set and DELETE pages, and Microsoft's collation page.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Using DISTINCT to hide a bad join.</strong> The repeats come from the join. Fix the query, often with EXISTS or GROUP BY.</li><li><strong>Expecting DISTINCT to apply to one column.</strong> It always applies to the whole row of the result.</li><li><strong>Missing near-duplicates.</strong> Capitals and trailing spaces make the same value look different. Compare <code>LOWER(TRIM(...))</code>.</li><li><strong>Deleting without looking first.</strong> Run the SELECT with the same WHERE and read the rows before deleting.</li><li><strong>Deleting every copy.</strong> Keep one per group with MIN or MAX, not none.</li><li><strong>Cleaning up but not preventing.</strong> Add a UNIQUE constraint or index once the data is clean.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Is DISTINCT slow?</h3><p>It has to compare rows to find repeats, so on large results it costs time. On small results you will not notice. If you only need it because of a join, rewriting the query is usually faster.</p><h3>Does DISTINCT sort the result?</h3><p>Not reliably. The order you get is not promised. Add ORDER BY whenever the order matters.</p><h3>What is the difference between DISTINCT and GROUP BY?</h3><p>For removing repeats they can give the same rows. GROUP BY also lets you count, add up or average each group. Use DISTINCT for a plain list of different values.</p><h3>How do I find rows where several columns repeat?</h3><p>Group by all of those columns: <code>GROUP BY email, signed_up HAVING COUNT(*) &gt; 1</code>.</p><h3>Where can I practise?</h3><p>On the Practice screen of SQL Visual Studio (SQL Visual Explainer), in the grouping challenges, or by loading your own CSV on the Data screen and hunting for repeats.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Practise finding repeats</h2><p>The <strong>Practice</strong> screen in SQL Visual Studio has graded challenges on grouping and counting, which is most of what finding duplicates takes. Every answer runs on a real database in your browser.</p><a class="btn" href="/#/practice">Open Practice</a><a class="btn ghost" href="/#/visualize">Open Visualize</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a><a class="card" href="/guides/sql-window-functions"><b>Window functions</b><span>Keep every row and add totals, ranks and running sums beside it.</span></a><a class="card" href="/guides/sql-insert-update-delete"><b>INSERT, UPDATE, DELETE</b><span>Add, change and remove rows without losing data you meant to keep.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

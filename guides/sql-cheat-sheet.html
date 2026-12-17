@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Cheat Sheet for Beginners · SQL Visual Studio</title>
+<meta name="description" content="A one-page SQL cheat sheet with a tested example for each common task: SELECT, WHERE, JOIN, GROUP BY, window functions, CTEs, INSERT, UPDATE and DELETE.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-cheat-sheet">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-cheat-sheet">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Cheat Sheet for Beginners · SQL Visual Studio">
+<meta property="og:description" content="A one-page SQL cheat sheet with a tested example for each common task: SELECT, WHERE, JOIN, GROUP BY, window functions, CTEs, INSERT, UPDATE and DELETE.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL cheat sheet: the statements you will use most","description":"A one-page SQL cheat sheet with a tested example for each common task: SELECT, WHERE, JOIN, GROUP BY, window functions, CTEs, INSERT, UPDATE and DELETE.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-cheat-sheet","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"SQL cheat sheet","item":"https://sqlvisualstudio.com/guides/sql-cheat-sheet"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">SQL cheat sheet</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 22 of 24</p><h1>SQL cheat sheet: the statements you will use most</h1>
+<p class="lede">This page is for coming back to. Each section shows one everyday task, a short example that really runs, and a link to the full guide when you want the details. Every example uses the same two small tables, <code>customers</code> and <code>orders</code>, shown just below. Bookmark it, and use your browser's find (Ctrl+F, or Cmd+F on a Mac) to jump to a keyword.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>5 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#reading-data">Reading data</a></li><li><a href="#filtering-rows">Filtering rows</a></li><li><a href="#combining-tables">Combining tables</a></li><li><a href="#summarising">Summarising</a></li><li><a href="#conditions-and-missing-values">Conditions and missing values</a></li><li><a href="#queries-inside-queries">Queries inside queries</a></li><li><a href="#window-functions">Window functions</a></li><li><a href="#text-and-dates">Text and dates</a></li><li><a href="#changing-data">Changing data</a></li><li><a href="#creating-tables-and-indexes">Creating tables and indexes</a></li><li><a href="#the-order-you-write-it-and-the-order-it-runs">The order you write it, and the order it runs</a></li><li><a href="#the-same-thing-in-other-databases">The same thing in other databases</a></li><li><a href="#mistakes-worth-remembering">Mistakes worth remembering</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<div class="sqlbox"><div class="cap">Table: customers</div><div class="res"><div class="rl">5 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td class="num">3</td><td>Chen</td><td>Austin</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td class="num">5</td><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div><div class="sqlbox"><div class="cap">Table: orders</div><div class="res"><div class="rl">7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<h2 id="reading-data">Reading data</h2>
+<p><strong>Pick columns, rename them, sort, and take the first few rows.</strong> <code>AS</code> gives a column a new name in the result. <code>ORDER BY ... DESC</code> sorts from largest to smallest, and <code>LIMIT</code> keeps the first rows. More in <a href="/guides/sql-select-where">SELECT and WHERE</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount <span class="k">AS</span> total
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> amount <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">3</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">total</th></tr></thead><tbody><tr><td class="num">104</td><td class="num">200</td></tr><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">106</td><td class="num">95</td></tr></tbody></table></div></div>
+<p><strong>Each value once:</strong> <code>DISTINCT</code> removes repeated rows from the result. More in <a href="/guides/sql-distinct-duplicates">DISTINCT and duplicates</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="k">DISTINCT</span> status <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> status;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>status</th></tr></thead><tbody><tr><td>paid</td></tr><tr><td>pending</td></tr><tr><td>refunded</td></tr></tbody></table></div></div>
+<h2 id="filtering-rows">Filtering rows</h2>
+<p><strong>WHERE keeps the rows where the condition is true.</strong> Combine conditions with <code>AND</code> and <code>OR</code>, and use brackets when you mix them.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount, status
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'paid'</span> <span class="k">AND</span> amount &gt;= <span class="n">90</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">104</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">106</td><td class="num">95</td><td>paid</td></tr></tbody></table></div></div>
+<table class="plain"><thead><tr><th>To keep rows where...</th><th>Write</th></tr></thead><tbody><tr><td>the value is one of a list</td><td><code>status IN ('paid', 'pending')</code></td></tr><tr><td>the value is in a range (both ends included)</td><td><code>order_date BETWEEN '2026-02-01' AND '2026-02-28'</code></td></tr><tr><td>text starts with A</td><td><code>name LIKE 'A%'</code></td></tr><tr><td>text contains &quot;example&quot;</td><td><code>email LIKE '%example%'</code></td></tr><tr><td>the value is missing</td><td><code>email IS NULL</code>, never <code>= NULL</code></td></tr><tr><td>the value is not missing</td><td><code>email IS NOT NULL</code></td></tr></tbody></table>
+<p>Missing values are the usual source of surprises. A <a href="/guides/sql-null">NULL</a> is never equal to anything, so it needs <code>IS NULL</code>:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name <span class="k">FROM</span> customers <span class="k">WHERE</span> email <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Chen</td></tr><tr><td>Eli</td></tr></tbody></table></div></div>
+<h2 id="combining-tables">Combining tables</h2>
+<p><strong>INNER JOIN keeps only rows that match on both sides.</strong> <code>ON</code> says which columns must match. More in <a href="/guides/sql-joins">SQL JOINs</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id, o.amount
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> c.city = <span class="s">'Delhi'</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td><td class="num">120</td></tr><tr><td>Asha</td><td class="num">102</td><td class="num">80</td></tr><tr><td>Dara</td><td class="num">105</td><td class="num">60</td></tr><tr><td>Asha</td><td class="num">107</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p><strong>LEFT JOIN keeps every row from the left table,</strong> filling the right side with NULL where nothing matches. Add <code>WHERE ... IS NULL</code> to find rows with no match, like customers who never ordered:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.order_id <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Eli</td></tr></tbody></table></div></div>
+<p><strong>UNION stacks two results</strong> that have the same columns, and removes duplicates; <code>UNION ALL</code> keeps them. <code>INTERSECT</code> keeps rows in both, <code>EXCEPT</code> rows in the first only. More in <a href="/guides/sql-union-intersect-except">set operations</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id <span class="k">FROM</span> customers
+EXCEPT
+<span class="k">SELECT</span> customer_id <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customer_id</th></tr></thead><tbody><tr><td class="num">5</td></tr></tbody></table></div></div>
+<h2 id="summarising">Summarising</h2>
+<p><strong>Aggregate functions</strong> turn many rows into one value: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. They skip NULLs, except <code>COUNT(*)</code>, which counts rows.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> orders, <span class="f">COUNT</span>(amount) <span class="k">AS</span> with_amount,
+       <span class="f">SUM</span>(amount) <span class="k">AS</span> total, <span class="f">ROUND</span>(<span class="f">AVG</span>(amount), <span class="n">2</span>) <span class="k">AS</span> average
+<span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">orders</th><th class="num">with_amount</th><th class="num">total</th><th class="num">average</th></tr></thead><tbody><tr><td class="num">7</td><td class="num">6</td><td class="num">600.5</td><td class="num">100.08</td></tr></tbody></table></div></div>
+<p><strong>GROUP BY gives one row per group;</strong> <code>HAVING</code> filters the groups, after they are counted. More in <a href="/guides/sql-group-by-having">GROUP BY and HAVING</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id, <span class="f">COUNT</span>(*) <span class="k">AS</span> orders, <span class="f">SUM</span>(amount) <span class="k">AS</span> spent
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id
+<span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt;= <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">customer_id</th><th class="num">orders</th><th class="num">spent</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">3</td><td class="num">200</td></tr><tr><td class="num">2</td><td class="num">2</td><td class="num">140.5</td></tr></tbody></table></div></div>
+<h2 id="conditions-and-missing-values">Conditions and missing values</h2>
+<p><strong>CASE picks a value by condition,</strong> like IF in a spreadsheet. The first true WHEN wins. More in <a href="/guides/sql-case-when">CASE expressions</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount,
+       <span class="k">CASE</span> <span class="k">WHEN</span> amount &gt;= <span class="n">100</span> <span class="k">THEN</span> <span class="s">'large'</span>
+            <span class="k">WHEN</span> amount &gt;= <span class="n">50</span>  <span class="k">THEN</span> <span class="s">'medium'</span>
+            <span class="k">ELSE</span> <span class="s">'small'</span>
+       <span class="k">END</span> <span class="k">AS</span> size
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th>size</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td><td>large</td></tr><tr><td class="num">102</td><td class="num">80</td><td>medium</td></tr><tr><td class="num">103</td><td class="num">45.5</td><td>small</td></tr><tr><td class="num">104</td><td class="num">200</td><td>large</td></tr><tr><td class="num">105</td><td class="num">60</td><td>medium</td></tr><tr><td class="num">106</td><td class="num">95</td><td>medium</td></tr></tbody></table></div></div>
+<p><strong>COALESCE gives the first value that is not NULL,</strong> which is the usual way to show something friendlier than an empty cell:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, <span class="f">COALESCE</span>(city, <span class="s">'unknown'</span>) <span class="k">AS</span> city <span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>name</th><th>city</th></tr></thead><tbody><tr><td>Asha</td><td>Delhi</td></tr><tr><td>Ben</td><td>Leeds</td></tr><tr><td>Chen</td><td>Austin</td></tr><tr><td>Dara</td><td>Delhi</td></tr><tr><td>Eli</td><td>unknown</td></tr></tbody></table></div></div>
+<h2 id="queries-inside-queries">Queries inside queries</h2>
+<p><strong>A subquery</strong> is a SELECT in brackets, used where a value or a list would go. More in <a href="/guides/sql-subqueries">subqueries</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, amount
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount &gt; (<span class="k">SELECT</span> <span class="f">AVG</span>(amount) <span class="k">FROM</span> orders);</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">104</td><td class="num">200</td></tr></tbody></table></div></div>
+<p><strong>A CTE</strong> names a query with <code>WITH</code> so the main query can use it like a table. It reads top to bottom, which makes long queries easier to follow. More in <a href="/guides/sql-cte-with">CTEs</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">WITH</span> spend <span class="f">AS</span> (
+  <span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> spent
+  <span class="k">FROM</span> orders
+  <span class="k">WHERE</span> status = <span class="s">'paid'</span>
+  <span class="k">GROUP</span> <span class="k">BY</span> customer_id
+)
+<span class="k">SELECT</span> c.name, s.spent
+<span class="k">FROM</span> spend <span class="k">AS</span> s
+<span class="k">JOIN</span> customers <span class="k">AS</span> c <span class="k">ON</span> c.customer_id = s.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> s.spent <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th class="num">spent</th></tr></thead><tbody><tr><td>Asha</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">95</td></tr></tbody></table></div></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="window-functions">Window functions</h2>
+<p><strong>A window function adds a value to every row</strong> without merging rows, unlike GROUP BY. <code>PARTITION BY</code> restarts the calculation for each group, and <code>ORDER BY</code> inside <code>OVER</code> sets the order. More in <a href="/guides/sql-window-functions">window functions</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, customer_id, amount,
+       <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> customer_id <span class="k">ORDER</span> <span class="k">BY</span> order_date) <span class="k">AS</span> nth_order,
+       <span class="f">SUM</span>(amount)  <span class="f">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> order_date)                         <span class="k">AS</span> running_total
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> order_date;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th class="num">amount</th><th class="num">nth_order</th><th class="num">running_total</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td class="num">120</td><td class="num">1</td><td class="num">120</td></tr><tr><td class="num">102</td><td class="num">1</td><td class="num">80</td><td class="num">2</td><td class="num">200</td></tr><tr><td class="num">103</td><td class="num">2</td><td class="num">45.5</td><td class="num">1</td><td class="num">245.5</td></tr><tr><td class="num">104</td><td class="num">3</td><td class="num">200</td><td class="num">1</td><td class="num">445.5</td></tr><tr><td class="num">105</td><td class="num">4</td><td class="num">60</td><td class="num">1</td><td class="num">505.5</td></tr><tr><td class="num">106</td><td class="num">2</td><td class="num">95</td><td class="num">2</td><td class="num">600.5</td></tr><tr><td class="num">107</td><td class="num">1</td><td class="nul">NULL</td><td class="num">3</td><td class="num">600.5</td></tr></tbody></table></div></div>
+<table class="plain"><thead><tr><th>Function</th><th>Gives each row</th></tr></thead><tbody><tr><td><code>ROW_NUMBER()</code></td><td>1, 2, 3 ... with no ties</td></tr><tr><td><code>RANK()</code></td><td>Its rank; ties share a rank and leave a gap (1, 1, 3)</td></tr><tr><td><code>DENSE_RANK()</code></td><td>Its rank with no gaps (1, 1, 2)</td></tr><tr><td><code>LAG(col)</code> / <code>LEAD(col)</code></td><td>The value from the row before / after</td></tr><tr><td><code>SUM(col) OVER (ORDER BY ...)</code></td><td>A running total</td></tr></tbody></table>
+<h2 id="text-and-dates">Text and dates</h2>
+<p><strong>Common text functions:</strong> <code>LENGTH</code>, <code>UPPER</code>, <code>LOWER</code>, <code>TRIM</code>, <code>SUBSTR</code>, <code>INSTR</code>, <code>REPLACE</code>, and <code>||</code> to join text. More in <a href="/guides/sql-string-functions">string functions</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">UPPER</span>(name) <span class="k">AS</span> name,
+       <span class="f">SUBSTR</span>(email, <span class="f">INSTR</span>(email, <span class="s">'@'</span>) + <span class="n">1</span>) <span class="k">AS</span> domain
+<span class="k">FROM</span> customers
+<span class="k">WHERE</span> email <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th>domain</th></tr></thead><tbody><tr><td>ASHA</td><td>example.com</td></tr><tr><td>BEN</td><td>example.com</td></tr><tr><td>DARA</td><td>example.com</td></tr></tbody></table></div></div>
+<p><strong>Dates in SQLite are text</strong> in <code>YYYY-MM-DD</code> form, worked on with <code>date()</code>, <code>strftime()</code> and <code>julianday()</code>. More in <a href="/guides/sql-date-functions">date functions</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, order_date,
+       <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, order_date)  <span class="k">AS</span> month,
+       <span class="f">date</span>(order_date, <span class="s">'+30 days'</span>)   <span class="k">AS</span> due_date
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> order_id &lt;= <span class="n">102</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th><th>month</th><th>due_date</th></tr></thead><tbody><tr><td class="num">101</td><td>2026-01-05</td><td>2026-01</td><td>2026-02-04</td></tr><tr><td class="num">102</td><td>2026-02-11</td><td>2026-02</td><td>2026-03-13</td></tr></tbody></table></div></div>
+<h2 id="changing-data">Changing data</h2>
+<p><strong>INSERT adds rows, UPDATE changes them, DELETE removes them.</strong> Before any UPDATE or DELETE, run a SELECT with the same WHERE and check the rows. More in <a href="/guides/sql-insert-update-delete">INSERT, UPDATE and DELETE</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name, city)
+<span class="f">VALUES</span> (<span class="n">6</span>, <span class="s">'Fay'</span>, <span class="s">'Pune'</span>);
+
+<span class="k">UPDATE</span> orders <span class="k">SET</span> status = <span class="s">'paid'</span> <span class="k">WHERE</span> order_id = <span class="n">105</span>;
+
+<span class="k">DELETE</span> <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="s">'refunded'</span>;
+
+<span class="k">SELECT</span> order_id, status <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td></tr><tr><td class="num">102</td><td>paid</td></tr><tr><td class="num">104</td><td>paid</td></tr><tr><td class="num">105</td><td>paid</td></tr><tr><td class="num">106</td><td>paid</td></tr><tr><td class="num">107</td><td>pending</td></tr></tbody></table></div></div>
+<p><strong>A transaction makes changes undoable</strong> until you decide: <code>BEGIN</code>, then your changes, then <code>COMMIT</code> to keep them or <code>ROLLBACK</code> to throw them away.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">BEGIN</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> orders;
+<span class="k">ROLLBACK</span>;
+
+<span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> orders_still_there <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">orders_still_there</th></tr></thead><tbody><tr><td class="num">7</td></tr></tbody></table></div></div>
+<h2 id="creating-tables-and-indexes">Creating tables and indexes</h2>
+<p><strong>CREATE TABLE</strong> names the columns, their types and their rules. More in <a href="/guides/sql-create-table">CREATE TABLE</a> and <a href="/guides/sql-primary-foreign-keys">primary and foreign keys</a>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id  INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  name        TEXT <span class="k">NOT</span> <span class="k">NULL</span>,
+  price       REAL <span class="f">CHECK</span> (price &gt; <span class="n">0</span>),
+  category_id INTEGER <span class="k">REFERENCES</span> <span class="f">categories</span> (category_id)
+);
+
+ALTER <span class="k">TABLE</span> products ADD COLUMN in_stock INTEGER <span class="k">DEFAULT</span> <span class="n">1</span>;
+<span class="k">DROP</span> <span class="k">TABLE</span> IF <span class="k">EXISTS</span> old_products;
+
+<span class="k">CREATE</span> INDEX idx_products_category <span class="k">ON</span> <span class="f">products</span> (category_id);
+PRAGMA foreign_keys = <span class="k">ON</span>;   <span class="c">-- SQLite only: check foreign keys</span></code></pre></div>
+<p>An index makes searches on a column fast; check that a query uses one with <code>EXPLAIN QUERY PLAN</code>. More in <a href="/guides/sql-indexes-explain">indexes and EXPLAIN</a>.</p>
+<h2 id="the-order-you-write-it-and-the-order-it-runs">The order you write it, and the order it runs</h2>
+<p>Clauses must be written in this order, but the database runs them in a different one. That is why a column alias made in SELECT cannot be used in WHERE. More in <a href="/guides/sql-order-of-execution">order of execution</a>.</p>
+<table class="plain"><thead><tr><th>Written order</th><th>Run order</th></tr></thead><tbody><tr><td>1. <code>SELECT</code></td><td>1. <code>FROM</code> and <code>JOIN</code></td></tr><tr><td>2. <code>FROM</code> and <code>JOIN</code></td><td>2. <code>WHERE</code></td></tr><tr><td>3. <code>WHERE</code></td><td>3. <code>GROUP BY</code></td></tr><tr><td>4. <code>GROUP BY</code></td><td>4. <code>HAVING</code></td></tr><tr><td>5. <code>HAVING</code></td><td>5. <code>SELECT</code> (and window functions)</td></tr><tr><td>6. <code>ORDER BY</code></td><td>6. <code>ORDER BY</code></td></tr><tr><td>7. <code>LIMIT</code></td><td>7. <code>LIMIT</code></td></tr></tbody></table>
+<h2 id="the-same-thing-in-other-databases">The same thing in other databases</h2>
+<p>Everything above is standard SQL or works in SQLite. These are the everyday differences you will meet first:</p>
+<table class="plain"><thead><tr><th>Task</th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead><tbody><tr><td>First 3 rows</td><td><code>LIMIT 3</code></td><td><code>LIMIT 3</code></td><td><code>LIMIT 3</code></td><td><code>SELECT TOP (3) ...</code>, or <code>ORDER BY ... OFFSET 0 ROWS FETCH NEXT 3 ROWS ONLY</code></td></tr><tr><td>Join text</td><td><code>a || b</code></td><td><code>a || b</code></td><td><code>CONCAT(a, b)</code></td><td><code>a + b</code> or <code>CONCAT(a, b)</code></td></tr><tr><td>Today's date</td><td><code>date('now')</code> (UTC)</td><td><code>CURRENT_DATE</code></td><td><code>CURDATE()</code></td><td><code>CONVERT(date, GETDATE())</code></td></tr><tr><td>Automatic id</td><td><code>INTEGER PRIMARY KEY</code></td><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td><td><code>IDENTITY(1,1)</code></td></tr><tr><td>See the query plan</td><td><code>EXPLAIN QUERY PLAN</code></td><td><code>EXPLAIN</code></td><td><code>EXPLAIN</code></td><td>Display Estimated Execution Plan</td></tr></tbody></table>
+<p>Each guide linked above has a fuller table for its topic, checked against each database's documentation.</p>
+<h2 id="mistakes-worth-remembering">Mistakes worth remembering</h2>
+<ul><li><code>= NULL</code> never matches. Use <code>IS NULL</code>.</li><li>UPDATE or DELETE without WHERE changes every row.</li><li>A column alias from SELECT cannot be used in WHERE, because WHERE runs first.</li><li>Use HAVING, not WHERE, to filter on <code>COUNT</code> or <code>SUM</code>.</li><li>Text in single quotes: <code>'Pune'</code>. Double quotes are for names of tables and columns.</li><li>Without ORDER BY, the order of rows is not promised, even if it looks sorted.</li><li>Dividing two whole numbers drops the decimals in SQLite: <code>1 / 4</code> is 0, <code>1.0 / 4</code> is 0.25.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Is this cheat sheet for SQLite only?</h3><p>The examples run on SQLite, but almost everything on this page is standard SQL that works the same in PostgreSQL, MySQL and SQL Server. The table above lists the main exceptions.</p><h3>Does capitalisation of keywords matter?</h3><p>No. <code>select</code> and <code>SELECT</code> do the same thing. Writing keywords in capitals is a habit that makes queries easier to read.</p><h3>Do I need the semicolon?</h3><p>It ends a statement. Tools that run one statement at a time often do not need it, but it is required when you run several together, so it is a good habit.</p><h3>What is the difference between WHERE and HAVING?</h3><p>WHERE filters rows before they are grouped. HAVING filters groups after they are counted, so it can use COUNT, SUM and the other aggregate functions.</p><h3>Where can I practise these?</h3><p>In SQL Visual Studio (SQL Visual Explainer): Visualize runs any query step by step, and Practice has 260 graded challenges that use exactly these statements.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Run any of these yourself</h2><p>Every example on this page runs as it is in <strong>Visualize</strong>, in SQL Visual Studio, on a real SQLite database inside your browser. Change a value and run it again to see what happens.</p><a class="btn" href="/#/visualize">Open Visualize</a><a class="btn ghost" href="/#/practice">Open Practice</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/what-is-sql"><b>What is SQL?</b><span>Tables, rows, columns and your very first query.</span></a><a class="card" href="/guides/sql-order-of-execution"><b>Order of execution</b><span>The order SQL really runs in, and why it explains most beginner errors.</span></a><a class="card" href="/guides/sql-select-where"><b>SELECT and WHERE</b><span>Choose columns, filter rows, sort and limit results.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

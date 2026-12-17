@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL CREATE TABLE Explained for Beginners · SQL Visual Studio</title>
+<meta name="description" content="Create your own tables in SQL. Choose a type for each column, then add NOT NULL, UNIQUE, CHECK and DEFAULT rules so bad data is refused before it gets in.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-create-table">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-create-table">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL CREATE TABLE Explained for Beginners · SQL Visual Studio">
+<meta property="og:description" content="Create your own tables in SQL. Choose a type for each column, then add NOT NULL, UNIQUE, CHECK and DEFAULT rules so bad data is refused before it gets in.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"CREATE TABLE: columns, data types and constraints","description":"Create your own tables in SQL. Choose a type for each column, then add NOT NULL, UNIQUE, CHECK and DEFAULT rules so bad data is refused before it gets in.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-create-table","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"CREATE TABLE","item":"https://sqlvisualstudio.com/guides/sql-create-table"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">CREATE TABLE</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 16 of 24</p><h1>CREATE TABLE: columns, data types and constraints</h1>
+<p class="lede">Every table in the earlier guides already existed. This guide shows how to make your own. A <code>CREATE TABLE</code> statement names the table, lists its columns, gives each column a type, and adds rules called <strong>constraints</strong>. A good set of rules is like a bouncer at the door: wrong or missing values are refused before they ever reach your data.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>7 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#your-first-table">Your first table</a></li><li><a href="#choosing-a-data-type">Choosing a data type</a></li><li><a href="#constraints-rules-that-protect-your-data">Constraints: rules that protect your data</a></li><li><a href="#changing-a-table-later">Changing a table later</a></li><li><a href="#creating-a-table-that-already-exists">Creating a table that already exists</a></li><li><a href="#create-table-in-other-databases">CREATE TABLE in other databases</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="your-first-table">Your first table</h2>
+<p>Here is a small product list for the shop. The statement is shown first, then a SELECT to look at the new table.</p>
+<div class="sqlbox"><div class="cap">Create a table, add three rows, look at it</div><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  name       TEXT <span class="k">NOT</span> <span class="k">NULL</span>,
+  price      REAL,
+  in_stock   INTEGER
+);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">products</span> (product_id, name, price, in_stock)
+<span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'Mug'</span>, <span class="n">8.5</span>, <span class="n">1</span>),
+       (<span class="n">2</span>, <span class="s">'Notebook'</span>, <span class="n">4</span>, <span class="n">1</span>),
+       (<span class="n">3</span>, <span class="s">'Desk lamp'</span>, <span class="n">31</span>, <span class="n">0</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> products;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th class="num">product_id</th><th>name</th><th class="num">price</th><th class="num">in_stock</th></tr></thead><tbody><tr><td class="num">1</td><td>Mug</td><td class="num">8.5</td><td class="num">1</td></tr><tr><td class="num">2</td><td>Notebook</td><td class="num">4</td><td class="num">1</td></tr><tr><td class="num">3</td><td>Desk lamp</td><td class="num">31</td><td class="num">0</td></tr></tbody></table></div></div>
+<p>Read it one line at a time:</p>
+<ul><li><code>CREATE TABLE products</code> names the new table. Names are usually lower case, with underscores between words.</li><li>Each line inside the brackets is one column: a name, then a type, then any rules.</li><li><code>INTEGER PRIMARY KEY</code> makes <code>product_id</code> the id of each row. The <a href="/guides/sql-primary-foreign-keys">primary and foreign keys</a> guide covers keys in detail.</li><li><code>NOT NULL</code> means every product must have a name.</li><li>Commas go <strong>between</strong> columns. There is no comma after the last one.</li></ul>
+<h2 id="choosing-a-data-type">Choosing a data type</h2>
+<p>The type says what kind of value a column holds. Choosing well makes sorting, maths and comparisons work the way you expect. These are the types a beginner needs:</p>
+<table class="plain"><thead><tr><th>You want to store</th><th>Type to use</th><th>Notes</th></tr></thead><tbody><tr><td>Whole numbers: ids, counts, quantities</td><td><code>INTEGER</code></td><td>No decimal point.</td></tr><tr><td>Prices and money</td><td><code>DECIMAL(10,2)</code> in most databases</td><td>SQLite has no exact decimal type. Use <code>REAL</code>, or store whole cents in an <code>INTEGER</code>.</td></tr><tr><td>Measurements: weights, distances</td><td><code>REAL</code></td><td>Fast, but approximate. See the box below.</td></tr><tr><td>Text: names, emails, codes</td><td><code>TEXT</code> or <code>VARCHAR(n)</code></td><td><code>n</code> is the longest length allowed, in databases that enforce it.</td></tr><tr><td>Dates</td><td><code>DATE</code></td><td>SQLite has no date type. Store dates as <code>'2026-01-05'</code> text, as the <a href="/guides/sql-date-functions">date functions</a> guide explains.</td></tr><tr><td>Yes or no</td><td><code>BOOLEAN</code></td><td>SQLite stores <code>1</code> for true and <code>0</code> for false.</td></tr></tbody></table>
+<div class="warn"><b>Why money should not be REAL</b><p>A <code>REAL</code> number is stored in binary, and most decimals cannot be stored exactly. The difference is tiny, but it is enough to make a simple comparison fail:</p></div>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="n">0.1</span> + <span class="n">0.2</span> <span class="k">AS</span> total,
+       <span class="n">0.1</span> + <span class="n">0.2</span> = <span class="n">0.3</span> <span class="k">AS</span> is_equal;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">total</th><th class="num">is_equal</th></tr></thead><tbody><tr><td class="num">0.30000000000000004</td><td class="num">0</td></tr></tbody></table></div></div>
+<p><code>is_equal</code> is <code>0</code>, which means false. For money, use an exact type such as <code>DECIMAL</code> where the database has one, or store whole cents (for example <code>850</code> for 8.50) in an <code>INTEGER</code> and divide by 100 when you show it.</p>
+<h3>SQLite is relaxed about types</h3>
+<p>Most databases refuse a value that does not fit the column type. SQLite is unusual: the type is more of a preference, which SQLite calls a column's <strong>affinity</strong>. It converts a value when it can, and stores it as it is when it cannot. The length in <code>VARCHAR(3)</code> is ignored altogether.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">loose</span> (qty INTEGER, code <span class="f">VARCHAR</span>(<span class="n">3</span>));
+
+<span class="k">INSERT</span> <span class="k">INTO</span> loose <span class="f">VALUES</span> (<span class="s">'42'</span>, <span class="s">'ABCDEF'</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> loose <span class="f">VALUES</span> (<span class="s">'lots'</span>, <span class="s">'XY'</span>);
+
+<span class="k">SELECT</span> qty, <span class="f">typeof</span>(qty) <span class="k">AS</span> qty_type, code
+<span class="k">FROM</span> loose;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">qty</th><th>qty_type</th><th>code</th></tr></thead><tbody><tr><td class="num">42</td><td>integer</td><td>ABCDEF</td></tr><tr><td>lots</td><td>text</td><td>XY</td></tr></tbody></table></div></div>
+<p>The text <code>'42'</code> became the number 42. The word <code>lots</code> could not become a number, so it was stored as text, inside an INTEGER column. And <code>ABCDEF</code> kept all six letters even though the column says 3. PostgreSQL would refuse that value with an error, because its <code>varchar(n)</code> does check the length.</p>
+<h3>STRICT tables: make SQLite check types</h3>
+<p>Since version 3.37.0, SQLite can check types properly. Add the word <code>STRICT</code> after the closing bracket. A value that cannot be stored as the column's type is then refused:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">stock</span> (
+  product_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  qty        INTEGER <span class="k">NOT</span> <span class="k">NULL</span>
+) STRICT;
+
+<span class="k">INSERT</span> <span class="k">INTO</span> stock <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'lots'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">cannot store TEXT value in INTEGER column stock.qty</div></div></div>
+<p>A STRICT table only accepts six type names: <code>INT</code>, <code>INTEGER</code>, <code>REAL</code>, <code>TEXT</code>, <code>BLOB</code> and <code>ANY</code>. So dates go in a <code>TEXT</code> column:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">events</span> (happened DATE) STRICT;</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">unknown datatype for events.happened: &quot;DATE&quot;</div></div></div>
+<h3>Numbers stored as text sort wrongly</h3>
+<p>This is the type mistake you will meet most. Text is sorted letter by letter, so <code>'100'</code> comes before <code>'9'</code>, because 1 comes before 9. Here are the same three prices in a TEXT column, sorted:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">prices_as_text</span> (price TEXT);
+<span class="k">INSERT</span> <span class="k">INTO</span> prices_as_text <span class="f">VALUES</span> (<span class="s">'9'</span>), (<span class="s">'10'</span>), (<span class="s">'100'</span>);
+
+<span class="k">SELECT</span> price <span class="k">FROM</span> prices_as_text <span class="k">ORDER</span> <span class="k">BY</span> price;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>price</th></tr></thead><tbody><tr><td>10</td></tr><tr><td>100</td></tr><tr><td>9</td></tr></tbody></table></div></div>
+<p>Declare the column <code>REAL</code> or <code>INTEGER</code> and the same values sort as 9, 10, 100. The <a href="/guides/install-sqlite">install SQLite guide</a> shows the same trap after a CSV import.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="constraints-rules-that-protect-your-data">Constraints: rules that protect your data</h2>
+<p>A constraint is a rule the database checks on every INSERT and UPDATE. If a row breaks a rule, the whole statement is refused and nothing changes. Each error below is the real message from SQLite.</p>
+<h3>NOT NULL: a value is required</h3>
+<p>Without NOT NULL, any column can be left empty, which stores <a href="/guides/sql-null">NULL</a>. Add NOT NULL to columns that must always be filled in:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  name       TEXT <span class="k">NOT</span> <span class="k">NULL</span>,
+  price      REAL
+);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">products</span> (product_id, price) <span class="f">VALUES</span> (<span class="n">1</span>, <span class="n">8.5</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">NOT NULL constraint failed: products.name</div></div></div>
+<h3>UNIQUE: no two rows the same</h3>
+<p>UNIQUE stops two rows having the same value in a column. Email addresses are the usual example:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">members</span> (
+  member_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  email     TEXT UNIQUE
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> members <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'asha@example.com'</span>);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> members <span class="f">VALUES</span> (<span class="n">2</span>, <span class="s">'asha@example.com'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">UNIQUE constraint failed: members.email</div></div></div>
+<p>One surprise: UNIQUE allows any number of NULLs, because one unknown value is not &quot;equal&quot; to another. Two members with no email are allowed:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">members</span> (
+  member_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  email     TEXT UNIQUE
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> members <span class="f">VALUES</span> (<span class="n">1</span>, <span class="k">NULL</span>), (<span class="n">2</span>, <span class="k">NULL</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> members;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">member_id</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td class="nul">NULL</td></tr><tr><td class="num">2</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>If every member must have exactly one different email, use <code>NOT NULL UNIQUE</code> together.</p>
+<h3>CHECK: any rule you can write</h3>
+<p>CHECK takes a condition, written like a WHERE clause. A row is refused when the condition is false. Prices must be above zero:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  name       TEXT <span class="k">NOT</span> <span class="k">NULL</span>,
+  price      REAL <span class="f">CHECK</span> (price &gt; <span class="n">0</span>)
+);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> products <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'Mug'</span>, -<span class="n">5</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">CHECK constraint failed: price &gt; 0</div></div></div>
+<p>CHECK is also a good way to allow only a fixed list of values:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">shipments</span> (
+  shipment_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  status      TEXT <span class="k">NOT</span> <span class="k">NULL</span> <span class="f">CHECK</span> (status <span class="f">IN</span> (<span class="s">'packed'</span>, <span class="s">'sent'</span>, <span class="s">'delivered'</span>))
+);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> shipments <span class="f">VALUES</span> (<span class="n">1</span>, <span class="s">'lost'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">CHECK constraint failed: status IN ('packed', 'sent', 'delivered')</div></div></div>
+<div class="note"><b>CHECK lets NULL through</b><p>A CHECK refuses a row only when its condition is <strong>false</strong>. With a NULL price, <code>price &gt; 0</code> is unknown, not false, so the row is accepted. Add NOT NULL as well if the value is required.</p></div>
+<h3>DEFAULT: a value when none is given</h3>
+<p>A DEFAULT fills in a column you leave out of an INSERT. New orders start as pending:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">web_orders</span> (
+  order_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  status   TEXT <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="s">'pending'</span>,
+  amount   REAL
+);
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">web_orders</span> (order_id, amount) <span class="f">VALUES</span> (<span class="n">1</span>, <span class="n">25</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> web_orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">order_id</th><th>status</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">1</td><td>pending</td><td class="num">25</td></tr></tbody></table></div></div>
+<h3>Giving a rule a name</h3>
+<p>Write <code>CONSTRAINT</code> and a name before a rule. The name then appears in the error, which makes it much easier to see which rule a row broke when a table has many:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">products</span> (
+  product_id INTEGER <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+  price      REAL,
+  CONSTRAINT price_must_be_positive <span class="f">CHECK</span> (price &gt; <span class="n">0</span>)
+);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> products <span class="f">VALUES</span> (<span class="n">1</span>, -<span class="n">5</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">CHECK constraint failed: price_must_be_positive</div></div></div>
+<h2 id="changing-a-table-later">Changing a table later</h2>
+<p><code>ALTER TABLE</code> changes a table that already has data. SQLite supports four changes: rename the table, rename a column, add a column, and drop a column. Adding a column is the most common. Existing rows get NULL, or the column's DEFAULT:</p>
+<div class="sqlbox"><pre><code class="nohl">ALTER <span class="k">TABLE</span> customers ADD COLUMN phone TEXT;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers <span class="k">WHERE</span> customer_id &lt;= <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th><th>phone</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td><td class="nul">NULL</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Other databases allow more, such as changing a column's type. In SQLite, the usual way to make a bigger change is to create a new table with the shape you want, copy the rows across with <a href="/guides/sql-insert-update-delete">INSERT ... SELECT</a>, and then drop the old table.</p>
+<h2 id="creating-a-table-that-already-exists">Creating a table that already exists</h2>
+<p>Creating a table whose name is already taken is an error:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">customers</span> (customer_id INTEGER);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">table customers already exists</div></div></div>
+<p>Write <code>CREATE TABLE IF NOT EXISTS</code> in a script you may run more than once: if the table is already there, nothing happens and there is no error. The opposite is <code>DROP TABLE IF EXISTS</code>, which removes a table and all its rows, and does not complain if it is missing.</p>
+<div class="warn"><b>Watch out</b><p><code>DROP TABLE</code> deletes the table and every row in it. There is no undo outside a transaction. Check the table name twice.</p></div>
+<h2 id="create-table-in-other-databases">CREATE TABLE in other databases</h2>
+<p>The shape of CREATE TABLE is the same everywhere. The type names and the way to make an automatic id differ:</p>
+<table class="plain"><thead><tr><th>Need</th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead><tbody><tr><td>Whole number</td><td><code>INTEGER</code></td><td><code>integer</code></td><td><code>INT</code></td><td><code>int</code></td></tr><tr><td>Exact decimal (money)</td><td>None: <code>REAL</code> or whole cents</td><td><code>numeric(10,2)</code></td><td><code>DECIMAL(10,2)</code></td><td><code>decimal(10,2)</code></td></tr><tr><td>Text with a length limit</td><td><code>TEXT</code> (a length is ignored)</td><td><code>varchar(n)</code></td><td><code>VARCHAR(n)</code></td><td><code>nvarchar(n)</code> or <code>varchar(n)</code></td></tr><tr><td>Date</td><td><code>TEXT</code> in <code>YYYY-MM-DD</code> form</td><td><code>date</code></td><td><code>DATE</code></td><td><code>date</code></td></tr><tr><td>Yes or no</td><td><code>INTEGER</code> 0 or 1</td><td><code>boolean</code></td><td><code>BOOLEAN</code> (the same as <code>TINYINT(1)</code>)</td><td><code>bit</code></td></tr><tr><td>Automatic id</td><td><code>INTEGER PRIMARY KEY</code></td><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td><td><code>IDENTITY(1,1)</code></td></tr></tbody></table>
+<p>Sources: the SQLite, PostgreSQL, MySQL 8.4 and Microsoft SQL Server documentation on data types and CREATE TABLE.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>A comma after the last column.</strong> <code>price REAL,)</code> is a syntax error. Commas go between columns only.</li><li><strong>Numbers in a TEXT column.</strong> They sort as text (<code>100</code> before <code>9</code>) and compare wrongly. Use INTEGER or REAL.</li><li><strong>Money in REAL.</strong> Small rounding errors appear. Use DECIMAL where it exists, or whole cents in an INTEGER.</li><li><strong>Trusting VARCHAR(n) in SQLite.</strong> The length is not checked. Use <code>CHECK (length(code) &lt;= 3)</code> or a STRICT table with your own CHECK.</li><li><strong>Forgetting NOT NULL.</strong> Without it, any column can be left empty. Decide for every column whether a value is required.</li><li><strong>Expecting CHECK to stop NULL.</strong> It does not. Add NOT NULL as well.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Do I have to give every column a type in SQLite?</h3><p>No. SQLite even accepts a column with no type at all. But always give one: it documents what the column holds, and other databases require it.</p><h3>What is the difference between TEXT and VARCHAR?</h3><p>In SQLite there is none: both are text, and the length is ignored. In PostgreSQL, MySQL and SQL Server, <code>VARCHAR(n)</code> sets a maximum length.</p><h3>Can I change a column's type later?</h3><p>Not directly in SQLite. Create a new table, copy the rows across, and drop the old one. Other databases have <code>ALTER TABLE ... ALTER COLUMN</code> or a similar command.</p><h3>How do I see how a table was created?</h3><p>In SQLite, run <code>SELECT sql FROM sqlite_schema WHERE name = 'customers';</code>. It shows the original CREATE TABLE statement.</p><h3>Where can I practise this?</h3><p>On the Data screen of SQL Visual Studio (SQL Visual Explainer): paste your CREATE TABLE and INSERT statements and the table appears straight away, with its own analysis.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Build a table in your browser</h2><p>Open the <strong>Data</strong> screen in SQL Visual Studio, choose <strong>Import</strong>, and paste a CREATE TABLE statement with a few INSERTs. Your table appears under <strong>Your data</strong>, with a diagram and an instant analysis. Nothing leaves your browser.</p><a class="btn" href="/#/data">Open Data</a><a class="btn ghost" href="/#/learn">Open Learn</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-insert-update-delete"><b>INSERT, UPDATE, DELETE</b><span>Add, change and remove rows without losing data you meant to keep.</span></a><a class="card" href="/guides/sql-primary-foreign-keys"><b>Primary and foreign keys</b><span>How tables point at each other, and how to read an ER diagram.</span></a><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

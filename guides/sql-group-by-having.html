@@ -37,7 +37,7 @@
 <div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">GROUP BY and HAVING</span></nav>
 <article id="main">
-<header class="page-head"><p class="kicker">SQL guide 4 of 14</p><h1>SQL GROUP BY, COUNT, SUM and HAVING explained</h1>
+<header class="page-head"><p class="kicker">SQL guide 4 of 24</p><h1>SQL GROUP BY, COUNT, SUM and HAVING explained</h1>
 <p class="lede">So far each query returned individual rows. <code>GROUP BY</code> lets you ask questions about <strong>groups</strong> instead: how many orders per customer, what total per status, which city has the most customers.</p>
 <p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#aggregate-functions-one-answer-from-many-rows">Aggregate functions: one answer from many rows</a></li><li><a href="#group-by-one-answer-per-group">GROUP BY: one answer per group</a></li><li><a href="#grouping-after-a-join">Grouping after a join</a></li><li><a href="#where-versus-having">WHERE versus HAVING</a></li><li><a href="#grouping-by-more-than-one-column-and-counting-distinct-values">Grouping by more than one column, and counting distinct values</a></li><li><a href="#common-group-by-mistakes">Common GROUP BY mistakes</a></li></ol></nav>
@@ -87,7 +87,7 @@
 <span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
 <span class="k">GROUP</span> <span class="k">BY</span> c.customer_id, c.name
 <span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt; <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>name</th><th class="num">paid_orders</th></tr></thead><tbody><tr><td>Asha</td><td class="num">2</td></tr></tbody></table></div></div>
-<p><code>WHERE o.status = 'paid'</code> throws away the unpaid orders first. The remaining rows are grouped by customer. Then <code>HAVING COUNT(*) &gt; 1</code> keeps only the groups with more than one row. Only Asha qualifies.</p>
+<p><code>WHERE o.status = 'paid'</code> throws away the unpaid orders first. The remaining rows are grouped by customer. Then <code>HAVING COUNT(*) &gt; 1</code> keeps only the groups with more than one row. Only Asha qualifies. The same grouping and counting is how you <a href="/guides/sql-distinct-duplicates">find duplicate rows</a> in a table.</p>
 <div class="tip"><b>Tip</b><p>If a condition does not involve an aggregate, put it in <code>WHERE</code>. It is faster, because fewer rows reach the grouping step, and it is easier to read.</p></div>
 <h2 id="grouping-by-more-than-one-column-and-counting-distinct-values">Grouping by more than one column, and counting distinct values</h2>
 <div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id, status, <span class="f">COUNT</span>(*) <span class="k">AS</span> orders

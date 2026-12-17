@@ -37,7 +37,7 @@ const slugify = s => plain(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 /* SQL highlighting */
 const KW = new Set(('select from where group by having order limit offset join inner left right full outer cross on as and or not in is null like between distinct union all ' +
-  'case when then else end asc desc create table insert into values update set delete exists with over partition using primary key references default').split(' '));
+  'case when then else end asc desc create table insert into values update set delete exists with over partition using primary key references default returning begin commit rollback conflict do nothing drop truncate').split(' '));
 function highlight(sql) {
   const re = /(--[^\n]*)|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z_0-9]*)(\s*\()?|([\s\S])/g;
   let out = '', m;
@@ -56,10 +56,12 @@ function highlight(sql) {
 }
 
 /* run SQL for the real result table */
-function runSql(sql, setup) {
-  const db = new DatabaseSync(':memory:');
+function runSql(sql, setup, pre) {
+  /* foreign keys off, like plain SQLite and the in-browser tool (Node turns them on by default) */
+  const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
   db.exec(SHOP_SQL);
   if (setup) db.exec(setup);
+  if (pre) db.exec(pre); /* shown above the query: the change whose result the query displays */
   const stmt = db.prepare(sql);
   const rows = stmt.all();
   const cols = rows.length ? Object.keys(rows[0]) : stmt.columns().map(c => c.name);
@@ -98,11 +100,17 @@ function renderBlock(b, ctx) {
         return '<div class="sqlbox"><div class="cap">Table: ' + esc(name) + '</div>' + resultTable(res, res.rows.length + ' rows', 20) + '</div>';
       }).join('');
     }
-    case 'sql': { /* show + run */
-      const res = b.noRun ? null : runSql(b.sql, b.setup);
+    case 'sql': { /* show + run.  pre: statements run first and shown above.  expectError: the example must fail with this text */
+      let res = null, err = null;
+      if (!b.noRun) {
+        try { res = runSql(b.sql, b.setup, b.pre); } catch (e) { if (b.expectError == null) throw e; err = e.message; }
+        if (b.expectError != null && err === null) throw new Error(ctx.slug + ': expected an error but it ran: ' + b.sql);
+        if (err !== null && !err.includes(b.expectError)) throw new Error(ctx.slug + ': expected error containing "' + b.expectError + '", got "' + err + '"');
+      }
       ctx.queries++;
-      if (b.expectRows != null && res.rows.length !== b.expectRows) throw new Error(ctx.slug + ': expected ' + b.expectRows + ' rows, got ' + res.rows.length + ' for ' + b.sql);
-      return '<div class="sqlbox">' + (b.cap ? '<div class="cap">' + esc(b.cap) + '</div>' : '') + '<pre><code class="nohl">' + highlight(b.sql.trim()) + '</code></pre>' + (res ? resultTable(res, b.label) : '') + '</div>';
+      if (res && b.expectRows != null && res.rows.length !== b.expectRows) throw new Error(ctx.slug + ': expected ' + b.expectRows + ' rows, got ' + res.rows.length + ' for ' + b.sql);
+      return '<div class="sqlbox">' + (b.cap ? '<div class="cap">' + esc(b.cap) + '</div>' : '') + '<pre><code class="nohl">' + highlight(((b.pre ? b.pre.trim() + '\n\n' : '') + b.sql).trim()) + '</code></pre>' + (res ? resultTable(res, b.label) : '') +
+        (err !== null ? '<div class="res"><div class="rl">' + esc(b.label || 'Error: SQLite refused this') + '</div><div class="more">' + esc(err) + '</div></div>' : '') + '</div>';
     }
     case 'code': return '<div class="sqlbox">' + (b.cap ? '<div class="cap">' + esc(b.cap) + '</div>' : '') + '<pre><code class="nohl">' + highlight(b.x.trim()) + '</code></pre></div>';
     case 'faq': return '<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2>' + b.x.map(([q, a]) => '<h3>' + inline(q) + '</h3><p>' + inline(a) + '</p>').join('') + '</section>';
@@ -186,7 +194,7 @@ for (const g of GUIDES) {
     '<h2 id="practice">Then practise</h2><p>Reading only gets you so far. These parts of SQL Visual Studio (SQL Visual Explainer) let you run what you learned:</p>\n' +
     '<ul><li><a href="/#/visualize">Visualize</a> replays a query step by step in the order the database runs it.</li><li><a href="/#/learn">Learn</a> has 51 short lessons with live examples.</li><li><a href="/#/practice">Practice</a> has 260 graded challenges across five sample databases.</li><li><a href="/interview">Interview</a> has 48 common SQL interview questions with model answers.</li><li><a href="/#/data">Data</a> lets you load your own CSV file and ask questions of it.</li></ul>\n' +
     '<p class="meta"><span>Written by ' + AUTHOR + '</span><span>Updated ' + BUILT + '</span></p>\n</article>';
-  const desc = 'Free beginner SQL guides: SELECT, JOINs, GROUP BY, NULL, window functions, CTEs, subqueries, dates, CASE and more. Every example shows its real output.';
+  const desc = 'Free beginner SQL guides: SELECT, JOINs, GROUP BY, window functions, CTEs, dates, changing data, keys, indexes, a cheat sheet and more, all with real output.';
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'SQL guides for beginners', description: desc, url: SITE + '/guides/', publisher: pubLd, hasPart: GUIDES.map(g => ({ '@type': 'Article', headline: g.h1, url: SITE + '/guides/' + g.slug })) }, crumbLd([['Home', '/'], ['Guides', '/guides/']])];
   fs.writeFileSync(path.join(ROOT, 'guides', 'index.html'), shell({ url: '/guides/', title: 'SQL Guides for Beginners · SQL Visual Studio', desc, body, ld }));
   urls.splice(1, 0, { loc: '/guides/', mod: BUILT, pri: '0.9', freq: 'weekly' });

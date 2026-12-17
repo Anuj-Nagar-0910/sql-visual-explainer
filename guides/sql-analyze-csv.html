@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Analyze a CSV File with SQL · SQL Visual Studio</title>
+<meta name="description" content="A step-by-step walkthrough: load a sales CSV, check it for gaps, clean it, then answer real business questions with GROUP BY, dates and window functions.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-analyze-csv">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-analyze-csv">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="How to Analyze a CSV File with SQL · SQL Visual Studio">
+<meta property="og:description" content="A step-by-step walkthrough: load a sales CSV, check it for gaps, clean it, then answer real business questions with GROUP BY, dates and window functions.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to analyze a CSV file with SQL: a worked example","description":"A step-by-step walkthrough: load a sales CSV, check it for gaps, clean it, then answer real business questions with GROUP BY, dates and window functions.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-analyze-csv","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Analyze a CSV with SQL","item":"https://sqlvisualstudio.com/guides/sql-analyze-csv"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Analyze a CSV with SQL</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 21 of 24</p><h1>How to analyze a CSV file with SQL: a worked example</h1>
+<p class="lede">The other guides teach one idea at a time on a tiny shop. This one puts them together on a real-looking file: 60 orders from a made-up store, January to June 2025, as a CSV, the kind of file you get when you export a spreadsheet. We will load it, look at it, find what is wrong with it, fix that, and then answer the questions a manager would actually ask. Every query and every number below is real output.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>8 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#step-1-load-the-file">Step 1: load the file</a></li><li><a href="#step-2-take-a-first-look">Step 2: take a first look</a></li><li><a href="#step-3-check-for-problems">Step 3: check for problems</a></li><li><a href="#step-4-clean-once-then-reuse">Step 4: clean once, then reuse</a></li><li><a href="#step-5-answer-the-questions">Step 5: answer the questions</a></li><li><a href="#what-to-take-away">What to take away</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="step-1-load-the-file">Step 1: load the file</h2>
+<p>The file is <a href="/examples/sample-sales.csv">sample-sales.csv</a>. In SQL Visual Studio, open the <strong>Data</strong> screen, choose <strong>Import</strong>, and pick the file. It stays in your browser. The Data screen turns it into a table named after the file, <code>sample_sales</code>, and does three useful things while loading it:</p>
+<ul><li>It gives each column a type: INTEGER if every value is a whole number, REAL if every value is a number, otherwise TEXT.</li><li>It turns empty cells into <a href="/guides/sql-null">NULL</a>, so a missing value really counts as missing.</li><li>It reads quoted values correctly, so a product called <code>&quot;Desk Lamp, LED&quot;</code> stays one value even though it contains a comma.</li></ul>
+<p>The SQLite command-line tool loads CSV files differently: every column becomes text and empty cells become empty text. The <a href="/guides/install-sqlite">install SQLite guide</a> shows how to deal with that. On this page, the table is loaded the way the Data screen does it. Here are the columns it ended up with:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, type <span class="k">FROM</span> <span class="f">pragma_table_info</span>(<span class="s">'sample_sales'</span>);</code></pre><div class="res"><div class="rl">The 12 columns and their types</div><table><thead><tr><th>name</th><th>type</th></tr></thead><tbody><tr><td>order_id</td><td>INTEGER</td></tr><tr><td>order_date</td><td>TEXT</td></tr><tr><td>customer</td><td>TEXT</td></tr><tr><td>region</td><td>TEXT</td></tr><tr><td>city</td><td>TEXT</td></tr><tr><td>product</td><td>TEXT</td></tr><tr><td>category</td><td>TEXT</td></tr><tr><td>quantity</td><td>INTEGER</td></tr><tr><td>unit_price</td><td>REAL</td></tr><tr><td>discount</td><td>REAL</td></tr><tr><td>payment_method</td><td>TEXT</td></tr><tr><td>status</td><td>TEXT</td></tr></tbody></table></div></div>
+<p><code>quantity</code> is a whole number, <code>unit_price</code> and <code>discount</code> are decimals, and the rest is text, including <code>order_date</code>, which is how SQLite stores dates.</p>
+<h2 id="step-2-take-a-first-look">Step 2: take a first look</h2>
+<p>Never start with the big question. First see what a few rows look like:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> * <span class="k">FROM</span> sample_sales <span class="k">LIMIT</span> <span class="n">5</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th><th>customer</th><th>region</th><th>city</th><th>product</th><th>category</th><th class="num">quantity</th><th class="num">unit_price</th><th class="num">discount</th><th>payment_method</th><th>status</th></tr></thead><tbody><tr><td class="num">1001</td><td>2025-01-03</td><td>Vikram Singh</td><td>North</td><td>Jaipur</td><td>Monitor 24in</td><td>Electronics</td><td class="num">1</td><td class="num">10642.28</td><td class="num">0.1</td><td>Cash</td><td>delivered</td></tr><tr><td class="num">1002</td><td>2025-01-05</td><td>Rahul Verma</td><td>North</td><td>Delhi</td><td>Monitor 24in</td><td>Electronics</td><td class="num">1</td><td class="num">11190.88</td><td class="num">0.05</td><td>UPI</td><td>delivered</td></tr><tr><td class="num">1003</td><td>2025-01-07</td><td>Ishaan Nair</td><td>South</td><td>Kochi</td><td>Water Bottle</td><td>Home</td><td class="num">2</td><td class="num">464.18</td><td class="num">0</td><td>UPI</td><td>delivered</td></tr><tr><td class="num">1004</td><td>2025-01-12</td><td>Rohan Das</td><td>East</td><td>Kolkata</td><td>Water Bottle</td><td>Home</td><td class="num">3</td><td class="num">433.38</td><td class="num">0</td><td>Cash</td><td>delivered</td></tr><tr><td class="num">1005</td><td>2025-01-14</td><td>Rahul Verma</td><td>North</td><td>Delhi</td><td>Bookshelf</td><td>Furniture</td><td class="num">1</td><td class="num">4538.9</td><td class="nul">NULL</td><td>Card</td><td>delivered</td></tr></tbody></table></div></div>
+<p>Then get the size and the shape: how many rows, how many customers, which dates.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*)                 <span class="k">AS</span> orders,
+       <span class="f">COUNT</span>(<span class="k">DISTINCT</span> customer) <span class="k">AS</span> customers,
+       <span class="f">MIN</span>(order_date)          <span class="k">AS</span> first_order,
+       <span class="f">MAX</span>(order_date)          <span class="k">AS</span> last_order
+<span class="k">FROM</span> sample_sales;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">orders</th><th class="num">customers</th><th>first_order</th><th>last_order</th></tr></thead><tbody><tr><td class="num">60</td><td class="num">13</td><td>2025-01-03</td><td>2025-06-30</td></tr></tbody></table></div></div>
+<p>Sixty orders from 13 customers, over six months. Before adding anything up, check what the <code>status</code> column holds, because not every order is a sale:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> status, <span class="f">COUNT</span>(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> sample_sales
+<span class="k">GROUP</span> <span class="k">BY</span> status
+<span class="k">ORDER</span> <span class="k">BY</span> orders <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>status</th><th class="num">orders</th></tr></thead><tbody><tr><td>delivered</td><td class="num">41</td></tr><tr><td>shipped</td><td class="num">9</td></tr><tr><td>returned</td><td class="num">5</td></tr><tr><td>cancelled</td><td class="num">5</td></tr></tbody></table></div></div>
+<p>Cancelled orders never happened and returned orders were refunded, so neither should count as revenue. That is a decision about the business, not about SQL, and it changes every total below. Write such decisions down.</p>
+<h2 id="step-3-check-for-problems">Step 3: check for problems</h2>
+<p>Real files have gaps. <code>COUNT(*)</code> counts rows, while <code>COUNT(column)</code> counts only the filled-in values, so the difference is the number of missing ones:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">COUNT</span>(*) - <span class="f">COUNT</span>(region)         <span class="k">AS</span> no_region,
+       <span class="f">COUNT</span>(*) - <span class="f">COUNT</span>(discount)       <span class="k">AS</span> no_discount,
+       <span class="f">COUNT</span>(*) - <span class="f">COUNT</span>(payment_method) <span class="k">AS</span> no_payment
+<span class="k">FROM</span> sample_sales;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">no_region</th><th class="num">no_discount</th><th class="num">no_payment</th></tr></thead><tbody><tr><td class="num">2</td><td class="num">4</td><td class="num">3</td></tr></tbody></table></div></div>
+<p>Three gaps. Each needs a different answer, so look at each.</p>
+<h3>Missing regions</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, city, region
+<span class="k">FROM</span> sample_sales
+<span class="k">WHERE</span> region <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th>city</th><th>region</th></tr></thead><tbody><tr><td class="num">1017</td><td>Kolkata</td><td class="nul">NULL</td></tr><tr><td class="num">1044</td><td>Kolkata</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p>Both are from Kolkata. Does the rest of the file say which region Kolkata is in?</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> region, <span class="f">GROUP_CONCAT</span>(<span class="k">DISTINCT</span> city) <span class="k">AS</span> cities
+<span class="k">FROM</span> sample_sales
+<span class="k">GROUP</span> <span class="k">BY</span> region;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>region</th><th>cities</th></tr></thead><tbody><tr><td class="nul">NULL</td><td>Kolkata</td></tr><tr><td>East</td><td>Kolkata</td></tr><tr><td>North</td><td>Jaipur,Delhi</td></tr><tr><td>South</td><td>Kochi,Hyderabad,Bengaluru,Chennai</td></tr><tr><td>West</td><td>Mumbai,Ahmedabad,Pune</td></tr></tbody></table></div></div>
+<p>Every other Kolkata order is in <strong>East</strong>. So the two blanks can safely be filled in. When the data cannot tell you, do not guess: leave the value missing, or label it &quot;Unknown&quot;.</p>
+<h3>Missing discounts</h3>
+<p>A blank discount almost certainly means &quot;no discount&quot;. But left as NULL, it breaks the revenue sum, because any sum with NULL in it is NULL:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, quantity, unit_price, discount,
+       quantity * unit_price * (<span class="n">1</span> - discount) <span class="k">AS</span> revenue
+<span class="k">FROM</span> sample_sales
+<span class="k">WHERE</span> discount <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Four orders with no revenue at all</div><table><thead><tr><th class="num">order_id</th><th class="num">quantity</th><th class="num">unit_price</th><th>discount</th><th>revenue</th></tr></thead><tbody><tr><td class="num">1005</td><td class="num">1</td><td class="num">4538.9</td><td class="nul">NULL</td><td class="nul">NULL</td></tr><tr><td class="num">1023</td><td class="num">1</td><td class="num">1899.54</td><td class="nul">NULL</td><td class="nul">NULL</td></tr><tr><td class="num">1038</td><td class="num">4</td><td class="num">255.75</td><td class="nul">NULL</td><td class="nul">NULL</td></tr><tr><td class="num">1051</td><td class="num">3</td><td class="num">1275.05</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<p><code>COALESCE(discount, 0)</code> treats a missing discount as 0, and fixes it.</p>
+<h3>Missing payment methods, and other checks</h3>
+<p>Three orders have no payment method. Nothing in the file says what it was, and none of our questions need it, so leave those alone. Two more quick checks are worth doing on any file: that the id column has no repeats, and that numbers fall in a sensible range.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> order_id, <span class="f">COUNT</span>(*) <span class="k">AS</span> copies
+<span class="k">FROM</span> sample_sales
+<span class="k">GROUP</span> <span class="k">BY</span> order_id
+<span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt; <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Repeated order ids</div><table><thead><tr><th>order_id</th><th>copies</th></tr></thead><tbody></tbody></table><div class="more">No rows returned.</div></div></div>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">MIN</span>(quantity), <span class="f">MAX</span>(quantity), <span class="f">MIN</span>(unit_price), <span class="f">MAX</span>(unit_price)
+<span class="k">FROM</span> sample_sales;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">MIN(quantity)</th><th class="num">MAX(quantity)</th><th class="num">MIN(unit_price)</th><th class="num">MAX(unit_price)</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">4</td><td class="num">181.29</td><td class="num">11342.64</td></tr></tbody></table></div></div>
+<p>No repeated ids, and no zero, negative or wildly large values. The <a href="/guides/sql-distinct-duplicates">duplicates guide</a> covers what to do when a file does have repeats.</p>
+<h2 id="step-4-clean-once-then-reuse">Step 4: clean once, then reuse</h2>
+<p>Rather than repeat the same fixes in every query, do them once. First fill in the two regions, using the look-first habit from the <a href="/guides/sql-insert-update-delete">INSERT, UPDATE and DELETE guide</a>: the SELECT above showed exactly these two rows. Then create a <strong>view</strong>: a saved SELECT that you can query as if it were a table. This one keeps only real sales, treats a missing discount as 0, and works out the revenue of each order:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> sample_sales
+<span class="k">SET</span> region = <span class="s">'East'</span>
+<span class="k">WHERE</span> region <span class="k">IS</span> <span class="k">NULL</span> <span class="k">AND</span> city = <span class="s">'Kolkata'</span>;
+
+<span class="k">CREATE</span> VIEW sales <span class="k">AS</span>
+<span class="k">SELECT</span> order_id, order_date, customer, region, city, product, category, quantity, unit_price,
+       <span class="f">COALESCE</span>(discount, <span class="n">0</span>) <span class="k">AS</span> discount,
+       quantity * unit_price * (<span class="n">1</span> - <span class="f">COALESCE</span>(discount, <span class="n">0</span>)) <span class="k">AS</span> revenue
+<span class="k">FROM</span> sample_sales
+<span class="k">WHERE</span> status <span class="f">IN</span> (<span class="s">'delivered'</span>, <span class="s">'shipped'</span>);
+
+<span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> sales, <span class="f">ROUND</span>(<span class="f">SUM</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> total_revenue
+<span class="k">FROM</span> sales;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">sales</th><th class="num">total_revenue</th></tr></thead><tbody><tr><td class="num">50</td><td class="num">164560.18</td></tr></tbody></table></div></div>
+<p>Fifty sales. Every question from here on is a short query on <code>sales</code>. A view stores no data of its own: it runs its SELECT each time, so it always reflects the current table.</p>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="step-5-answer-the-questions">Step 5: answer the questions</h2>
+<h3>Which region sells the most?</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> region,
+       <span class="f">COUNT</span>(*)               <span class="k">AS</span> sales,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> revenue
+<span class="k">FROM</span> sales
+<span class="k">GROUP</span> <span class="k">BY</span> region
+<span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>region</th><th class="num">sales</th><th class="num">revenue</th></tr></thead><tbody><tr><td>North</td><td class="num">16</td><td class="num">79380.35</td></tr><tr><td>West</td><td class="num">14</td><td class="num">40178.84</td></tr><tr><td>South</td><td class="num">12</td><td class="num">27249.44</td></tr><tr><td>East</td><td class="num">8</td><td class="num">17751.55</td></tr></tbody></table></div></div>
+<p>North brings in about half of all revenue. The two Kolkata orders now count towards East instead of a blank group. <a href="/guides/sql-group-by-having">GROUP BY</a> does the work here: one row per region, with the totals for that region.</p>
+<h3>How did sales change month by month?</h3>
+<p><code>strftime('%Y-%m', order_date)</code> turns each date into its month, as the <a href="/guides/sql-date-functions">date functions guide</a> explains:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, order_date) <span class="k">AS</span> month,
+       <span class="f">COUNT</span>(*)               <span class="k">AS</span> sales,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> revenue
+<span class="k">FROM</span> sales
+<span class="k">GROUP</span> <span class="k">BY</span> month
+<span class="k">ORDER</span> <span class="k">BY</span> month;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th>month</th><th class="num">sales</th><th class="num">revenue</th></tr></thead><tbody><tr><td>2025-01</td><td class="num">10</td><td class="num">49752.35</td></tr><tr><td>2025-02</td><td class="num">8</td><td class="num">18983.2</td></tr><tr><td>2025-03</td><td class="num">8</td><td class="num">28373.56</td></tr><tr><td>2025-04</td><td class="num">7</td><td class="num">13026.12</td></tr><tr><td>2025-05</td><td class="num">8</td><td class="num">23742.32</td></tr><tr><td>2025-06</td><td class="num">9</td><td class="num">30682.63</td></tr></tbody></table></div></div>
+<p>January was the best month by far, then February fell to less than half. A question worth asking the business: what happened in January? A few large orders, or something else? SQL finds the pattern; people explain it.</p>
+<h3>What are the best-selling products?</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> product,
+       <span class="f">SUM</span>(quantity)          <span class="k">AS</span> units,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> revenue
+<span class="k">FROM</span> sales
+<span class="k">GROUP</span> <span class="k">BY</span> product
+<span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">5</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>product</th><th class="num">units</th><th class="num">revenue</th></tr></thead><tbody><tr><td>Monitor 24in</td><td class="num">3</td><td class="num">29850.63</td></tr><tr><td>Noise-Cancelling Headphones</td><td class="num">5</td><td class="num">29779.11</td></tr><tr><td>Backpack</td><td class="num">15</td><td class="num">27411.1</td></tr><tr><td>Office Chair</td><td class="num">3</td><td class="num">24743.21</td></tr><tr><td>Bookshelf</td><td class="num">4</td><td class="num">17158.17</td></tr></tbody></table></div></div>
+<p>Notice the difference between units and revenue. Backpacks sold 15 units, far more than anything else here, but the monitor tops the list with only 3, because it costs so much more. &quot;Best-selling&quot; means different things depending on which column you sort by.</p>
+<h3>Which category has the most returns?</h3>
+<p>This question needs the returned orders, so it uses the original table, not the view. In SQLite a comparison such as <code>status = 'returned'</code> gives 1 or 0, so summing it counts the matches:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> category,
+       <span class="f">COUNT</span>(*)                   <span class="k">AS</span> orders,
+       <span class="f">SUM</span>(status = <span class="s">'returned'</span>)   <span class="k">AS</span> returned,
+       <span class="f">ROUND</span>(<span class="n">100.0</span> * <span class="f">SUM</span>(status = <span class="s">'returned'</span>) / <span class="f">COUNT</span>(*), <span class="n">1</span>) <span class="k">AS</span> return_pct
+<span class="k">FROM</span> sample_sales
+<span class="k">GROUP</span> <span class="k">BY</span> category
+<span class="k">ORDER</span> <span class="k">BY</span> return_pct <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>category</th><th class="num">orders</th><th class="num">returned</th><th class="num">return_pct</th></tr></thead><tbody><tr><td>Furniture</td><td class="num">12</td><td class="num">2</td><td class="num">16.7</td></tr><tr><td>Electronics</td><td class="num">19</td><td class="num">2</td><td class="num">10.5</td></tr><tr><td>Accessories</td><td class="num">12</td><td class="num">1</td><td class="num">8.3</td></tr><tr><td>Stationery</td><td class="num">9</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Home</td><td class="num">8</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></div>
+<p>Furniture comes back most often. With only 12 furniture orders, 2 returns is a small number, so treat it as a hint to watch, not a conclusion. The <code>100.0</code> matters: written as <code>100</code>, SQLite would divide whole numbers and drop the decimals. In other databases, write <code>SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END)</code>, as the <a href="/guides/sql-case-when">CASE guide</a> shows.</p>
+<h3>Who are the best customers?</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer,
+       <span class="f">COUNT</span>(*)               <span class="k">AS</span> sales,
+       <span class="f">ROUND</span>(<span class="f">SUM</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> spent
+<span class="k">FROM</span> sales
+<span class="k">GROUP</span> <span class="k">BY</span> customer
+<span class="k">ORDER</span> <span class="k">BY</span> spent <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">5</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>customer</th><th class="num">sales</th><th class="num">spent</th></tr></thead><tbody><tr><td>Rahul Verma</td><td class="num">7</td><td class="num">40335.62</td></tr><tr><td>Vikram Singh</td><td class="num">7</td><td class="num">30412.33</td></tr><tr><td>Aarav Mehta</td><td class="num">5</td><td class="num">14529.97</td></tr><tr><td>Tara Menon</td><td class="num">5</td><td class="num">13212.82</td></tr><tr><td>Arjun Patel</td><td class="num">4</td><td class="num">12958.76</td></tr></tbody></table></div></div>
+<h3>What is the top product in each region?</h3>
+<p>This is the &quot;top one per group&quot; question. A <a href="/guides/sql-window-functions">window function</a> numbers the products within each region, best first, and the outer query keeps number 1:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> region, product, revenue
+<span class="f">FROM</span> (
+  <span class="k">SELECT</span> region, product,
+         <span class="f">ROUND</span>(<span class="f">SUM</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> revenue,
+         <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (
+           <span class="k">PARTITION</span> <span class="k">BY</span> region
+           <span class="k">ORDER</span> <span class="k">BY</span> <span class="f">SUM</span>(revenue) <span class="k">DESC</span>
+         ) <span class="k">AS</span> rank_in_region
+  <span class="k">FROM</span> sales
+  <span class="k">GROUP</span> <span class="k">BY</span> region, product
+)
+<span class="k">WHERE</span> rank_in_region = <span class="n">1</span>
+<span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>region</th><th>product</th><th class="num">revenue</th></tr></thead><tbody><tr><td>North</td><td>Monitor 24in</td><td class="num">29850.63</td></tr><tr><td>West</td><td>Noise-Cancelling Headphones</td><td class="num">11665.86</td></tr><tr><td>South</td><td>Office Chair</td><td class="num">8659.46</td></tr><tr><td>East</td><td>USB-C Charger</td><td class="num">5104.83</td></tr></tbody></table></div></div>
+<h3>What does an average sale look like?</h3>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">ROUND</span>(<span class="f">AVG</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> average_sale,
+       <span class="f">ROUND</span>(<span class="f">MIN</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> smallest,
+       <span class="f">ROUND</span>(<span class="f">MAX</span>(revenue), <span class="n">2</span>) <span class="k">AS</span> largest
+<span class="k">FROM</span> sales;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">average_sale</th><th class="num">smallest</th><th class="num">largest</th></tr></thead><tbody><tr><td class="num">3291.2</td><td class="num">375.85</td><td class="num">10631.34</td></tr></tbody></table></div></div>
+<p>The average sale is about 3,300, but sales range from under 500 to over 10,000. When the spread is that wide, an average hides a lot. Group by category, or look at the largest orders, before reporting one number.</p>
+<h2 id="what-to-take-away">What to take away</h2>
+<ol><li><strong>Look before you sum.</strong> A first look and a count of missing values took four short queries and found every problem in the file.</li><li><strong>Decide what counts.</strong> Excluding cancelled and returned orders changed every total.</li><li><strong>Fix with evidence.</strong> The regions were filled in because the data showed Kolkata is East. The payment methods were not, because nothing did.</li><li><strong>Clean once.</strong> A view keeps the fixes in one place, so each question is a short query.</li><li><strong>Read results with care.</strong> Small groups and wide ranges can mislead. SQL gives exact answers to the question you asked, so make sure it was the right question.</li></ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Adding up before checking status.</strong> Cancelled and refunded orders inflate the totals.</li><li><strong>Letting NULL into a calculation.</strong> One missing discount turned a whole order's revenue into NULL. Use COALESCE where a blank has a clear meaning.</li><li><strong>Numbers loaded as text.</strong> If a CSV is imported with every column as text, sums and sorting go wrong. Check the column types first.</li><li><strong>Filling gaps by guessing.</strong> Only fill a missing value when the data itself shows what it should be.</li><li><strong>Integer division.</strong> <code>1 / 4</code> is 0 in SQLite. Write <code>1.0 / 4</code> or multiply by <code>100.0</code> for percentages.</li><li><strong>Changing the only copy.</strong> Keep the original file. Fixes made with UPDATE change the table, so you can always load the file again if something goes wrong.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Is SQL better than a spreadsheet for this?</h3><p>For 60 rows, a spreadsheet is fine. SQL pays off as the file grows, when the same questions need answering every month, or when you need to combine several files. And each query is a written record of exactly how a number was worked out.</p><h3>Does my file leave my computer?</h3><p>Not on the Data screen of SQL Visual Studio. The file is read by your browser and loaded into SQLite running in the same browser tab.</p><h3>What if my CSV uses semicolons or tabs?</h3><p>The Data screen detects tab-separated files automatically. For semicolons, save the file again from your spreadsheet program with commas.</p><h3>How do I save the cleaned result?</h3><p>In SQLite on your computer, <code>CREATE TABLE sales_2025 AS SELECT * FROM sales;</code> stores the view's rows as a real table. The <a href="/guides/install-sqlite">install SQLite guide</a> shows how to keep a database file.</p><h3>Can I use my own file?</h3><p>Yes. Import any CSV on the Data screen of SQL Visual Studio (SQL Visual Explainer). It creates the table and opens an automatic analysis of every column.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Follow along in your browser</h2><p>Download <a href="/examples/sample-sales.csv">the sample CSV</a>, then open the <strong>Data</strong> screen in SQL Visual Studio and import it. It becomes the table <code>sample_sales</code>, and every query on this page will give you the same results.</p><a class="btn" href="/#/data">Open Data</a><a class="btn ghost" href="/examples/sample-sales.csv">Download the CSV</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/install-sqlite"><b>Install SQLite</b><span>Run SQLite on your own computer and load a CSV file into it.</span></a><a class="card" href="/guides/sql-group-by-having"><b>GROUP BY and HAVING</b><span>Count, total and average by group, and filter the groups.</span></a><a class="card" href="/guides/sql-window-functions"><b>Window functions</b><span>Keep every row and add totals, ranks and running sums beside it.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

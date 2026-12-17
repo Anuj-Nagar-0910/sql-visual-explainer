@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL INSERT, UPDATE and DELETE Explained · SQL Visual Studio</title>
+<meta name="description" content="Add, change and remove rows with INSERT, UPDATE and DELETE. Check the rows with SELECT first, undo with ROLLBACK, and avoid the missing WHERE mistake.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/sql-insert-update-delete">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/sql-insert-update-delete">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL INSERT, UPDATE and DELETE Explained · SQL Visual Studio">
+<meta property="og:description" content="Add, change and remove rows with INSERT, UPDATE and DELETE. Check the rows with SELECT first, undo with ROLLBACK, and avoid the missing WHERE mistake.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"INSERT, UPDATE and DELETE: changing data safely","description":"Add, change and remove rows with INSERT, UPDATE and DELETE. Check the rows with SELECT first, undo with ROLLBACK, and avoid the missing WHERE mistake.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-insert-update-delete","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"INSERT, UPDATE, DELETE","item":"https://sqlvisualstudio.com/guides/sql-insert-update-delete"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">INSERT, UPDATE, DELETE</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 15 of 24</p><h1>INSERT, UPDATE and DELETE: changing data safely</h1>
+<p class="lede">Every guide so far has only read data. A SELECT can never hurt anything: run it a hundred times and the table is the same. INSERT, UPDATE and DELETE are different. They change what is stored, and a small slip can change every row at once. This guide shows all three on the same shop data, and the one habit that keeps you safe: look at the rows with SELECT before you change them.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>9 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#three-statements-that-change-data">Three statements that change data</a></li><li><a href="#insert-add-a-new-row">INSERT: add a new row</a></li><li><a href="#the-safe-habit-select-first">The safe habit: SELECT first</a></li><li><a href="#update-change-rows-that-already-exist">UPDATE: change rows that already exist</a></li><li><a href="#delete-remove-rows">DELETE: remove rows</a></li><li><a href="#an-undo-button-transactions">An undo button: transactions</a></li><li><a href="#when-the-database-says-no">When the database says no</a></li><li><a href="#insert-or-update-if-it-already-exists">Insert, or update if it already exists</a></li><li><a href="#insert-update-and-delete-in-other-databases">INSERT, UPDATE and DELETE in other databases</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<p>Every example below starts from the same two tables. Each example runs on a fresh copy, so a change in one example does not carry over to the next.</p>
+<div class="sqlbox"><div class="cap">Table: customers</div><div class="res"><div class="rl">5 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td class="num">3</td><td>Chen</td><td>Austin</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td class="num">5</td><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div><div class="sqlbox"><div class="cap">Table: orders</div><div class="res"><div class="rl">7 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<h2 id="three-statements-that-change-data">Three statements that change data</h2>
+<table class="plain"><thead><tr><th>Statement</th><th>What it does</th><th>Needs a WHERE?</th></tr></thead><tbody><tr><td><code>INSERT</code></td><td>Adds new rows</td><td>No. It never touches existing rows.</td></tr><tr><td><code>UPDATE</code></td><td>Changes values in rows that are already there</td><td>Almost always. Without one, every row changes.</td></tr><tr><td><code>DELETE</code></td><td>Removes rows</td><td>Almost always. Without one, every row goes.</td></tr></tbody></table>
+<p>All three work on one table at a time. None of them shows a result table on its own. To see what happened, you run a SELECT afterwards. That is what every example on this page does: the change is shown first, then the SELECT, then the real result.</p>
+<h2 id="insert-add-a-new-row">INSERT: add a new row</h2>
+<p>Write the table name, the columns you are filling in brackets, then <code>VALUES</code> with the values in the same order. Text goes in single quotes. Numbers do not.</p>
+<div class="sqlbox"><div class="cap">Add one customer, then look at the table</div><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name, city, email)
+<span class="f">VALUES</span> (<span class="n">6</span>, <span class="s">'Fay'</span>, <span class="s">'Pune'</span>, <span class="s">'fay@example.com'</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td>Delhi</td><td>asha@example.com</td></tr><tr><td class="num">2</td><td>Ben</td><td>Leeds</td><td>ben@example.com</td></tr><tr><td class="num">3</td><td>Chen</td><td>Austin</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dara</td><td>Delhi</td><td>dara@example.com</td></tr><tr><td class="num">5</td><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr><tr><td class="num">6</td><td>Fay</td><td>Pune</td><td>fay@example.com</td></tr></tbody></table></div></div>
+<p>Fay is now row 6. Listing the columns is optional in SQL, but always do it. It makes the statement easy to read, and it keeps working if someone adds a column to the table later.</p>
+<h3>Columns you leave out become NULL</h3>
+<p>You do not have to fill every column. Any column you leave out gets its default value, which is <a href="/guides/sql-null">NULL</a> unless the table says otherwise.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name)
+<span class="f">VALUES</span> (<span class="n">6</span>, <span class="s">'Fay'</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers <span class="k">WHERE</span> customer_id = <span class="n">6</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">6</td><td>Fay</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<h3>Several rows in one statement</h3>
+<p>Put a comma between each bracketed row. This is quicker to write and quicker to run than one INSERT per row.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name, city)
+<span class="f">VALUES</span> (<span class="n">6</span>, <span class="s">'Fay'</span>, <span class="s">'Pune'</span>),
+       (<span class="n">7</span>, <span class="s">'Gus'</span>, <span class="s">'Leeds'</span>);
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers <span class="k">WHERE</span> customer_id &gt; <span class="n">5</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">6</td><td>Fay</td><td>Pune</td><td class="nul">NULL</td></tr><tr><td class="num">7</td><td>Gus</td><td>Leeds</td><td class="nul">NULL</td></tr></tbody></table></div></div>
+<h3>Let the database choose the id</h3>
+<p>In SQLite, a column declared <code>INTEGER PRIMARY KEY</code> fills itself in if you leave it out. SQLite usually picks one more than the largest id already in the table. The <code>RETURNING</code> clause at the end hands back the new row, so you can see the id it chose without a second query.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (name, city)
+<span class="f">VALUES</span> (<span class="s">'Fay'</span>, <span class="s">'Pune'</span>)
+<span class="k">RETURNING</span> customer_id, name, city;</code></pre><div class="res"><div class="rl">Returned by the INSERT: 1 row</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th></tr></thead><tbody><tr><td class="num">6</td><td>Fay</td><td>Pune</td></tr></tbody></table></div></div>
+<div class="note"><b>Note</b><p>SQLite has supported <code>RETURNING</code> since version 3.35.0, and PostgreSQL has it too. MySQL has no <code>RETURNING</code>, so run a SELECT afterwards. SQL Server uses an <code>OUTPUT</code> clause instead. There is a full comparison near the end of this page.</p></div>
+<h3>Copy rows from a query</h3>
+<p>Instead of <code>VALUES</code>, an INSERT can take its rows from a SELECT. Here a new table collects the large orders. The first statement creates the table; the <a href="/guides/sql-create-table">CREATE TABLE guide</a> covers that properly.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="f">big_orders</span> (order_id INTEGER, amount REAL);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">big_orders</span> (order_id, amount)
+<span class="k">SELECT</span> order_id, amount <span class="k">FROM</span> orders <span class="k">WHERE</span> amount &gt;= <span class="n">100</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> big_orders;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">120</td></tr><tr><td class="num">104</td><td class="num">200</td></tr></tbody></table></div></div>
+<h2 id="the-safe-habit-select-first">The safe habit: SELECT first</h2>
+<p>An UPDATE or DELETE changes exactly the rows its <code>WHERE</code> clause matches. So before you run one, run a SELECT with the <strong>same</strong> WHERE and read the rows it returns. If they are the rows you meant, swap SELECT for UPDATE or DELETE and keep the WHERE exactly as it is.</p>
+<ol><li>Write <code>SELECT * FROM orders WHERE ...</code> and run it.</li><li>Count the rows. Are they the right ones? Are there more than you expected?</li><li>Change only the first line: <code>SELECT *</code> becomes <code>UPDATE orders SET ...</code> or <code>DELETE</code>.</li><li>Run it, then run the SELECT again to check the result.</li></ol>
+<p>This takes ten seconds and catches most mistakes, including the worst one: a WHERE that matches far more rows than you thought. If WHERE itself is new to you, read <a href="/guides/sql-select-where">SELECT and WHERE</a> first.</p>
+<h2 id="update-change-rows-that-already-exist">UPDATE: change rows that already exist</h2>
+<p>Order 107 has no amount yet. Suppose it turns out to be 35. Step one is to look at the row:</p>
+<div class="sqlbox"><div class="cap">Step 1: look first</div><pre><code class="nohl"><span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> order_id = <span class="n">107</span>;</code></pre><div class="res"><div class="rl">The rows the UPDATE will change: 1 row</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th>amount</th><th>status</th></tr></thead><tbody><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<p>One row, the right one. Now the UPDATE, with the same WHERE. <code>SET</code> names the column and its new value.</p>
+<div class="sqlbox"><div class="cap">Step 2: change it, then check</div><pre><code class="nohl"><span class="k">UPDATE</span> orders
+<span class="k">SET</span> amount = <span class="n">35</span>
+<span class="k">WHERE</span> order_id = <span class="n">107</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> order_id = <span class="n">107</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="num">35</td><td>pending</td></tr></tbody></table></div></div>
+<h3>Several columns at once</h3>
+<p>Separate each column with a comma inside one <code>SET</code>.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> orders
+<span class="k">SET</span> amount = <span class="n">35</span>, status = <span class="s">'paid'</span>
+<span class="k">WHERE</span> order_id = <span class="n">107</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> order_id = <span class="n">107</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="num">35</td><td>paid</td></tr></tbody></table></div></div>
+<h3>Using the old value</h3>
+<p>The new value can be worked out from the old one. Here every pending order gets 5 added for delivery. Look closely at the result:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> orders
+<span class="k">SET</span> amount = amount + <span class="n">5</span>
+<span class="k">WHERE</span> status = <span class="s">'pending'</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="s">'pending'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">65</td><td>pending</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<p>Order 105 went from 60 to 65. Order 107 is still NULL, because NULL plus 5 is NULL: if you do not know the amount, you do not know the amount plus 5 either. The UPDATE did not fail. It quietly left a NULL behind.</p>
+<h3>How many rows changed?</h3>
+<p>After a change, SQLite's <code>changes()</code> function tells you how many rows the last INSERT, UPDATE or DELETE touched. Compare it with the count from your look-first SELECT.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> orders
+<span class="k">SET</span> status = <span class="s">'paid'</span>
+<span class="k">WHERE</span> status = <span class="s">'pending'</span>;
+
+<span class="k">SELECT</span> <span class="f">changes</span>() <span class="k">AS</span> rows_changed;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">rows_changed</th></tr></thead><tbody><tr><td class="num">2</td></tr></tbody></table></div></div>
+<h3>The NULL trap</h3>
+<p>Say you want to put the text <code>none</code> in every missing email. Testing with <code>= NULL</code> looks right, but nothing is ever equal to NULL, so the WHERE matches no rows:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> customers
+<span class="k">SET</span> email = <span class="s">'none'</span>
+<span class="k">WHERE</span> email = <span class="k">NULL</span>;
+
+<span class="k">SELECT</span> <span class="f">changes</span>() <span class="k">AS</span> rows_changed;</code></pre><div class="res"><div class="rl">Nothing changed: 0 rows</div><table><thead><tr><th class="num">rows_changed</th></tr></thead><tbody><tr><td class="num">0</td></tr></tbody></table></div></div>
+<p>No error, no warning, and nothing changed. Write <code>WHERE email IS NULL</code> instead, which matches Chen and Eli. The <a href="/guides/sql-null">NULL guide</a> explains why.</p>
+<h3>Choosing rows with another table</h3>
+<p>An UPDATE changes one table, but its WHERE can look at another table through a <a href="/guides/sql-subqueries">subquery</a>. Here every order from a customer in Leeds goes back to pending:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> orders
+<span class="k">SET</span> status = <span class="s">'pending'</span>
+<span class="k">WHERE</span> customer_id <span class="f">IN</span> (<span class="k">SELECT</span> customer_id <span class="k">FROM</span> customers <span class="k">WHERE</span> city = <span class="s">'Leeds'</span>);
+
+<span class="k">SELECT</span> order_id, customer_id, status <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>status</th></tr></thead><tbody><tr><td class="num">103</td><td class="num">2</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>pending</td></tr></tbody></table></div></div>
+<div class="warn"><b>UPDATE with no WHERE changes every row</b><p>Leave out the WHERE and the UPDATE applies to the whole table. There is no &quot;are you sure?&quot; question.</p><p>Here someone meant to mark one order as paid. Order 103, which was refunded, is now paid as well. So is every other order.</p></div>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">UPDATE</span> orders
+<span class="k">SET</span> status = <span class="s">'paid'</span>;
+
+<span class="k">SELECT</span> order_id, status <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Every order is now paid: 7 rows</div><table><thead><tr><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td>paid</td></tr><tr><td class="num">102</td><td>paid</td></tr><tr><td class="num">103</td><td>paid</td></tr><tr><td class="num">104</td><td>paid</td></tr><tr><td class="num">105</td><td>paid</td></tr><tr><td class="num">106</td><td>paid</td></tr><tr><td class="num">107</td><td>paid</td></tr></tbody></table></div></div>
+<!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="delete-remove-rows">DELETE: remove rows</h2>
+<p>DELETE needs no column list, because it removes whole rows. The look-first habit matters most here, because a deleted row is gone. Suppose refunded orders should be removed:</p>
+<div class="sqlbox"><div class="cap">Step 1: look first</div><pre><code class="nohl"><span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="s">'refunded'</span>;</code></pre><div class="res"><div class="rl">The rows the DELETE will remove: 1 row</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">103</td><td class="num">2</td><td>2026-02-14</td><td class="num">45.5</td><td>refunded</td></tr></tbody></table></div></div>
+<div class="sqlbox"><div class="cap">Step 2: delete, then check</div><pre><code class="nohl"><span class="k">DELETE</span> <span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'refunded'</span>;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td>2026-01-05</td><td class="num">120</td><td>paid</td></tr><tr><td class="num">102</td><td class="num">1</td><td>2026-02-11</td><td class="num">80</td><td>paid</td></tr><tr><td class="num">104</td><td class="num">3</td><td>2026-03-02</td><td class="num">200</td><td>paid</td></tr><tr><td class="num">105</td><td class="num">4</td><td>2026-03-09</td><td class="num">60</td><td>pending</td></tr><tr><td class="num">106</td><td class="num">2</td><td>2026-03-20</td><td class="num">95</td><td>paid</td></tr><tr><td class="num">107</td><td class="num">1</td><td>2026-03-28</td><td class="nul">NULL</td><td>pending</td></tr></tbody></table></div></div>
+<p>Order 103 is gone, and the other six are untouched.</p>
+<div class="warn"><b>DELETE with no WHERE empties the table</b><p>The table itself stays, with its columns, but every row is removed.</p></div>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">DELETE</span> <span class="k">FROM</span> orders;
+
+<span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> orders_left <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">orders_left</th></tr></thead><tbody><tr><td class="num">0</td></tr></tbody></table></div></div>
+<p>Sometimes that is what you want, for example to clear out test data. SQLite has no separate command for it: it is not in SQLite's list of SQL statements, and trying it gives an error. Other databases, such as PostgreSQL, have <code>TRUNCATE</code> for this.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">TRUNCATE</span> <span class="k">TABLE</span> orders;</code></pre><div class="res"><div class="rl">Error: SQLite has no TRUNCATE</div><div class="more">near &quot;TRUNCATE&quot;: syntax error</div></div></div>
+<p>Do not confuse DELETE with <code>DROP TABLE</code>. DELETE removes rows and keeps the empty table. DROP TABLE removes the table itself, columns and all.</p>
+<h2 id="an-undo-button-transactions">An undo button: transactions</h2>
+<p>Normally a database saves each statement the moment it finishes. This is called <strong>autocommit</strong>. SQLite, PostgreSQL and MySQL all work this way by default, and SQL Server usually does too. So once an UPDATE or DELETE has run, there is no undo.</p>
+<p>A <strong>transaction</strong> changes that. Type <code>BEGIN</code> first. Your changes then stay provisional until you decide: <code>COMMIT</code> saves them, <code>ROLLBACK</code> throws them away. Here the whole orders table is deleted, and then the delete is rolled back:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">BEGIN</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> orders;
+<span class="k">ROLLBACK</span>;
+
+<span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> orders_left <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">All 7 orders are back: 1 row</div><table><thead><tr><th class="num">orders_left</th></tr></thead><tbody><tr><td class="num">7</td></tr></tbody></table></div></div>
+<p>And here a change is kept with COMMIT:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> orders <span class="k">SET</span> status = <span class="s">'paid'</span> <span class="k">WHERE</span> order_id = <span class="n">105</span>;
+<span class="k">COMMIT</span>;
+
+<span class="k">SELECT</span> order_id, status <span class="k">FROM</span> orders <span class="k">WHERE</span> order_id = <span class="n">105</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td class="num">105</td><td>paid</td></tr></tbody></table></div></div>
+<div class="tip"><b>A safe routine for real data</b><p>Type BEGIN. Run your UPDATE or DELETE. Run a SELECT to check the result. If it looks right, COMMIT. If anything looks wrong, ROLLBACK and nothing has changed.</p></div>
+<h2 id="when-the-database-says-no">When the database says no</h2>
+<p>Some mistakes are caught for you. The database refuses the statement, shows an error and changes nothing. These are the three you will meet first. Each error below is the real message from SQLite.</p>
+<h3>The id is already taken</h3>
+<p>Each <code>customer_id</code> must be unique, because it is the primary key. Customer 2 already exists:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name, city)
+<span class="f">VALUES</span> (<span class="n">2</span>, <span class="s">'Ben'</span>, <span class="s">'York'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">UNIQUE constraint failed: customers.customer_id</div></div></div>
+<h3>A required column is missing</h3>
+<p>The <code>name</code> column was created as <code>NOT NULL</code>, so every customer must have one:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, city)
+<span class="f">VALUES</span> (<span class="n">6</span>, <span class="s">'Pune'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">NOT NULL constraint failed: customers.name</div></div></div>
+<h3>The values do not match the columns</h3>
+<p>Without a column list, you must give a value for every column, in table order. The customers table has four columns, and this gives three:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> customers
+<span class="f">VALUES</span> (<span class="n">6</span>, <span class="s">'Fay'</span>, <span class="s">'Pune'</span>);</code></pre><div class="res"><div class="rl">Error: SQLite refused this</div><div class="more">table customers has 4 columns but 3 values were supplied</div></div></div>
+<h2 id="insert-or-update-if-it-already-exists">Insert, or update if it already exists</h2>
+<p>Back to the first error. Often you want this: add the row if it is new, and update it if it is already there. That is called an <strong>upsert</strong>. In SQLite you add <code>ON CONFLICT</code> to the INSERT and say what to do instead. <code>excluded</code> means the row you tried to insert.</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> <span class="f">customers</span> (customer_id, name, city)
+<span class="f">VALUES</span> (<span class="n">2</span>, <span class="s">'Ben'</span>, <span class="s">'York'</span>)
+<span class="k">ON</span> <span class="f">CONFLICT</span> (customer_id) <span class="k">DO</span> <span class="k">UPDATE</span> <span class="k">SET</span> city = excluded.city;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> customers <span class="k">WHERE</span> customer_id = <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customer_id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td class="num">2</td><td>Ben</td><td>York</td><td>ben@example.com</td></tr></tbody></table></div></div>
+<p>Ben's city changed from Leeds to York, and his email was left alone. Write <code>DO NOTHING</code> instead of <code>DO UPDATE ...</code> to skip rows that already exist. SQLite added this in version 3.24.0.</p>
+<h2 id="insert-update-and-delete-in-other-databases">INSERT, UPDATE and DELETE in other databases</h2>
+<p>The three statements themselves, with the forms shown on this page, work the same way in all four databases. The extras differ:</p>
+<table class="plain"><thead><tr><th>Task</th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead><tbody><tr><td>See the rows you changed</td><td><code>RETURNING</code></td><td><code>RETURNING</code></td><td>None: run a SELECT after</td><td><code>OUTPUT</code> clause</td></tr><tr><td>Insert, or update if it exists</td><td><code>ON CONFLICT ... DO UPDATE</code></td><td><code>ON CONFLICT ... DO UPDATE</code></td><td><code>ON DUPLICATE KEY UPDATE</code></td><td><code>MERGE</code></td></tr><tr><td>How many rows changed</td><td><code>changes()</code></td><td>Shown after the statement, for example <code>UPDATE 2</code></td><td><code>ROW_COUNT()</code></td><td><code>@@ROWCOUNT</code></td></tr><tr><td>Many rows in one INSERT</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes, up to 1,000 rows per VALUES list</td></tr><tr><td>Saves each statement straight away (autocommit)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Usually (the default mode for most connections)</td></tr></tbody></table>
+<p>Sources: the SQLite, PostgreSQL, MySQL 8.4 and Microsoft SQL Server documentation for each statement.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>No WHERE on an UPDATE or DELETE.</strong> Every row changes. Always run the SELECT with the same WHERE first.</li><li>**Testing for NULL with <code>=</code>.** <code>WHERE email = NULL</code> matches nothing, so nothing changes, and there is no error. Use <code>IS NULL</code>.</li><li><strong>Running the same update twice.</strong> <code>SET amount = amount + 5</code> adds 5 each time it runs. Run it twice and you have added 10.</li><li><strong>Leaving out the column list.</strong> The INSERT then depends on the order of the table's columns, and breaks or puts values in the wrong place when the table changes.</li><li><strong>Text in double quotes.</strong> Put text values in single quotes: <code>'Pune'</code>. In standard SQL, double quotes are for the names of tables and columns.</li><li><strong>Forgetting COMMIT after BEGIN.</strong> Until you COMMIT, the change is not saved, and you can still ROLLBACK. Finish every transaction one way or the other.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Can I undo a DELETE?</h3><p>Only if you started a transaction with BEGIN and have not committed yet: then ROLLBACK brings the rows back. Once the change is saved, the only way back is a backup.</p><h3>What is the difference between DELETE and DROP TABLE?</h3><p>DELETE removes rows and keeps the table, ready for new rows. DROP TABLE removes the table itself, including its columns.</p><h3>Why did my UPDATE change 0 rows?</h3><p>Its WHERE matched nothing. Run the same WHERE in a SELECT to see why. Common causes are a comparison with <code>= NULL</code>, different capital letters, and extra spaces in text.</p><h3>Can one UPDATE change two tables?</h3><p>No. Each UPDATE changes one table. It can still use other tables to decide which rows to change, through a subquery in its WHERE.</p><h3>Is it safe to practise these here?</h3><p>Yes. SQL Visual Studio (SQL Visual Explainer) runs SQLite inside your browser tab, so whatever you change stays on your own screen and touches no real system.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Practise where nothing can break</h2><p>The database in SQL Visual Studio lives inside your browser tab, so a wrong UPDATE or DELETE there harms nothing. Open <strong>Learn</strong> and find the <strong>Set Ops &amp; DML</strong> group for lessons on changing data, then try your own statements.</p><a class="btn" href="/#/learn">Open Learn</a><a class="btn ghost" href="/#/practice">Open Practice</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/sql-select-where"><b>SELECT and WHERE</b><span>Choose columns, filter rows, sort and limit results.</span></a><a class="card" href="/guides/sql-null"><b>NULL in SQL</b><span>Why = NULL never works, and how to handle missing values.</span></a><a class="card" href="/guides/sql-subqueries"><b>Subqueries</b><span>A query inside a query: one value, a list, a table or a yes / no check.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>

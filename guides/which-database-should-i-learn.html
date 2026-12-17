@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which SQL Database to Learn First? · SQL Visual Studio</title>
+<meta name="description" content="SQLite, PostgreSQL, MySQL or SQL Server? Compare cost, setup and when each fits, see how alike their SQL really is, and choose your first database.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/guides/which-database-should-i-learn">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sqlvisualstudio.com/guides/which-database-should-i-learn">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="Which SQL Database to Learn First? · SQL Visual Studio">
+<meta property="og:description" content="SQLite, PostgreSQL, MySQL or SQL Server? Compare cost, setup and when each fits, see how alike their SQL really is, and choose your first database.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQLite, PostgreSQL, MySQL or SQL Server: which should you learn first?","description":"SQLite, PostgreSQL, MySQL or SQL Server? Compare cost, setup and when each fits, see how alike their SQL really is, and choose your first database.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/which-database-should-i-learn","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Which database to learn","item":"https://sqlvisualstudio.com/guides/which-database-should-i-learn"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>
+  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Which database to learn</span></nav>
+<article id="main">
+<header class="page-head"><p class="kicker">SQL guide 24 of 24</p><h1>SQLite, PostgreSQL, MySQL or SQL Server: which should you learn first?</h1>
+<p class="lede">Four names come up again and again when you start learning SQL: <strong>SQLite</strong>, <strong>PostgreSQL</strong>, <strong>MySQL</strong> and <strong>SQL Server</strong>. It can feel like a big decision. It is a smaller one than it looks, because the SQL you write is mostly the same in all four. This guide explains what each one is, what it costs, how hard it is to set up, and which to start with.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>8 min read</span><span>Examples run on SQLite</span></p></header>
+<nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#the-short-answer">The short answer</a></li><li><a href="#the-four-at-a-glance">The four at a glance</a></li><li><a href="#the-sql-is-mostly-the-same">The SQL is mostly the same</a></li><li><a href="#sqlite">SQLite</a></li><li><a href="#postgresql">PostgreSQL</a></li><li><a href="#mysql">MySQL</a></li><li><a href="#sql-server">SQL Server</a></li><li><a href="#a-sensible-learning-path">A sensible learning path</a></li><li><a href="#common-mistakes">Common mistakes</a></li></ol></nav>
+<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="the-short-answer">The short answer</h2>
+<ol><li><strong>Learning SQL from zero?</strong> Start with <strong>SQLite</strong>. There is nothing to install or configure, so all your time goes into SQL itself. It is also what SQL Visual Studio runs in your browser.</li><li><strong>A job ad, course or team names a database?</strong> Learn that one next. The basics carry over, so you only learn the differences.</li><li><strong>Building a website or app with a separate database server?</strong> <strong>PostgreSQL</strong> or <strong>MySQL</strong>. Both are free and widely used for this.</li><li><strong>Working somewhere built on Microsoft products?</strong> <strong>SQL Server</strong>, which has free editions for learning.</li></ol>
+<p>Whatever you choose, you are not locked in. The rest of this page explains why.</p>
+<h2 id="the-four-at-a-glance">The four at a glance</h2>
+<table class="plain"><thead><tr><th></th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead><tbody><tr><td>What it is</td><td>A library inside the program that uses it. No server.</td><td>A database server</td><td>A database server</td><td>A database server, from Microsoft</td></tr><tr><td>Where the data lives</td><td>One ordinary file</td><td>Managed by the server</td><td>Managed by the server</td><td>Managed by the server</td></tr><tr><td>Cost</td><td>Free. Public domain.</td><td>Free. Open source (the PostgreSQL License).</td><td>Community Edition is free, under the GPL licence.</td><td>Express is free. Developer edition is free for development and testing, not for production.</td></tr><tr><td>Runs on</td><td>Windows, macOS, Linux and more</td><td>Linux, macOS, Windows, BSD</td><td>Windows, macOS, Linux</td><td>Windows and Linux (since SQL Server 2017), also in containers</td></tr><tr><td>Setup for a beginner</td><td>Download one program, or use it in your browser</td><td>Install a server, then create a database</td><td>Install a server, then create a database</td><td>Install a server, plus a management tool such as SSMS</td></tr></tbody></table>
+<p>The big split is the first row. PostgreSQL, MySQL and SQL Server are <strong>servers</strong>: a program that runs all the time, holds the data, and answers queries sent over a connection, often from many users at once. SQLite is not a server. In the words of its own website, it &quot;does not have a separate server process&quot;. The program that needs a database includes SQLite, and the whole database is a single file on disk.</p>
+<h2 id="the-sql-is-mostly-the-same">The SQL is mostly the same</h2>
+<p>Here is a typical query: each customer's paid orders and total, biggest spender first. It runs on SQLite here, and the same text runs unchanged on PostgreSQL, MySQL and SQL Server:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name,
+       <span class="f">COUNT</span>(*)      <span class="k">AS</span> paid_orders,
+       <span class="f">SUM</span>(o.amount) <span class="k">AS</span> total
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">JOIN</span> orders <span class="k">AS</span> o <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> c.name
+<span class="k">ORDER</span> <span class="k">BY</span> total <span class="k">DESC</span>, c.name;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th class="num">paid_orders</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">2</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">1</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">1</td><td class="num">95</td></tr></tbody></table></div></div>
+<p>SELECT, WHERE, JOIN, GROUP BY, HAVING, ORDER BY, subqueries, CTEs, CASE and window functions all come from the SQL standard. You write them the same way everywhere. That covers most of what a beginner learns, and most of what interview questions ask about.</p>
+<p>The differences show up around the edges. The best-known one is how to keep only the first few rows:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name, city
+<span class="k">FROM</span> customers
+<span class="k">ORDER</span> <span class="k">BY</span> name
+<span class="k">LIMIT</span> <span class="n">2</span>;</code></pre><div class="res"><div class="rl">SQLite, PostgreSQL and MySQL: LIMIT</div><table><thead><tr><th>name</th><th>city</th></tr></thead><tbody><tr><td>Asha</td><td>Delhi</td></tr><tr><td>Ben</td><td>Leeds</td></tr></tbody></table></div></div>
+<div class="sqlbox"><div class="cap">SQL Server: TOP</div><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">TOP</span> (<span class="n">2</span>) name, city
+<span class="k">FROM</span> customers
+<span class="k">ORDER</span> <span class="k">BY</span> name;</code></pre></div>
+<p>Others include joining text (<code>||</code> or <code>CONCAT</code>), today's date, and how an automatic id is declared. The <a href="/guides/sql-cheat-sheet">SQL cheat sheet</a> has a table of the common ones. Most guides on this site also have a section on where the four databases differ for its topic.</p>
+<h3>One SQLite habit to know about</h3>
+<p>SQLite is more relaxed about column types than the server databases. By default it will store text in a column declared as INTEGER:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">INSERT</span> <span class="k">INTO</span> scores <span class="f">VALUES</span> (<span class="s">'Asha'</span>, <span class="s">'lots'</span>);
+
+<span class="k">SELECT</span> player, points, <span class="f">typeof</span>(points) <span class="k">AS</span> stored_as
+<span class="k">FROM</span> scores;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th>player</th><th>points</th><th>stored_as</th></tr></thead><tbody><tr><td>Asha</td><td>lots</td><td>text</td></tr></tbody></table></div></div>
+<p>The server databases are stricter. SQL Server's documentation says it returns an error when converting non-numeric text to a number, and MySQL's default strict mode aborts an INSERT whose value cannot be stored as given. This is worth knowing when you move on, but it does not change the SQL you write. If you want SQLite to check types the same way, the <a href="/guides/sql-create-table">CREATE TABLE guide</a> shows its STRICT tables.</p>
+<!-- ad slot "undefined": inactive. Paste the approved ad unit here once AdSense is live. -->
+<h2 id="sqlite">SQLite</h2>
+<p>SQLite's website calls it &quot;the most widely deployed database in the world&quot;. It is built into the programs that use it, rather than run on its own. It is in the public domain: free for any purpose, with no licence to accept.</p>
+<p><strong>Why it suits beginners:</strong> there is no server to install, start, secure or connect to. A database is one file you can copy, email or delete. You can run every query in this site's guides with nothing more than a browser.</p>
+<p><strong>When you outgrow it:</strong> SQLite's own page on when to use it says to choose a client/server database when the data is &quot;separated from the application by a network&quot;, or when there are many people writing at the same moment. SQLite allows only one writer at a time for each database file. Those are server problems, and they usually come after you have learned SQL.</p>
+<p><strong>Get it:</strong> use it in your browser in SQL Visual Studio, or download the command-line tool from the <a href="https://www.sqlite.org/download.html">official SQLite download page</a>. The <a href="/guides/install-sqlite">install SQLite guide</a> walks through it.</p>
+<h2 id="postgresql">PostgreSQL</h2>
+<p>PostgreSQL (often just &quot;Postgres&quot;) is a free, open-source database server. Its licence, the PostgreSQL License, is described on its website as &quot;a liberal Open Source license, similar to the BSD or MIT licenses&quot;. Its website says it conforms to at least 170 of the 177 mandatory features of the SQL standard's core, and adds that no relational database meets the standard in full.</p>
+<p><strong>Good first server if:</strong> you want to build something with a real server, or your course or team uses it. Most of what you learn on SQLite works on PostgreSQL as it is.</p>
+<p><strong>Get it:</strong> the <a href="https://www.postgresql.org/download/">official PostgreSQL download page</a> has installers and packages for Linux, macOS, Windows and BSD.</p>
+<h2 id="mysql">MySQL</h2>
+<p>MySQL is a database server that its website calls &quot;the world's most popular open source database&quot;. MySQL Community Edition is &quot;the freely downloadable version&quot;, available under the GPL licence. The official MySQL Workbench program gives you a visual way to design tables and run queries.</p>
+<p><strong>Good first server if:</strong> you are working with a website or a tool that already uses it, or a job ad asks for it. Watch the small differences, such as <code>CONCAT()</code> for joining text, because in MySQL <code>||</code> means OR unless a setting changes it.</p>
+<p><strong>Get it:</strong> <a href="https://dev.mysql.com/downloads/mysql/">MySQL Community Server downloads</a> for Windows, macOS and Linux, and <a href="https://dev.mysql.com/downloads/workbench/">MySQL Workbench</a>.</p>
+<h2 id="sql-server">SQL Server</h2>
+<p>SQL Server is Microsoft's database server, common in companies that use other Microsoft products. Its SQL dialect is called <strong>T-SQL</strong>. It has two free editions:</p>
+<ul><li><strong>Express</strong>: free, including for production use, with limits. The largest database it allows is 50 GB in SQL Server 2025 (10 GB in SQL Server 2022).</li><li><strong>Developer</strong>: the full product, free, but licensed only &quot;as a development and test system, not as a production server&quot;. SQL Server 2025 offers it as Standard Developer and Enterprise Developer.</li></ul>
+<p>It runs on Windows, and on Linux since SQL Server 2017. Microsoft's tool for working with it is SQL Server Management Studio (SSMS).</p>
+<p><strong>Good first server if:</strong> your workplace or course uses it. Expect a few spelling differences, such as <code>TOP</code> instead of <code>LIMIT</code> and <code>+</code> or <code>CONCAT</code> for joining text.</p>
+<p><strong>Get it:</strong> the <a href="https://www.microsoft.com/en-us/sql-server/sql-server-downloads">official SQL Server downloads page</a> has Express and Developer.</p>
+<h2 id="a-sensible-learning-path">A sensible learning path</h2>
+<ol><li><strong>Learn the core on SQLite.</strong> SELECT and WHERE, JOINs, GROUP BY, NULLs, subqueries, CTEs and window functions. The <a href="/guides/what-is-sql">what is SQL guide</a> is a good start, and Learn in SQL Visual Studio has 51 lessons.</li><li><strong>Practise on realistic data.</strong> Load a CSV and answer real questions, as in the <a href="/guides/sql-analyze-csv">analyze a CSV guide</a>.</li><li><strong>Install one server</strong> when you need it: the one your job, course or project uses, or PostgreSQL if nobody has decided for you.</li><li><strong>Learn its differences</strong>, using the sections on other databases in the guides here.</li></ol>
+<p>The <a href="/guides/history-of-sql">history of SQL guide</a> explains how these databases came about, and why their SQL is so alike.</p>
+<p>Sources: the official SQLite pages (about, copyright, serverless and when to use), postgresql.org (about, licence and download), mysql.com and dev.mysql.com (Community Edition and downloads), and Microsoft's SQL Server pages (downloads, editions of SQL Server 2025 and 2022, and SQL Server on Linux), all checked in December 2026.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Spending the first week on installation.</strong> Installing and configuring a server is a skill of its own. Learn the SQL first, in the browser or on SQLite.</li><li><strong>Thinking SQLite is a toy.</strong> It is a full SQL database, used in a huge number of programs. It is simply not a server.</li><li><strong>Mixing up MySQL and SQL Server.</strong> The names are close, but they are different products from different companies, with different spellings for some things.</li><li><strong>Learning one database's extras before the standard core.</strong> <code>TOP</code>, <code>DISTINCT ON</code> and similar features are useful, but JOIN, GROUP BY and window functions work everywhere.</li><li><strong>Using SQL Server Developer edition for a live system.</strong> It is free for development and testing only. Express is the free edition for production.</li></ul>
+<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2><h3>Which SQL database is best for beginners?</h3><p>SQLite, because there is nothing to set up and the SQL you learn works almost unchanged on the others. Move to a server database such as PostgreSQL when you need one.</p><h3>Is SQL the same in SQLite, PostgreSQL, MySQL and SQL Server?</h3><p>Mostly. SELECT, JOIN, GROUP BY, subqueries, CTEs and window functions are written the same way. Some functions and details differ, such as LIMIT in SQLite, PostgreSQL and MySQL against TOP in SQL Server.</p><h3>Are these databases free?</h3><p>SQLite is public domain. PostgreSQL is open source. MySQL Community Edition is free under the GPL. SQL Server Express is free with limits, and Developer edition is free for development and testing.</p><h3>Should I learn PostgreSQL or MySQL?</h3><p>Both are good. If a job, course or project uses one, learn that one. If nobody has decided, PostgreSQL is a good default: it is free, open source, and supports most of the SQL standard's core features.</p><h3>Is SQLite enough for interviews?</h3><p>For learning the SQL that interviews test, such as joins, grouping and window functions, yes. If the job names a database, spend some time on its differences too.</p><h3>Which database does SQL Visual Studio use?</h3><p>SQLite, running inside your browser. Nothing is installed and your data stays on your computer. SQL Visual Studio is also known as SQL Visual Explainer.</p></section>
+<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Start without installing anything</h2><p>SQL Visual Studio runs SQLite inside your browser, so you can learn the SQL first and choose a server later. <strong>Learn</strong> has 51 lessons, and <strong>Visualize</strong> shows how each query runs, step by step.</p><a class="btn" href="/#/learn">Open Learn</a><a class="btn ghost" href="/#/visualize">Open Visualize</a></aside>
+<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards"><a class="card" href="/guides/what-is-sql"><b>What is SQL?</b><span>Tables, rows, columns and your very first query.</span></a><a class="card" href="/guides/install-sqlite"><b>Install SQLite</b><span>Run SQLite on your own computer and load a CSV file into it.</span></a><a class="card" href="/guides/sql-cheat-sheet"><b>SQL cheat sheet</b><span>Every everyday SQL statement on one page, each with a real example.</span></a></div></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+</body>
+</html>
