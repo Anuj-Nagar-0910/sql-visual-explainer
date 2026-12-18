@@ -45,6 +45,12 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
   - Load a CSV, a `.sql` script or a SQLite `.db` file on the **Data** screen: you get an ER diagram, every row, and an instant analysis (missing values, ranges, top values, ready-made queries). Everything stays in your browser.
   - Try it with [`examples/sample-sales.csv`](examples/sample-sales.csv): 60 orders with dates, regions, prices, discounts and a few blanks.
 
+- **SQLiey, the scroll robot** (`js/ui/sqliey.js`, `css/sqliey.css`, on every page)
+  - A small robot on a rope at the right edge takes the place of the page scrollbar: its height on the rope shows how far down you are. Drag it to scroll, click the rope to jump, or tap it on a phone to go back to the top.
+  - It swings when you scroll, says short lines (which page you are on, a SQL tip when you click it), does a trick after 45 seconds without scrolling or mouse movement, then dozes off.
+  - The robot button next to the theme switch hides or shows it (remembered per device); hidden, the slim scrollbar in the theme colours comes back. With reduced motion turned on it stays still.
+  - For about two weeks around Christmas, Uttarayan, Holi and Diwali it wears a festive look. Holi and Diwali dates are listed up to 2031 in `js/ui/sqliey.js`; add later years there. Preview a look with `?sqliey-fest=xmas`, `kite`, `holi` or `diwali`.
+
 ---
 
 ## Architecture
@@ -64,7 +70,8 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
 ├── _headers                # Cloudflare Pages security, WASM MIME & cache headers
 ├── robots.txt              # Search crawler policy
 ├── sitemap.xml             # XML sitemap for Google Search Console
-├── css/site.css            # Fonts, page background, mobile layout
+├── css/site.css            # Fonts, page background, slim scrollbars, mobile layout
+├── css/sqliey.css          # SQLiey, the scroll robot (all pages)
 ├── src/pages/              # Screen templates: Main (Visualize), Learn, Practice, Build, Data, ErDiagram
 ├── tools/build-pages.js    # Compiles src/pages into js/pages.js (run after editing a screen)
 ├── tools/build-guides.js   # Builds the guide and information pages and sitemap.xml (content in tools/guides/)
@@ -74,7 +81,7 @@ An interactive, zero-backend **SQL Execution & Learning Studio** that runs 100% 
 │   ├── pages.js            # Generated from src/pages (do not edit by hand)
 │   ├── engine/             # Execution tracer, dialect translator, structure parser, flaw analyzer
 │   ├── data/               # 5 datasets, 70 examples, 51 concepts, 260 challenges
-│   └── ui/                 # Visual query builder model + SQL import, Visualize helpers
+│   └── ui/                 # Visual query builder model + SQL import, Visualize helpers, sqliey.js (scroll robot)
 ├── examples/               # sample-sales.csv to try the Data screen
 ├── vendor/                 # sql.js (SQLite WebAssembly), Preact, self-hosted fonts
 └── docs/                   # README preview screenshots

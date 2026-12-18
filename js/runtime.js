@@ -258,6 +258,10 @@
       vals.$isDark = theme.dark; vals.$isLight = !theme.dark;
       vals.$themeLabel = theme.dark ? 'Switch to the light theme' : 'Switch to the dark theme';
       vals.$toggleTheme = () => SVS.setTheme(theme.dark ? 'light' : 'dark');
+      // SQLiey, the scroll robot (js/ui/sqliey.js): its header button reflects whether it is on
+      const bot = root.SQLiey;
+      vals.$hasBot = !!bot; vals.$botOn = bot ? bot.isOn() : false;
+      vals.$botTitle = vals.$botOn ? 'Hide SQLiey, the scroll robot' : 'Show SQLiey, the scroll robot';
       const kids = renderList(Pages[this.name].tpl, { vals, scope: null, keep: false }, []);
       return h('div', { class: 'pg-' + this.name + (this.name === 'ErDiagram' ? ' pg-child' : ' pg-root') }, kids);
     }
@@ -282,4 +286,5 @@
     mapStyle
   };
   root.SVS = SVS;
+  if (root.addEventListener) root.addEventListener('sqliey:change', () => hosts.forEach(x => x.forceUpdate()));
 })(typeof window !== 'undefined' ? window : this);

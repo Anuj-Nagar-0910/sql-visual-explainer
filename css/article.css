@@ -27,7 +27,9 @@
   --code-bg:#080c18; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:24px}
+html{scroll-padding-top:24px;scrollbar-color:#c3cae0 transparent}
+:root[data-theme="dark"]{scrollbar-color:#2e3858 transparent}
+pre,.res,table.plain{scrollbar-width:thin}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -45,6 +47,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .modes small{font-size:12px;opacity:.75}
 .themebtn{width:44px;height:44px;display:inline-grid;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--muted);cursor:pointer}
 .themebtn:hover{color:var(--ink)}
+.site-tools{display:flex;gap:8px}
 :root[data-theme="dark"] .sun,:root[data-theme="light"] .moon{display:block}
 .sun,.moon{display:none}
 

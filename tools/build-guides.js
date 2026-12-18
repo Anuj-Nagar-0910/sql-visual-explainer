@@ -120,6 +120,8 @@ function renderBlock(b, ctx) {
 
 const SUN = '<svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 const MOON = '<svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+/* SQLiey, the scroll robot (js/ui/sqliey.js): this button hides or shows it; the script keeps aria-pressed in step */
+const BOT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sq-face"><path d="M12 3.6V6.5"/><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"/><rect x="4.5" y="6.5" width="15" height="12" rx="3.5"/><circle cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M9.6 15.4h4.8M2.5 11v3M21.5 11v3"/></g><path class="sq-slash" d="M3 3l18 18"/></svg>';
 
 function shell({ url, title, desc, body, ld, ogType, noindex }) {
   const full = SITE + url;
@@ -133,14 +135,16 @@ function shell({ url, title, desc, body, ld, ogType, noindex }) {
     '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">\n<link rel="apple-touch-icon" href="/favicon.png">\n' +
     '<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n' +
     '<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>\n' +
-    '<link rel="stylesheet" href="/css/article.css?v=1">\n' +
+    '<link rel="stylesheet" href="/css/article.css?v=2">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
     (ld || []).map(o => '<script type="application/ld+json">' + JSON.stringify(o) + '</script>\n').join('') +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<div class="site">\n  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>\n' +
     '  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>\n' +
-    '  <button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark">' + SUN + MOON + '</button>\n</div>\n' +
+    '  <div class="site-tools"><button class="themebtn" type="button" data-sqliey-toggle aria-pressed="true" aria-label="SQLiey, the scroll robot" title="Hide SQLiey, the scroll robot">' + BOT_ICON + '</button>' +
+    '<button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark">' + SUN + MOON + '</button></div>\n</div>\n' +
     '<div class="wrap">\n' + body + '\n' + footer() + '\n</div>\n' +
-    '<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>\n</body>\n</html>\n';
+    '<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>\n' +
+    '<script src="/js/ui/sqliey.js?v=1"></script>\n</body>\n</html>\n';
 }
 function footer() {
   return '<footer class="foot">\n<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="' + REPO + '">GitHub</a></nav>\n' +
@@ -173,8 +177,8 @@ for (const g of GUIDES) {
     '\n<article id="main">\n<header class="page-head"><p class="kicker">SQL guide ' + (idx + 1) + ' of ' + GUIDES.length + '</p><h1>' + esc(g.h1) + '</h1>\n<p class="lede">' + inline(g.lede) + '</p>\n<p class="meta"><span>By ' + AUTHOR + '</span><span>Updated ' + BUILT + '</span><span>' + minutes + ' min read</span><span>Examples run on SQLite</span></p></header>\n' +
     toc + '\n<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->\n' + blocks + '\n' +
     '<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->\n' +
-    '<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">' + esc(g.cta.h) + '</h2><p>' + inline(g.cta.p) + '</p><a class="btn" href="' + g.cta.href + '">' + esc(g.cta.label) + '</a>' + (g.cta.href2 ? '<a class="btn ghost" href="' + g.cta.href2 + '">' + esc(g.cta.label2) + '</a>' : '') + '</aside>\n' +
-    '<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Keep learning</h2><div class="cards">' + related.map(r => '<a class="card" href="/guides/' + r.slug + '"><b>' + esc(r.short || r.h1) + '</b><span>' + esc(r.card) + '</span></a>').join('') + '</div></section>\n</article>';
+    '<aside class="cta" aria-labelledby="cta-h" data-say="Reading is good. Trying it yourself is even better!"><h2 id="cta-h">' + esc(g.cta.h) + '</h2><p>' + inline(g.cta.p) + '</p><a class="btn" href="' + g.cta.href + '">' + esc(g.cta.label) + '</a>' + (g.cta.href2 ? '<a class="btn ghost" href="' + g.cta.href2 + '">' + esc(g.cta.label2) + '</a>' : '') + '</aside>\n' +
+    '<section class="related" aria-labelledby="rel-h" data-say="Want more? These guides go well with this one."><h2 id="rel-h">Keep learning</h2><div class="cards">' + related.map(r => '<a class="card" href="/guides/' + r.slug + '"><b>' + esc(r.short || r.h1) + '</b><span>' + esc(r.card) + '</span></a>').join('') + '</div></section>\n</article>';
   const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, datePublished: BUILT, dateModified: BUILT, inLanguage: 'en', image: SITE + '/og-preview.png', mainEntityOfPage: SITE + url, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd, isPartOf: { '@type': 'WebSite', name: 'SQL Visual Studio', alternateName: 'SQL Visual Explainer', url: SITE + '/' } },
     crumbLd([['Home', '/'], ['Guides', '/guides/'], [g.short || g.h1, url]])];
   fs.mkdirSync(path.join(ROOT, 'guides'), { recursive: true });

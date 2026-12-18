@@ -17,6 +17,12 @@ html, body { margin: 0; background: #0b0f19; color: #e6e9f5; }
 html[data-theme="light"], html[data-theme="light"] body { background: #f4f6fb; color: #1b2235; }
 body { font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
 *:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+/* Slim scrollbars in the theme colours instead of the browser's white ones. scrollbar-color is inherited, so this
+   reaches every scrolling box. (Chrome ignores ::-webkit-scrollbar once these standard properties are set.) */
+html { scrollbar-color: #2e3858 transparent; }
+html[data-theme="light"] { scrollbar-color: #c3cae0 transparent; }
+.pg-root .scroll:hover { scrollbar-color: #4f46e5 transparent; }
+html[data-theme="light"] .pg-root .scroll:hover { scrollbar-color: #6366f1 transparent; }
 .pg-child { display: contents; }
 
 /* Shown before the app starts, and to crawlers / no-JS visitors */
@@ -51,6 +57,11 @@ html[data-theme="light"] .seo, html[data-theme="light"] .seo h1, html[data-theme
   .pg-root [style*="grid-template-columns: repeat("] { grid-template-columns: 1fr !important; }
   .pg-root [style*="width: 360px"], .pg-root [style*="width: 370px"], .pg-root [style*="width: 380px"], .pg-root [style*="width: 420px"] { width: auto !important; max-width: calc(100vw - 40px) !important; left: 0 !important; right: auto !important; }
   .pg-root aside[style*="position: sticky"] { position: static !important; }
+  /* header buttons: slightly smaller so Examples, Glossary, SQLiey, theme and help fit on one row */
+  .pg-root header > div { gap: 6px !important; }
+  .pg-root header > div > button { white-space: nowrap; }
+  .pg-root header > div > button[style*="min-height: 44px"] { min-height: 40px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  .pg-root header > div > button[style*="width: 44px"] { width: 40px !important; height: 40px !important; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .pg-root textarea.mono, .pg-root input.mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace !important; }

@@ -273,8 +273,8 @@ FROM (
 ) AS page_counts
 GROUP BY country;` },
 
-    // ---- Top page per country (Crio) ----
-    { g: 'Top page per country (Crio)', t: 'Version 1: correlated subquery in HAVING', ds: ['web'], sql: `SELECT u.country AS country, p.page_url AS page_url, COUNT(*) AS views
+    // ---- Top page per country ----
+    { g: 'Top page per country', t: 'Version 1: correlated subquery in HAVING', ds: ['web'], sql: `SELECT u.country AS country, p.page_url AS page_url, COUNT(*) AS views
 FROM page_views p
 JOIN users u ON u.user_id = p.user_id
 GROUP BY u.country, p.page_url
@@ -288,7 +288,7 @@ HAVING COUNT(*) = (
     ) x
     WHERE x.country = u.country
 );` },
-    { g: 'Top page per country (Crio)', t: 'Version 2: two CTEs + join', ds: ['web'], sql: `WITH page_counts AS (
+    { g: 'Top page per country', t: 'Version 2: two CTEs + join', ds: ['web'], sql: `WITH page_counts AS (
     SELECT
         u.country AS country,
         p.page_url AS page_url,
@@ -313,7 +313,7 @@ FROM page_counts pc
     JOIN top_count tc
         ON tc.country = pc.country
         AND tc.max_cnt = pc.cnt;` },
-    { g: 'Top page per country (Crio)', t: 'Version 3: RANK() window function', ds: ['web'], sql: `WITH page_counts AS (
+    { g: 'Top page per country', t: 'Version 3: RANK() window function', ds: ['web'], sql: `WITH page_counts AS (
     SELECT
         u.country AS country,
         p.page_url AS page_url,

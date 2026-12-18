@@ -136,8 +136,14 @@
     const seo = document.getElementById('seo');
     if (seo) seo.remove();
     SVS.mount(name, appEl());
-    if (!first) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);   // every screen opens at its top, the first one too
   }
+  // Do not let the browser put a reloaded page back where it was: it would land mid-page,
+  // because the screens are drawn after load and are a different height at first.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  let movedByVisitor = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => window.addEventListener(t, () => { movedByVisitor = true; }, { once: true, passive: true, capture: true }));
+  window.addEventListener('load', () => { if (!movedByVisitor) window.scrollTo(0, 0); });
 
   /* ---------------- global keys: arrows step through Visualize ---------------- */
   document.addEventListener('keydown', e => {

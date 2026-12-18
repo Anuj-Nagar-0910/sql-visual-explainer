@@ -149,11 +149,18 @@ const THEME_BTN = '<button type="button" class="ghost svs-theme-btn" onClick="{{
   '<sc-if value="{{$isDark}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg></sc-if>' +
   '<sc-if value="{{$isLight}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>';
 
+// Hides or shows SQLiey, the scroll robot (js/ui/sqliey.js handles the click through data-sqliey-toggle).
+const BOT_BTN = '<sc-if value="{{$hasBot}}"><button type="button" class="ghost svs-bot-btn" data-sqliey-toggle="1" aria-pressed="{{$botOn}}" aria-label="SQLiey, the scroll robot" title="{{$botTitle}}" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; cursor: pointer">' +
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sq-face"><path d="M12 3.6V6.5"></path><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"></circle><rect x="4.5" y="6.5" width="15" height="12" rx="3.5"></rect><circle cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><path d="M9.6 15.4h4.8M2.5 11v3M21.5 11v3"></path></g><path class="sq-slash" d="M3 3l18 18"></path></svg></button></sc-if>';
+
 function injectHeader(tpl, name) {
   if (name === 'ErDiagram') return tpl;
   const m = /<button[^>]*aria-label="(Show tips for this page|Take the tour)"/.exec(tpl);
   if (!m) throw new Error(name + ': could not find the help button to place the theme toggle');
-  return tpl.slice(0, m.index) + THEME_BTN + '\n    ' + tpl.slice(m.index);
+  if (m[1] === 'Take the tour') return tpl.slice(0, m.index) + BOT_BTN + '\n    ' + THEME_BTN + '\n    ' + tpl.slice(m.index);   // already in a button row
+  // the help button sits straight in the header: keep the three buttons together in one row
+  const end = tpl.indexOf('</button>', m.index) + '</button>'.length;
+  return tpl.slice(0, m.index) + '<div style="display: flex; align-items: center; gap: 8px">' + BOT_BTN + '\n    ' + THEME_BTN + '\n    ' + tpl.slice(m.index, end) + '</div>' + tpl.slice(end);
 }
 
 /* ---------- CSS: scope every rule to the page, rename keyframes per page ---------- */

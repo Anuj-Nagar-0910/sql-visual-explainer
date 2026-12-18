@@ -36,6 +36,13 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 .ed{width:100%;box-sizing:border-box;resize:vertical;background:#0b1020;color:#e6e9f5;border:1px solid #232b45;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;outline:none;tab-size:4}.ed:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
 .svs input[type=range]{accent-color:#818cf8;width:100%;height:26px;cursor:grab}
 .scroll{scrollbar-width:thin}
+.tour-on.tour-on{animation:none !important;transform:none !important}
+.tour-tip.tip-float{position:fixed !important;top:auto !important;left:auto !important;right:80px !important;bottom:24px !important}
+.pal-chips{scrollbar-width:none}
+@media (max-width:760px){
+.tour-tip.tour-tip{position:fixed !important;left:8px !important;right:8px !important;top:auto !important;bottom:70px !important;width:auto !important;max-width:none !important;max-height:calc(100vh - 150px);overflow-y:auto}
+.pal-chips{flex-wrap:nowrap !important;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+}
 @media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
 </style>
 </helmet>
@@ -129,17 +136,17 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           </div>
         </sc-if>
         <sc-if value="{{tour1}}" hint-placeholder-val="{{ false }}">
-          <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 1 OF 4</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Your query lives here</div>
             <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Pick one of the 5 databases, type SQL or open one of the 70 examples. Write in PostgreSQL, SQL Server, Oracle or MySQL style if you like: it is translated for you.</p>
-            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourRun}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Run it for me</button></div>
+            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourRun}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Run it for me</button></div>
           </div>
         </sc-if>
       </section>
 
       <sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
-        <section class="card rise {{tc2}}" aria-label="Execution order" style="flex: 999 1 560px; min-width: 0; padding: 16px 18px; box-sizing: border-box; animation-delay: .06s">
+        <section class="card rise {{tc2}}" aria-label="Execution order" data-say="This is the run order. Notice FROM comes first!" style="flex: 999 1 560px; min-width: 0; padding: 16px 18px; box-sizing: border-box; animation-delay: .06s">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
             <div>
               <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0">EXECUTION ORDER</div>
@@ -183,11 +190,11 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
             </sc-for>
           </div>
           <sc-if value="{{tour2}}" hint-placeholder-val="{{ false }}">
-            <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 18px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: calc(100% + 14px); left: 18px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
               <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 2 OF 4</div>
               <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Written order vs run order</div>
               <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">You write SELECT first, but the database runs FROM first and SELECT 8th. Press Play, drag the slider, click a stage or use the ← → keys.</p>
-              <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+              <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
             </div>
           </sc-if>
         </section>
@@ -272,16 +279,16 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           </sc-if>
         </div>
         <sc-if value="{{tour3}}" hint-placeholder-val="{{ false }}">
-          <div class="rise" style="position: absolute; top: 20px; right: 20px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: 20px; right: 20px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 3 OF 4</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Every dot is a row</div>
             <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Each step shows the rows going in and out. Rows a filter drops fall away and are crossed out in the table, with TRUE / FALSE / UNKNOWN for each one.</p>
-            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
           </div>
         </sc-if>
       </section>
 
-      <section class="card {{tc4}}" aria-label="Go deeper" style="margin-top: 18px; padding: 8px 8px 18px">
+      <section class="card {{tc4}}" aria-label="Go deeper" data-say="Go deeper: flaws, ER diagram, performance and more." style="margin-top: 18px; padding: 8px 8px 18px">
         <div role="tablist" class="scroll" style="display: flex; gap: 4px; overflow-x: auto; padding: 4px; border-bottom: 1px solid #1e2640">
           <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="9">
             <button type="button" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; background: {{tb.bg}}; color: {{tb.fg}}">{{tb.label}}<sc-if value="{{tb.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 1px 7px; border-radius: 999px; background: {{tb.bbg}}; color: #0b0f19">{{tb.badge}}</span></sc-if></button>
@@ -466,11 +473,11 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 
         </div>
         <sc-if value="{{tour4}}" hint-placeholder-val="{{ false }}">
-          <div class="rise" style="position: absolute; bottom: calc(100% + 14px); left: 12px; z-index: 60; width: 380px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div class="rise tour-tip {{tipFloat}}" style="position: absolute; bottom: calc(100% + 14px); left: 12px; z-index: 60; width: 380px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 4 OF 4</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Go deeper when you want</div>
             <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Query plan, flaws with one-click fixes, ER diagram and tables, result, compare A/B, performance, a plain-English story, a row tracer and what-if switches. All in one strip, out of the way.</p>
-            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTour}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Start exploring</button></div>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTour}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Start exploring</button></div>
           </div>
         </sc-if>
       </section>
@@ -497,15 +504,15 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
     <div style="position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 70px 20px 20px; background: rgba(4,6,14,.72)">
       <button type="button" aria-label="Close examples" onClick="{{closePal}}" style="position: absolute; inset: 0; background: transparent; border: 0; cursor: default"></button>
       <div class="rise" role="dialog" aria-modal="true" aria-label="Examples" style="position: relative; width: 100%; max-width: 760px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; background: #10162a; border: 1px solid #2e3858; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden">
-        <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #232b45">
+        <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #232b45">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a0c0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-          <input type="text" value="{{palQ}}" onChange="{{typePal}}" placeholder="Search 70 examples: join, rank, NULL, date…" aria-label="Search examples" style="flex: 1; background: transparent; border: 0; outline: none; color: #e6e9f5; font-size: 16px">
-          <button type="button" onClick="{{closePal}}" aria-label="Close" style="width: 34px; height: 34px; background: #1b2340; border: 0; border-radius: 8px; color: #e6e9f5; cursor: pointer">×</button>
+          <input type="text" value="{{palQ}}" onChange="{{typePal}}" placeholder="Search 70 examples: join, rank, NULL, date…" aria-label="Search examples" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #e6e9f5; font-size: 16px">
+          <button type="button" onClick="{{closePal}}" aria-label="Close" style="flex: none; width: 34px; height: 34px; background: #1b2340; border: 0; border-radius: 8px; color: #e6e9f5; cursor: pointer">×</button>
         </div>
-        <div class="scroll" style="display: flex; gap: 6px; padding: 10px 16px; overflow-x: auto; border-bottom: 1px solid #232b45">
+        <div class="pal-chips" role="group" aria-label="Example groups" style="flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #232b45">
           <sc-for list="{{palGroups}}" as="pg" hint-placeholder-count="5"><button type="button" onClick="{{pg.pick}}" style="flex: none; min-height: 30px; padding: 0 11px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{pg.bg}}; border: 1px solid {{pg.bd}}; color: {{pg.fg}}">{{pg.label}}</button></sc-for>
         </div>
-        <div class="scroll" style="overflow-y: auto; padding: 8px 10px 14px">
+        <div class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 10px 14px">
           <sc-for list="{{palList}}" as="gr" hint-placeholder-count="2">
             <div style="font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #94a0c0; padding: 12px 8px 6px">{{gr.g}} · {{gr.n}}</div>
             <sc-for list="{{gr.items}}" as="it" hint-placeholder-count="3">
@@ -522,12 +529,12 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
     <div style="position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 70px 20px 20px; background: rgba(4,6,14,.72)">
       <button type="button" aria-label="Close glossary" onClick="{{closeGlos}}" style="position: absolute; inset: 0; background: transparent; border: 0; cursor: default"></button>
       <div class="rise" role="dialog" aria-modal="true" aria-label="SQL glossary" style="position: relative; width: 100%; max-width: 760px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; background: #10162a; border: 1px solid #2e3858; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden">
-        <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #232b45">
+        <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #232b45">
           <span class="hd" style="font-size: 17px; font-weight: 700">SQL glossary</span>
           <input type="text" value="{{glosQ}}" onChange="{{typeGlos}}" placeholder="Search {{glosTotal}} terms" aria-label="Search glossary" style="flex: 1; min-width: 0; background: #0b1020; border: 1px solid #232b45; border-radius: 10px; padding: 9px 12px; outline: none; color: #e6e9f5; font-size: 14px">
           <button type="button" onClick="{{closeGlos}}" aria-label="Close" style="width: 34px; height: 34px; background: #1b2340; border: 0; border-radius: 8px; color: #e6e9f5; cursor: pointer">×</button>
         </div>
-        <div class="scroll" style="overflow-y: auto; padding: 6px 16px 16px">
+        <div class="scroll" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 16px 16px">
           <sc-if value="{{glosUsedShow}}" hint-placeholder-val="{{ false }}">
             <div style="font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #a5b4fc; padding: 12px 0 6px">USED IN YOUR CURRENT QUERY · {{glosUsedN}}</div>
             <sc-for list="{{glosUsed}}" as="gu" hint-placeholder-count="3"><div style="padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: rgba(79,70,229,.12); border: 1px solid #3a4677"><span class="mono" style="font-weight: 700; color: #c7d2fe">{{gu.k}}</span> <span style="font-size: 11px; color: #94a0c0">{{gu.kind}}</span><div style="font-size: 13px; line-height: 1.55; color: #dfe4f3; margin-top: 3px">{{gu.text}}</div></div></sc-for>
@@ -592,6 +599,38 @@ class Component extends DCLogic {
     this.base = this.E.db.export();
   }
   say(msg) { clearTimeout(this._toast); this.setState({ toast: msg }); this._toast = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  // Tour: bring the highlighted panel and its tip (with the Next button) into view, then focus that button.
+  // A tip that cannot fit with its panel floats at the bottom right; on phones every tip is a sheet above the tab bar.
+  tourView() {
+    clearTimeout(this._tv);
+    let tries = 0;
+    const go = () => {
+      const tip = document.querySelector('.pg-Main .tour-tip');
+      const panel = tip && tip.closest('.tour-on');
+      const moving = panel && panel.getAnimations ? panel.getAnimations().some(a => a.playState === 'running') : false;
+      if (!tip || !panel || moving) { if (++tries < 40) this._tv = setTimeout(go, 80); return; }
+      const phone = window.matchMedia('(max-width: 760px)').matches;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pr = panel.getBoundingClientRect();
+      let target, float = false;
+      if (phone) {
+        const avail = window.innerHeight - tip.offsetHeight - 70 - 24;
+        target = window.scrollY + pr.top - 12 - (pr.height <= avail ? (avail - pr.height) / 2 : 0);
+      } else {
+        const tr = tip.getBoundingClientRect();
+        const top = Math.min(pr.top, tr.top), h = Math.max(pr.bottom, tr.bottom) - top, avail = window.innerHeight - 32;
+        if (h <= avail) target = window.scrollY + top - 16 - (avail - h) / 2;
+        else { float = true; target = window.scrollY + pr.top - 24; }
+      }
+      const finish = () => {
+        window.scrollTo({ top: Math.max(0, target), behavior: still ? 'instant' : 'smooth' });
+        const b = document.querySelector('.pg-Main .tour-tip .tour-next');
+        if (b) b.focus({ preventScroll: true });
+      };
+      if (float !== !!this.state.tipFloat) this.setState({ tipFloat: float }, finish); else finish();
+    };
+    this._tv = setTimeout(go, 40);
+  }
   builtIn() { const D = window.VizDatasets; const set = new Set(); D.ORDER.forEach(id => (D.DATASETS[id].tables || []).forEach(t => set.add(t))); return set; }
   userTables() {
     if (!this.E) return [];
@@ -1001,7 +1040,8 @@ class Component extends DCLogic {
 
     const tourOn = n => s.tour === n;
     return {
-      idle: !running, running, qFlex: running ? '1 1 400px' : '0 1 880px', qMax: running ? '100%' : '880px', edRows: running ? 11 : 7,
+      // the editor grows with the query (up to 16 lines) instead of showing a scrollbar box inside it
+      idle: !running, running, qFlex: running ? '1 1 400px' : '0 1 880px', qMax: running ? '100%' : '880px', edRows: Math.min(16, Math.max(running ? 11 : 7, String(s.sql || '').split('\n').length + 1)),
       fromLabel: s.from, clearFrom: () => this.setState({ from: '' }),
       dsChips, dsLabel, sql: s.sql, dialect: dl || 'Standard SQL', dialectBg: std ? '#1b2340' : 'rgba(56,189,248,.15)', dialectFg: std ? '#b4bdd6' : '#7dd3fc', dialectBd: std ? '#2e3858' : '#38bdf8',
       isRunMode: s.mode === 'run', isStructMode: s.mode === 'structure', runBg: s.mode === 'run' ? '#4f46e5' : 'transparent', runFg: s.mode === 'run' ? '#fff' : '#b4bdd6', stBg: s.mode === 'structure' ? '#7c3aed' : 'transparent', stFg: s.mode === 'structure' ? '#fff' : '#b4bdd6',
@@ -1025,7 +1065,7 @@ class Component extends DCLogic {
       welcome: s.welcome && s.tour === 0, pal: s.pal, palQ: s.palQ, palGroups, palList, palEmpty: !palList.length,
       glos: s.glos, glosQ: s.glosQ, glosTotal: glosAllRaw.length, glosAll, glosAllN: glosAll.length, glosUsed, glosUsedN: glosUsed.length, glosUsedShow: glosUsed.length > 0 && !gq,
       toast: s.toast,
-      tour1: tourOn(1), tour2: tourOn(2), tour3: tourOn(3), tour4: tourOn(4), tc1: tourOn(1) ? 'tour-on' : '', tc2: tourOn(2) ? 'tour-on' : '', tc3: tourOn(3) ? 'tour-on' : '', tc4: tourOn(4) ? 'tour-on' : '',
+      tour1: tourOn(1), tour2: tourOn(2), tour3: tourOn(3), tour4: tourOn(4), tc1: tourOn(1) ? 'tour-on' : '', tc2: tourOn(2) ? 'tour-on' : '', tc3: tourOn(3) ? 'tour-on' : '', tc4: tourOn(4) ? 'tour-on' : '', tipFloat: s.tipFloat ? 'tip-float' : '',
 
       onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
       magMove: e => { const bt = e.currentTarget, r = bt.getBoundingClientRect(); bt.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px)'; },
@@ -1033,7 +1073,7 @@ class Component extends DCLogic {
       typeSql: e => this.setState({ sql: e.target.value }),
       caretAt: e => { this.caret = e.target.selectionStart; },
       edKey: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); this.caret = e.target.selectionStart; this.run({ sql: e.target.value }); this.setState({ sql: e.target.value }); } },
-      runIt: () => { if (!s.ready) return; this.run(); },
+      runIt: () => { if (!s.ready) return; this.run(); if (window.SQLiey) window.SQLiey.event('run'); },
       formatIt: () => { if (!H.formatSql) return; this.setState({ sql: H.formatSql(s.sql) }); this.say('Formatted'); },
       toBuilder: () => { try { window.localStorage.setItem('svs-to-build', JSON.stringify({ sql: s.sql, ds: s.ds })); } catch (e) {} },
       modeRun: () => { this.setState({ mode: 'run' }); if (s.view === 'run') this.run({ mode: 'run' }); },
@@ -1076,9 +1116,9 @@ class Component extends DCLogic {
       runBench: () => { if (s.benching || !m || m.structural) return; this.setState({ benching: true }); setTimeout(() => { let r; try { r = H.runScaledBenchmark(this.SQL, this.E, this.effSql, 5000); } catch (e) { r = { error: String(e.message || e) }; } this.setState({ benching: false, bench: r || { error: 'Nothing to benchmark.' } }); }, 30); },
       openPal: () => this.setState({ pal: true, palQ: '' }), closePal: () => this.setState({ pal: false }), typePal: e => this.setState({ palQ: e.target.value }),
       openGlos: () => this.setState({ glos: true, glosQ: '' }), closeGlos: () => this.setState({ glos: false }), typeGlos: e => this.setState({ glosQ: e.target.value }),
-      startTour: () => this.setState({ welcome: false, tour: 1, view: 'idle', pal: false, glos: false }),
-      tourRun: () => { this.run(); this.setState({ tour: 2 }); },
-      tourNext: () => this.setState({ tour: s.tour + 1 }),
+      startTour: () => { this.setState({ welcome: false, tour: 1, tipFloat: false, view: 'idle', pal: false, glos: false }); this.tourView(); },
+      tourRun: () => { this.run(); this.setState({ tour: 2, tipFloat: false }); this.tourView(); },
+      tourNext: () => { this.setState({ tour: s.tour + 1, tipFloat: false }); this.tourView(); },
       endTour: () => { try { window.localStorage.setItem('svs-tour-done', '1'); } catch (e) {} this.setState({ tour: 0, welcome: false }); }
     };
   }
