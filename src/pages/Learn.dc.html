@@ -32,9 +32,10 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 .flip{transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}.tilt{transition:transform .15s ease-out}
 .t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}.t th,.t td{padding:7px 10px;border-bottom:1px solid #1e2640;text-align:left;font-size:12px;white-space:nowrap}.t tbody tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion:reduce){.svs *{animation:none !important;transition:none !important}}
+.lv-list .lv-hide-list,.lv-lesson .lv-hide-lesson{display:none !important}
 </style>
 </helmet>
-<div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
+<div class="svs svs-bg {{viewCls}}" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
 
   <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
     <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
@@ -53,7 +54,13 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
   </header>
 
   <main style="max-width: 1240px; margin: 16px auto 0">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px">
+    <sc-if value="{{phoneLesson}}" hint-placeholder-val="{{ false }}">
+      <div style="position: sticky; top: 8px; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 8px 8px 8px 8px; background: rgba(11,15,25,.94); border: 1px solid #232b45; border-radius: 16px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px)">
+        <button type="button" class="ghost" onClick="{{toList}}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #2e3858; border-radius: 12px; background: rgba(16,22,42,.92); color: #e6e9f5; font-size: 15px; font-weight: 600; cursor: pointer"><span aria-hidden="true">←</span> All lessons</button>
+        <span style="font-size: 13px; color: #94a0c0; padding-right: 8px">{{barLabel}}</span>
+      </div>
+    </sc-if>
+    <div class="lv-hide-lesson" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px">
       <div class="rise" style="flex: 1 1 520px">
         <h1 class="hd" style="font-size: 46px; line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 12px">SQL Concept Atlas</h1>
         <p style="font-size: 17px; line-height: 1.6; color: #b4bdd6; margin: 0; max-width: 620px">51 lessons in 10 topics. Each one shows the idea as a diagram, the syntax pattern, the common trap, a live example on real tables, and the ER diagram of the tables it uses.</p>
@@ -71,7 +78,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
     </div>
 
     <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
-      <section class="{{tip1cls}}" aria-label="Learning path" style="flex: 999 1 540px; min-width: 0; position: relative">
+      <section class="{{tip1cls}} lv-hide-lesson" aria-label="Learning path" style="flex: 999 1 540px; min-width: 0; position: relative">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px">
           <label style="flex: 1 1 260px; display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 46px; background: rgba(16,22,42,.92); border: 1px solid #2a3355; border-radius: 12px">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a0c0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -117,7 +124,15 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
         </sc-if>
       </section>
 
-      <aside class="stick {{tip2cls}}" aria-label="Lesson" style="flex: 1 1 460px; min-width: 0; align-self: flex-start">
+      <aside class="stick {{tip2cls}} lv-hide-list" aria-label="Lesson" style="flex: 1 1 460px; min-width: 0; align-self: flex-start">
+        <sc-if value="{{tip2Top}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="margin-bottom: 14px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 2</div>
+            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">One lesson per screen</div>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Each lesson shows the diagram, syntax, trap and a live example on real data. Use ‹ › to move to the next lesson. Tap All lessons, or your phone's Back button, to return to the list.</p>
+            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTips}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Got it</button></div>
+          </div>
+        </sc-if>
         <sc-if value="{{lessonView}}" hint-placeholder-val="{{ true }}">
           <div class="{{riseCls}}" style="background: rgba(16,22,42,.97); border: 1px solid #2a3355; border-radius: 20px; padding: 22px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
@@ -225,7 +240,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           </div>
         </sc-if>
 
-        <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{tip2Side}}" hint-placeholder-val="{{ false }}">
           <div class="rise" style="margin-top: 14px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 2</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">See it, run it, check the tables</div>
@@ -244,8 +259,38 @@ class Component extends DCLogic {
     super(props);
     let seen = false, done = {};
     try { seen = window.localStorage.getItem('svs-tip-learn') === '1'; const d = JSON.parse(window.localStorage.getItem('svs-learned') || 'null'); if (d) done = d; } catch (e) {}
-    const nC = ((window.VizConcepts || {}).CONCEPTS || []).length; let first = 0; while (first < nC - 1 && done[first]) first++;
-    this.state = { done, sel: first, anim: 0, review: false, flipped: false, card: 0, q: '', topic: 'all', tip: seen ? 0 : 1, showEr: true, ready: false };
+    const CC = (window.VizConcepts || {}).CONCEPTS || [], nC = CC.length; let first = 0; while (first < nC - 1 && done[first]) first++;
+    /* Phones and tablets (narrower than the two-column layout) get two screens: the list, then one lesson.
+     * Each lesson has its own address, #/learn/<id> (#/learn/flashcards for the cards), so the Back button works. */
+    this._mq = window.matchMedia ? window.matchMedia('(max-width: 999px)') : null;
+    const id = this.fromHash(), at = CC.findIndex(c => c.id === id), open = at >= 0 || id === 'flashcards', narrow = !!(this._mq && this._mq.matches);
+    this.state = { done, sel: at >= 0 ? at : first, anim: 0, review: id === 'flashcards', flipped: false, card: 0, q: '', topic: 'all', tip: seen || (narrow && open) ? 0 : 1, showEr: true, ready: false, narrow, view: open ? 'lesson' : 'list' };
+  }
+  fromHash() { const m = /^#\/?learn\/([^/?#]+)/i.exec(window.location.hash || ''); return m ? decodeURIComponent(m[1]) : ''; }
+  syncHash() {
+    if (!/^#\/?learn(?:[/?]|$)/i.test(window.location.hash || '')) return;   // leaving Learn: the router handles it
+    const id = this.fromHash(), C = this.data().concepts, at = C.findIndex(c => c.id === id), top = () => { if (this.state.narrow) window.scrollTo(0, 0); };
+    if (id === 'flashcards') this.setState({ view: 'lesson', review: true, flipped: false }, top);
+    else if (at >= 0) this.setState({ view: 'lesson', review: false, sel: at, anim: this.state.anim + 1 }, top);
+    else { const y = this._listY || 0; this.setState({ view: 'list', review: false }, () => { if (this.state.narrow) window.scrollTo(0, y); }); }
+  }
+  openScreen(id) {   // phone: a new history entry, so Back returns to the list where it was
+    if (this.state.view === 'list') this._listY = window.scrollY;
+    this._pushed = true;
+    window.location.hash = '#/learn/' + encodeURIComponent(id);
+  }
+  toList() {
+    if (this._pushed) window.history.back();          // came from the list: go back to it
+    else window.location.replace('#/learn');           // opened from a link: no list to go back to
+  }
+  choose(i) {   // a lesson chosen from the list or with Continue
+    if (this.state.narrow) this.openScreen(this.data().concepts[i].id); else this.pick(i);
+  }
+  step(i) {   // the ‹ › arrows: on a phone, swap the lesson without adding to the history
+    if (this.state.narrow && this.state.view === 'lesson') {
+      try { window.history.replaceState(window.history.state, '', '#/learn/' + encodeURIComponent(this.data().concepts[i].id)); } catch (e) {}
+      this.pick(i); window.scrollTo(0, 0);
+    } else this.pick(i);
   }
   componentDidMount() {
     const go = () => {
@@ -258,8 +303,16 @@ class Component extends DCLogic {
       }).catch(() => this.setState({ ready: false }));
     };
     go();
+    this._onHash = () => this.syncHash();
+    window.addEventListener('hashchange', this._onHash);
+    this._onMq = () => this.setState({ narrow: this._mq.matches });
+    if (this._mq) { if (this._mq.addEventListener) this._mq.addEventListener('change', this._onMq); else this._mq.addListener(this._onMq); }
   }
-  componentWillUnmount() { clearTimeout(this._t); }
+  componentWillUnmount() {
+    clearTimeout(this._t);
+    window.removeEventListener('hashchange', this._onHash);
+    if (this._mq) { if (this._mq.removeEventListener) this._mq.removeEventListener('change', this._onMq); else this._mq.removeListener(this._onMq); }
+  }
   data() {
     if (this._d) return this._d;
     const VC = window.VizConcepts || { TOPICS: [], CONCEPTS: [] };
@@ -267,7 +320,7 @@ class Component extends DCLogic {
     const topics = VC.TOPICS.map(t => ({ id: t.id, title: t.title, desc: t.desc, color: COLOR[t.id] || '#818cf8' }));
     const tmap = {}; topics.forEach(t => { tmap[t.id] = t; });
     const DS = (window.VizDatasets && window.VizDatasets.DATASETS) || {};
-    const concepts = VC.CONCEPTS.map((c, i) => ({ i, topic: c.topic, title: c.title, tagline: c.tagline, trap: c.trap, syntax: c.syntax, sql: c.sql || '', diagram: c.diagram || {}, ds: (c.ds && c.ds[0]) || 'hr', dsLabel: ((DS[(c.ds && c.ds[0]) || 'hr'] || {}).label || '').toUpperCase(), color: (tmap[c.topic] || {}).color || '#818cf8', topicTitle: ((tmap[c.topic] || {}).title || '').toUpperCase() }));
+    const concepts = VC.CONCEPTS.map((c, i) => ({ i, id: c.id, topic: c.topic, title: c.title, tagline: c.tagline, trap: c.trap, syntax: c.syntax, sql: c.sql || '', diagram: c.diagram || {}, ds: (c.ds && c.ds[0]) || 'hr', dsLabel: ((DS[(c.ds && c.ds[0]) || 'hr'] || {}).label || '').toUpperCase(), color: (tmap[c.topic] || {}).color || '#818cf8', topicTitle: ((tmap[c.topic] || {}).title || '').toUpperCase() }));
     if (concepts.length) this._d = { topics, concepts };
     return { topics, concepts };
   }
@@ -301,7 +354,7 @@ class Component extends DCLogic {
   pick(i) { this.setState({ sel: i, anim: this.state.anim + 1, review: false }); }
   renderVals() {
     const s = this.state, d = this.data(), C = d.concepts;
-    if (!C.length) return { topics: [], topicFilters: [], noMatch: false, q: '', doneCount: 0, bigDash: '0 176', cur: {}, dg: {}, live: {}, lessonView: false, review: false, tip1: false, tip2: false };
+    if (!C.length) return { topics: [], topicFilters: [], noMatch: false, q: '', doneCount: 0, bigDash: '0 176', cur: {}, dg: {}, live: {}, lessonView: false, review: false, tip1: false, tip2: false, tip2Top: false, tip2Side: false, viewCls: '', phoneLesson: false, barLabel: '' };
     const q = s.q.trim().toLowerCase();
     const doneCount = Object.keys(s.done).filter(k => s.done[k]).length;
     const topicFilters = [{ id: 'all', title: 'All (' + C.length + ')' }].concat(d.topics.map(t => ({ id: t.id, title: t.title }))).map(t => ({ label: t.title, bg: s.topic === t.id ? 'rgba(79,70,229,.22)' : 'transparent', bd: s.topic === t.id ? '#6366f1' : '#2e3858', fg: s.topic === t.id ? '#e0e7ff' : '#b4bdd6', pick: () => this.setState({ topic: t.id }) }));
@@ -309,7 +362,7 @@ class Component extends DCLogic {
       const all = C.filter(c => c.topic === t.id);
       const items = (s.topic === 'all' || s.topic === t.id ? all : []).filter(c => !q || (c.title + ' ' + c.tagline + ' ' + c.syntax).toLowerCase().includes(q)).map(c => {
         const done = !!s.done[c.i], sel = c.i === s.sel;
-        return { title: c.title, done, pick: () => this.pick(c.i), pulse: sel ? 'pulse' : '', bg: sel ? 'rgba(79,70,229,.22)' : 'rgba(16,22,42,.92)', bd: sel ? '#818cf8' : '#2a3355', fg: sel ? '#ffffff' : '#cfd5e8', dotBg: done ? t.color : 'transparent', dotBd: done ? t.color : sel ? '#818cf8' : '#4b5578' };
+        return { title: c.title, done, pick: () => this.choose(c.i), pulse: sel ? 'pulse' : '', bg: sel ? 'rgba(79,70,229,.22)' : 'rgba(16,22,42,.92)', bd: sel ? '#818cf8' : '#2a3355', fg: sel ? '#ffffff' : '#cfd5e8', dotBg: done ? t.color : 'transparent', dotBd: done ? t.color : sel ? '#818cf8' : '#4b5578' };
       });
       const doneN = all.filter(c => s.done[c.i]).length, circ = 2 * Math.PI * 20;
       return { title: t.title, desc: t.desc, color: t.color, num: String(ti + 1), doneN, total: all.length, items, dash: (circ * doneN / Math.max(1, all.length)).toFixed(1) + ' ' + circ.toFixed(1) };
@@ -318,7 +371,8 @@ class Component extends DCLogic {
     const queue = C.filter(c => !s.done[c.i]), cardList = queue.length ? queue : C;
     const card = cardList[((s.card % cardList.length) + cardList.length) % cardList.length];
     const big = 2 * Math.PI * 28;
-    const next = () => { const n = C.find(c => c.i > s.sel && !s.done[c.i]) || C.find(c => !s.done[c.i]); if (n) this.pick(n.i); };
+    const next = () => { const n = C.find(c => c.i > s.sel && !s.done[c.i]) || C.find(c => !s.done[c.i]); if (n) this.choose(n.i); };
+    const phone = s.narrow, phoneLesson = phone && s.view === 'lesson';
     const setDone = (i, v) => { const nd = Object.assign({}, s.done, { [i]: v }); this.save(nd); this.setState({ done: nd }); };
     return {
       topics, topicFilters, noMatch: topics.length === 0, q: s.q, doneCount,
@@ -328,24 +382,26 @@ class Component extends DCLogic {
       showEr: s.showEr, erLabel: s.showEr ? 'Hide ER diagram' : 'Show ER diagram',
       card, cardNo: ((s.card % cardList.length) + cardList.length) % cardList.length + 1, cardTotal: cardList.length, flipT: s.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
       doneLabel: s.done[cur.i] ? 'Learned ✓' : 'Mark as learned', doneBd: s.done[cur.i] ? '#34d399' : '#2e3858', doneFg: s.done[cur.i] ? '#6ee7b7' : '#cfd5e8',
-      tip1: s.tip === 1, tip2: s.tip === 2, tip1cls: s.tip === 1 ? 'tour-on' : '', tip2cls: s.tip === 2 ? 'tour-on' : '',
+      tip1: s.tip === 1, tip2: s.tip === 2, tip2Top: s.tip === 2 && phone, tip2Side: s.tip === 2 && !phone,
+      viewCls: phone ? (phoneLesson ? 'lv-lesson' : 'lv-list') : '', phoneLesson, barLabel: s.review ? 'Flashcards' : 'Lesson ' + (cur.i + 1) + ' of ' + C.length,
+      toList: () => this.toList(), tip1cls: s.tip === 1 ? 'tour-on' : '', tip2cls: s.tip === 2 ? 'tour-on' : '',
       onMove: e => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); },
       magMove: e => { const b = e.currentTarget, r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px)'; },
       magLeave: e => { e.currentTarget.style.transform = ''; },
       tiltMove: e => { const b = e.currentTarget, r = b.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; b.style.transform = 'rotateX(' + (-y * 10).toFixed(1) + 'deg) rotateY(' + (x * 12).toFixed(1) + 'deg)'; },
       tiltLeave: e => { e.currentTarget.style.transform = ''; },
       typeQ: e => this.setState({ q: e.target.value }),
-      toggleReview: () => this.setState({ review: !s.review, flipped: false }),
+      toggleReview: () => { if (phone && !s.review) this.openScreen('flashcards'); else this.setState({ review: !s.review, flipped: false }); },
       toggleEr: () => this.setState({ showEr: !s.showEr }),
-      continueNext: next, nextLesson: () => this.pick((s.sel + 1) % C.length), prevLesson: () => this.pick((s.sel - 1 + C.length) % C.length),
+      continueNext: next, nextLesson: () => this.step((s.sel + 1) % C.length), prevLesson: () => this.step((s.sel - 1 + C.length) % C.length),
       toggleDone: () => setDone(cur.i, !s.done[cur.i]),
       handoff: () => { try { window.localStorage.setItem('svs-handoff', JSON.stringify({ sql: cur.sql, ds: cur.ds, from: 'Learn: ' + cur.title })); } catch (e) {} },
       flipCard: () => this.setState({ flipped: !s.flipped }),
       cardPrev: () => this.setState({ card: s.card - 1, flipped: false }),
       cardAgain: () => this.setState({ card: s.card + 1, flipped: false }),
       cardGot: () => { setDone(card.i, true); this.setState({ flipped: false }); },
-      replayTips: () => this.setState({ tip: 1, review: false }),
-      nextTip: () => this.setState({ tip: 2 }),
+      replayTips: () => { if (phoneLesson) { this._listY = 0; this.toList(); } this.setState({ tip: 1, review: false }); },
+      nextTip: () => { this.setState({ tip: 2 }); if (phone) this.openScreen(C[s.sel].id); },
       endTips: () => this.endTips()
     };
   }
