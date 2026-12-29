@@ -94,6 +94,30 @@ table.plain{font:15.5px/1.5 var(--sans);margin:14px 0 20px;border:1px solid var(
 table.plain th,table.plain td{white-space:normal;vertical-align:top}
 table.plain td:first-child{font-weight:600}
 
+/* pictures: what is kept, what is dropped, what is never read */
+.pic,.sqlbox .res + .res{border-top:1px solid var(--line)}
+.pic th small{display:block;font:500 11.5px/1.3 var(--sans)}
+.pic th.on{color:var(--ink);background:var(--accent-soft)}
+.pic td.off,.pic th.off{color:var(--muted)}
+.pic td.off{font-style:italic}
+.pic tr.drop td{color:var(--bad);color:color-mix(in srgb,var(--bad) 82%,var(--ink));background:var(--bad-soft);text-decoration:line-through}
+.pic tr.drop td.why{text-decoration:none}
+.pic td.yes,.reads .hit .why{color:var(--good);font-weight:500}
+.pic tr.drop td.maybe{color:var(--warn);color:color-mix(in srgb,var(--warn) 82%,var(--ink))}
+.pic .more,.reads .more{font:14.5px/1.5 var(--sans)}
+.plan table{font-size:14px}
+.plan td{white-space:normal;vertical-align:top;min-width:170px}
+.plan .say{font:15px/1.45 var(--sans)}
+.reads .two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+.reads .two .res + .res{border-top:0;border-left:1px solid var(--line)}
+.reads th,.reads td{padding:6px 12px}
+.reads .hit td{background:var(--good-soft)}
+.reads .miss td{color:var(--ink)}
+.reads .miss .why{color:var(--warn)}
+.reads .unread td{color:var(--muted)}
+.reads .one .res + .res{border-top:1px solid var(--line)}
+.reads .tally{padding:10px 16px;border-top:1px solid var(--line);font-size:15px}
+
 .note,.warn,.tip{border-radius:12px;padding:12px 16px;margin:18px 0;border:1px solid var(--line);max-width:70ch}
 .note{background:var(--accent-soft)}
 .warn{background:var(--warn-soft);border-color:transparent}
@@ -134,6 +158,12 @@ table.plain td:first-child{font-weight:600}
   .wrap{padding-bottom:110px}
   .btn.ghost{margin:8px 0 0}
   th,td{padding:7px 12px}
+  .reads .two{grid-template-columns:minmax(0,1fr)}
+  .reads .two .res + .res{border-left:0;border-top:1px solid var(--line)}
+  .reads table{font-size:13px}
+  .reads th,.reads td{padding:6px 7px}
+  .reads th:first-child,.reads td.why{white-space:normal}
+  .reads td.why:first-child{min-width:77px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.site,.cta,.related,.foot nav{display:none}body{background:#fff;color:#000}}

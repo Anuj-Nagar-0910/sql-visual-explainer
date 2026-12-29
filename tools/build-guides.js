@@ -80,6 +80,61 @@ function resultTable(res, label, max) {
   return '<div class="res"><div class="rl">' + esc(label || ('Result: ' + res.rows.length + (res.rows.length === 1 ? ' row' : ' rows'))) + '</div><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>' + more + empty + '</div>';
 }
 
+/* ---- pictures: worked out from the real data, so they always agree with the example they sit in ---- */
+const cellHtml = (v, cls) => '<td' + ((cls = [cls, v === null ? 'nul' : typeof v === 'number' ? 'num' : ''].filter(Boolean).join(' ')) ? ' class="' + cls + '"' : '') + '>' + (v === null ? 'NULL' : esc(v)) + '</td>';
+/* What SELECT and WHERE do to one table.  pick: { table, cols: [kept columns], where: 'condition' }
+ * Columns that are not selected are faded, rows that fail WHERE are crossed out. */
+function pickPicture(p, b) {
+  const has = !!p.where, all = runSql('SELECT * FROM ' + p.table, b.setup, b.pre).cols;
+  p.cols.forEach(c => { if (!all.includes(c)) throw new Error('picture: no column ' + c + ' in ' + p.table); });
+  const test = has ? ', CASE WHEN (' + p.where + ') THEN 1 WHEN NOT (' + p.where + ') THEN 0 END AS keep_' : '';
+  const res = runSql('SELECT *' + test + ' FROM ' + p.table, b.setup, b.pre), ki = all.length;
+  const kept = has ? res.rows.filter(r => r[ki] === 1).length : res.rows.length;
+  if (b.expectRows != null && !p.partial && kept !== b.expectRows) throw new Error('picture and result disagree: ' + kept + ' rows kept, for ' + b.sql);
+  const checked = c => has && new RegExp('\\b' + c + '\\b').test(p.where.replace(/'[^']*'/g, ''));
+  const head = (has ? '<th>WHERE is</th>' : '') + all.map(c => { const on = p.cols.includes(c); return '<th class="' + (on ? 'on' : 'off') + '">' + esc(c) + '<small>' + (on ? 'kept' : checked(c) ? 'checked only' : 'left out') + '</small></th>'; }).join('');
+  const body = res.rows.map(r => {
+    const k = has ? r[ki] : 1;
+    return '<tr' + (k === 1 ? '' : ' class="drop"') + '>' + (has ? '<td class="why ' + (k === 1 ? 'yes">true' : k === null ? 'maybe">unknown' : 'no">false') + '</td>' : '') + all.map((c, i) => cellHtml(r[i], p.cols.includes(c) ? '' : 'off')).join('') + '</tr>';
+  }).join('');
+  const off = all.length - p.cols.length;
+  const say = (has ? 'WHERE keeps ' + kept + ' of ' + res.rows.length + ' rows (the others are crossed out). ' : '') + 'SELECT keeps ' + p.cols.length + ' of ' + all.length + ' columns' + (off ? ' (the others are faded).' : '.');
+  return '<div class="res pic"><div class="rl">What happens to the ' + esc(p.table) + ' table</div><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table><div class="more">' + say + '</div></div>';
+}
+/* Which rows are read to answer a search.  { table, where, index: [columns] or none, seek: 'the part the index can jump to', covering } */
+function readsPicture(b) {
+  const id = b.id || 'order_id', idx = b.index, seek = b.seek || b.where;
+  const T = runSql('SELECT *, (' + b.where + ') AS hit_, (' + seek + ') AS seek_ FROM ' + b.table), n = T.cols.length - 2;
+  const total = T.rows.length, hits = T.rows.filter(r => r[n] === 1).length, read = idx ? T.rows.filter(r => r[n + 1] === 1).length : total;
+  let left = '';
+  if (idx) {
+    const I = runSql('SELECT ' + idx.join(', ') + ', ' + id + ', (' + seek + ') AS seek_ FROM ' + b.table + ' ORDER BY ' + idx.join(', ') + ', ' + id), s = I.cols.length - 1;
+    left = '<div class="res"><div class="rl">1. The index, sorted by ' + esc(idx.join(', then ')) + '</div><table><thead><tr>' + I.cols.slice(0, s).map((c, i) => '<th>' + (i === s - 1 ? '→ ' : '') + esc(c) + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+      I.rows.map(r => '<tr class="' + (r[s] === 1 ? 'hit' : 'unread') + '">' + r.slice(0, s).map(v => cellHtml(v)).join('') + '<td class="why">' + (r[s] === 1 ? 'found' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+  }
+  const right = b.covering ? '<div class="res"><div class="rl">2. The ' + esc(b.table) + ' table</div><div class="more">Not opened. Everything the query asks for is already in the index.</div></div>'
+    : '<div class="res"><div class="rl">' + (idx ? '2. ' : '') + 'The ' + esc(b.table) + ' table</div><table><thead><tr><th>What happens</th>' + (b.show || T.cols.slice(0, n)).map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+      T.rows.map(r => { const rd = idx ? r[n + 1] === 1 : true, ok = r[n] === 1; return '<tr class="' + (ok ? 'hit' : rd ? 'miss' : 'unread') + '"><td class="why">' + (ok ? 'read, match' : rd ? 'read, no match' : 'not read') + '</td>' + (b.show || T.cols.slice(0, n)).map(c => cellHtml(r[T.cols.indexOf(c)])).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  const tally = b.covering ? 'Table rows read: <b>0 of ' + total + '</b>. Rows in the answer: <b>' + hits + '</b>.' : 'Table rows read: <b>' + read + ' of ' + total + '</b>. Rows in the answer: <b>' + hits + '</b>.';
+  return '<div class="sqlbox reads"><div class="cap">' + esc(b.cap) + '</div><div class="' + (idx && idx.length === 1 ? 'two' : 'one') + '">' + left + right + '</div><div class="tally">' + tally + '</div></div>';
+}
+/* EXPLAIN QUERY PLAN: the useful column only, with what each line means */
+function planTable(res, b) {
+  const alias = {}; b.sql.replace(/\b(?:FROM|JOIN)\s+(\w+)\s+AS\s+(\w+)/gi, (m, t, a) => { alias[a] = t; });
+  const di = res.cols.indexOf('detail');
+  const mean = d => {
+    const m = /^(SCAN|SEARCH) (\w+)/.exec(d), t = m && (alias[m[2]] ? alias[m[2]] + ' (' + m[2] + ')' : m[2]);
+    if (/^USE TEMP B-TREE FOR (.+)/.test(d)) return 'Sorts the rows in a temporary list, for ' + RegExp.$1 + '.';
+    if (m && m[1] === 'SCAN') return /USING (COVERING )?INDEX (\w+)/.test(d) ? 'Reads every row of ' + t + ', in the order of the index ' + RegExp.$2 + '.' : 'Full table scan: reads every row of ' + t + '.';
+    if (m && /PRIMARY KEY/.test(d)) return 'Jumps straight to the row in ' + t + ' by its primary key.';
+    if (m && /COVERING INDEX (\w+)/.test(d)) return 'Finds the answer inside the index ' + RegExp.$1 + ' and never opens ' + t + '.';
+    if (m && /USING INDEX (\w+)/.test(d)) return 'Uses the index ' + RegExp.$1 + ' to jump to the matching rows of ' + t + '.';
+    throw new Error('no plain words for this plan line: ' + d);
+  };
+  return '<div class="res plan"><div class="rl">' + esc(b.label || 'The plan') + '</div><table><thead><tr><th>SQLite says</th><th>In plain words</th></tr></thead><tbody>' +
+    res.rows.map(r => '<tr><td>' + esc(r[di]) + '</td><td class="say">' + esc(mean(r[di])) + '</td></tr>').join('') + '</tbody></table></div>';
+}
+
 function renderBlock(b, ctx) {
   switch (b.t) {
     case 'h2': { const id = slugify(b.x); ctx.toc.push([id, plain(b.x)]); return '<h2 id="' + id + '">' + inline(b.x) + '</h2>'; }
@@ -108,9 +163,10 @@ function renderBlock(b, ctx) {
       }
       ctx.queries++;
       if (res && b.expectRows != null && res.rows.length !== b.expectRows) throw new Error(ctx.slug + ': expected ' + b.expectRows + ' rows, got ' + res.rows.length + ' for ' + b.sql);
-      return '<div class="sqlbox">' + (b.cap ? '<div class="cap">' + esc(b.cap) + '</div>' : '') + '<pre><code class="nohl">' + highlight(((b.pre ? b.pre.trim() + '\n\n' : '') + b.sql).trim()) + '</code></pre>' + (res ? resultTable(res, b.label) : '') +
+      return '<div class="sqlbox">' + (b.cap ? '<div class="cap">' + esc(b.cap) + '</div>' : '') + '<pre><code class="nohl">' + highlight(((b.pre ? b.pre.trim() + '\n\n' : '') + b.sql).trim()) + '</code></pre>' + (res && b.pick ? pickPicture(b.pick, b) : '') + (res ? (/^\s*EXPLAIN QUERY PLAN/i.test(b.sql) ? planTable(res, b) : resultTable(res, b.label)) : '') +
         (err !== null ? '<div class="res"><div class="rl">' + esc(b.label || 'Error: SQLite refused this') + '</div><div class="more">' + esc(err) + '</div></div>' : '') + '</div>';
     }
+    case 'reads': return readsPicture(b);
     case 'code': return '<div class="sqlbox">' + (b.cap ? '<div class="cap">' + esc(b.cap) + '</div>' : '') + '<pre><code class="nohl">' + highlight(b.x.trim()) + '</code></pre></div>';
     case 'faq': return '<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">Quick answers</h2>' + b.x.map(([q, a]) => '<h3>' + inline(q) + '</h3><p>' + inline(a) + '</p>').join('') + '</section>';
     default: throw new Error('unknown block ' + b.t);
@@ -135,7 +191,7 @@ function shell({ url, title, desc, body, ld, ogType, noindex }) {
     '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">\n<link rel="apple-touch-icon" href="/favicon.png">\n' +
     '<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n' +
     '<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>\n' +
-    '<link rel="stylesheet" href="/css/article.css?v=3">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
+    '<link rel="stylesheet" href="/css/article.css?v=4">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
     (ld || []).map(o => '<script type="application/ld+json">' + JSON.stringify(o) + '</script>\n').join('') +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<div class="site">\n  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>\n' +
@@ -167,24 +223,24 @@ const urls = [{ loc: '/', mod: '2026-12-29', pri: '1.0', freq: 'weekly' }, { loc
 for (const g of GUIDES) {
   const ctx = { toc: [], queries: 0, slug: g.slug };
   const blocks = g.blocks.map(b => renderBlock(b, ctx)).join('\n');
-  const url = '/guides/' + g.slug;
+  const url = '/guides/' + g.slug, upd = g.updated || BUILT;
   const related = g.related.map(s => GUIDES.find(x => x.slug === s)).filter(Boolean);
   const idx = GUIDES.indexOf(g);
   const toc = ctx.toc.length > 2 ? '<nav class="toc" aria-label="On this page"><b>In this guide</b><ol>' + ctx.toc.map(([id, t]) => '<li><a href="#' + id + '">' + esc(t) + '</a></li>').join('') + '</ol></nav>' : '';
   const wc = words(blocks) + words(g.lede);
   const minutes = Math.max(3, Math.round(wc / 200));
   const body = crumbs([['Home', '/'], ['Guides', '/guides/'], [g.short || g.h1, null]]) +
-    '\n<article id="main">\n<header class="page-head"><p class="kicker">SQL guide ' + (idx + 1) + ' of ' + GUIDES.length + '</p><h1>' + esc(g.h1) + '</h1>\n<p class="lede">' + inline(g.lede) + '</p>\n<p class="meta"><span>By ' + AUTHOR + '</span><span>Updated ' + BUILT + '</span><span>' + minutes + ' min read</span><span>Examples run on SQLite</span></p></header>\n' +
+    '\n<article id="main">\n<header class="page-head"><p class="kicker">SQL guide ' + (idx + 1) + ' of ' + GUIDES.length + '</p><h1>' + esc(g.h1) + '</h1>\n<p class="lede">' + inline(g.lede) + '</p>\n<p class="meta"><span>By ' + AUTHOR + '</span><span>Updated ' + upd + '</span><span>' + minutes + ' min read</span><span>Examples run on SQLite</span></p></header>\n' +
     toc + '\n<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->\n' + blocks + '\n' +
     '<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->\n' +
     '<aside class="cta" aria-labelledby="cta-h" data-say="Reading is good. Trying it yourself is even better!"><h2 id="cta-h">' + esc(g.cta.h) + '</h2><p>' + inline(g.cta.p) + '</p><a class="btn" href="' + g.cta.href + '">' + esc(g.cta.label) + '</a>' + (g.cta.href2 ? '<a class="btn ghost" href="' + g.cta.href2 + '">' + esc(g.cta.label2) + '</a>' : '') + '</aside>\n' +
     '<section class="related" aria-labelledby="rel-h" data-say="Want more? These guides go well with this one."><h2 id="rel-h">Keep learning</h2><div class="cards">' + related.map(r => '<a class="card" href="/guides/' + r.slug + '"><b>' + esc(r.short || r.h1) + '</b><span>' + esc(r.card) + '</span></a>').join('') + '</div></section>\n</article>';
-  const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, datePublished: BUILT, dateModified: BUILT, inLanguage: 'en', image: SITE + '/og-preview.png', mainEntityOfPage: SITE + url, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd, isPartOf: { '@type': 'WebSite', name: 'SQL Visual Studio', alternateName: 'SQL Visual Explainer', url: SITE + '/' } },
+  const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, datePublished: BUILT, dateModified: upd, inLanguage: 'en', image: SITE + '/og-preview.png', mainEntityOfPage: SITE + url, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd, isPartOf: { '@type': 'WebSite', name: 'SQL Visual Studio', alternateName: 'SQL Visual Explainer', url: SITE + '/' } },
     crumbLd([['Home', '/'], ['Guides', '/guides/'], [g.short || g.h1, url]])];
   fs.mkdirSync(path.join(ROOT, 'guides'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'guides', g.slug + '.html'), shell({ url, title: g.title, desc: g.desc, body, ld, ogType: 'article' }));
   report.push([url, wc, ctx.queries, g.title.length, g.desc.length]);
-  urls.push({ loc: url, mod: BUILT, pri: '0.8', freq: 'monthly' });
+  urls.push({ loc: url, mod: upd, pri: '0.8', freq: 'monthly' });
 }
 
 /* ---- guides hub ---- */

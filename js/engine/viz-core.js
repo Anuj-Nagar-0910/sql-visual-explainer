@@ -1174,7 +1174,7 @@
       const missing = keys.filter(k => k.col < 0);
       if (missing.length && !node.distinct) {
         const d2 = R('SELECT ' + node.items.map(it => it.text).join(', ') + ', ' + missing.map((k, i) => substituteAliases(k.expr, items) + ' AS ' + qid('sort key: ' + k.expr)).join(', ') + FROM + WHERE + GROUP + HAVING + WIN + ' ORDER BY ' + O);
-        if (!d2.error) { const base = items.length; let m = 0; keys.forEach(k => { if (k.col < 0) k.col = base + (m++); }); view = { type: 'order', data: d2, keys, extra: missing.length }; }
+        if (!d2.error) { const base = d2.cols.length - missing.length; let m = 0; keys.forEach(k => { if (k.col < 0) k.col = base + (m++); }); view = { type: 'order', data: d2, keys, extra: missing.length }; }
       }
       const ex = ['ORDER BY sorts the final rows. It runs after SELECT, so it can use the aliases.'];
       node.orderBy.forEach(o => ex.push(o.expr + ' → ' + (o.dir === 'DESC' ? 'largest first (DESC)' : 'smallest first (ASC is the default)') + (o.nulls ? ', NULLs ' + o.nulls.toLowerCase() : '')));
@@ -1194,7 +1194,41 @@
       if (!node.orderBy) addFinding(ctx, { id: 'limit-no-order', sev: 'warn', where: B.title, title: 'LIMIT without ORDER BY', detail: 'Without ORDER BY the database may return any rows as "the first ones". The result can change between runs or databases.', fix: 'Add ORDER BY before LIMIT.' });
     }
     if (node.orderBy && (B.kind === 'cte' || B.kind === 'from-sub') && !node.limit) addFinding(ctx, { id: 'order-in-sub', sev: 'info', where: B.title, title: 'ORDER BY inside a CTE or subquery has no lasting effect', detail: 'A temporary table has no guaranteed order. The outer query can return its rows in any order, so this sort is wasted work.', fix: 'Sort in the outermost query instead (unless combined with LIMIT).' });
+    markColumns(B, node, items, allCols, grouped);
     return B;
+  }
+  /* Which table columns does this SELECT name anywhere? The steps before SELECT show those and tuck the others away,
+     and the SELECT step says how many columns it kept. Nothing is marked when every column is wanted (SELECT *). */
+  function markColumns(B, node, items, allCols, grouped) {
+    if (!allCols.length) return;
+    const sel = B.steps.find(st => st.stage === 'select' && st.view && st.view.type === 'select');
+    const all = [...new Set(allCols.map(c => c.label))], low = v => String(v).toLowerCase();
+    const list = a => a.length > 5 ? a.slice(0, 4).join(', ') + ' and ' + (a.length - 4) + ' more' : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join('');
+    if (items.length === 1 && items[0].expr === '*') { if (sel) sel.caption = 'The star (*) keeps every column: all ' + all.length + ' of them.'; return; }
+    const named = text => {   // plain names, and names written as table.column
+      const T = toks(text), bare = new Set(), qual = new Set(), stars = new Set();
+      T.forEach((t, i) => {
+        const p = T[i - 1], p2 = T[i - 2], word = t.t === 'w' || t.t === 'qid';
+        if (p && p.t === '.' && p2 && (p2.t === 'w' || p2.t === 'qid')) { if (word) qual.add(low(unq(p2.v)) + '.' + low(unq(t.v))); else if (t.v === '*') stars.add(low(unq(p2.v))); }
+        else if (word && !(T[i + 1] && T[i + 1].t === '.') && !isKw(p, 'AS')) bare.add(low(unq(t.v)));
+      });
+      return c => { const l = low(c.label), k = l.lastIndexOf('.'), q = k < 0 ? '' : l.slice(0, k); return bare.has(l.slice(k + 1)) || qual.has(l) || stars.has(q); };
+    };
+    const natural = (node.from ? node.from.sources : []).some(s => s.natural);
+    if (!natural && !items.some(i => i.expr === '*')) {
+      const uses = named(node.text), used = [...new Set(allCols.filter(uses).map(c => c.label))];
+      if (used.length && used.length < all.length) B.steps.forEach(st => { if (st.view && /^(from|join|where|group|window)$/.test(st.stage)) st.view.columns = { all, used }; });
+    }
+    if (sel && !grouped && !items.some(i => i.star)) {
+      const plain = items.filter(i => isSimpleCol(i.expr)), kept = [...new Set(allCols.filter(c => plain.some(i => named(i.expr)(c))).map(c => c.label))];
+      const names = items.map(i => i.alias || i.name), left = all.length - kept.length, many = new Set(allCols.map(c => c.src)).size > 1;
+      sel.caption = 'Shows only the ' + (items.length === 1 ? 'column' : items.length + ' columns') + ' you asked for: ' + list(names) + '.' + (left > 0 ? ' The other ' + (left === 1 ? 'column' : left + ' columns') + (many ? ' of the joined tables are' : ' of the table ' + (left === 1 ? 'is' : 'are')) + ' left out.' : '');
+      sel.view.colsIn = all.length; sel.view.colsOut = items.length;
+      if (node.where) {
+        const w = named(node.where.text), gone = [...new Set(allCols.filter(c => w(c) && !kept.includes(c.label)).map(c => c.label.split('.').pop()))];
+        if (gone.length) sel.explain.push('WHERE needed ' + list(gone) + ' to check the rows. You did not put ' + (gone.length > 1 ? 'them' : 'it') + ' after SELECT, so ' + (gone.length > 1 ? 'they are' : 'it is') + ' not in the result.');
+      }
+    }
   }
   const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function expandKinds(kinds, items, proj) {

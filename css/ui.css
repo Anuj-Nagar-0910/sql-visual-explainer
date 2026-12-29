@@ -58,6 +58,9 @@ button.ui-tag{cursor:pointer;min-height:32px}
 .ui-tbl .no{color:var(--bad);font-weight:700}
 .ui-tbl .maybe{color:var(--key);font-weight:700}
 .ui-tbl .dim{color:var(--muted)}
+.ui-tbl .off{color:var(--muted);font-style:italic;font-weight:400}
+.ex-hid{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line-soft);font-size:13px;line-height:1.45;color:var(--muted)}
+.ex-hid .ui-btn{flex:none}
 .ui-tbl .null{font-style:italic;font-weight:400;color:var(--muted)}
 .ui-tbl tr.drop td{color:var(--bad);background:var(--bad-bg);text-decoration:line-through}
 .ui-tbl tr.drop td.why{text-decoration:none}
@@ -103,6 +106,8 @@ button.ui-tag{cursor:pointer;min-height:32px}
 .ex-left{padding:14px;position:relative}
 .ex-left .ui-sql{height:236px;margin:10px 0}
 .ex-left .ui-note{margin-top:10px}
+.ex-left .ui-row{gap:4px}
+.ex-left .ui-row .ui-btn.quiet{padding:0 7px}
 .ex-pick{flex:1 1 130px;min-width:0}
 .ex-db{flex:1 1 130px;min-width:0}
 .ex-steps{display:flex;gap:6px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line-soft);scrollbar-width:thin}

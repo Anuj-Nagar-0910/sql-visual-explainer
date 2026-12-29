@@ -150,12 +150,19 @@
     }
   }
 
+  // "1 row(s) have" reads as "1 row has", "5 row(s)" as "5 rows"
+  function plain(t) {
+    if (typeof t !== 'string' || t.indexOf('(s)') < 0) return t;
+    return t.replace(/(^|[^\d.,])1 ((?:[a-z]+ )?)(row|group)\(s\)( have| tie| are)?/g, (m, a, w, n, v) => a + '1 ' + w + n + (v ? { ' have': ' has', ' tie': ' ties', ' are': ' is' }[v] : ''))
+      .replace(/\b(row|group|key)\(s\)/g, '$1s');
+  }
+
   function makeCaption(step, counts) {
     const v = step.view || {};
     switch (step.stage) {
       case 'from':
         return step.view
-          ? 'Reads all ' + counts.rowsOut + ' row(s) from the table before any filtering.'
+          ? 'Reads all ' + counts.rowsOut + ' row(s) from the table. Nothing is dropped yet.'
           : 'No table read; builds a single row directly from the expressions.';
       case 'join':
         if (v.joinType === 'CROSS' || v.joinType === 'COMMA') {
@@ -242,10 +249,10 @@
         nodeId: ctx.nodeId,
         stage,
         clause,
-        title: raw.title,
+        title: plain(raw.title),
         sqlClause: raw.clause || '',
-        caption: raw.caption || makeCaption(raw, counts),
-        detail: raw.explain || [],
+        caption: plain(raw.caption || makeCaption(raw, counts)),
+        detail: (raw.explain || []).map(plain),
         view: raw.view || null,
         rowsIn: counts.rowsIn,
         rowsOut: counts.rowsOut,

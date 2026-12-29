@@ -352,14 +352,15 @@
 
   function classifyEqpDetail(detail) {
     const d = String(detail || '');
+    if (/AUTOMATIC/i.test(d)) return { kind: 'temp', badgeTag: 'blue', badgeLabel: 'Temporary Index', explain: 'There is no saved index to use, so SQLite builds a small one just for this query, searches it, then throws it away.' };
     if (/USING\s+(?:COVERING\s+)?INDEX|USING\s+INTEGER\s+PRIMARY\s+KEY|SEARCH\b/i.test(d)) {
       if (/\bSCAN\b/i.test(d)) {
-        return { kind: 'scan', badgeTag: 'orange', badgeLabel: 'Full Table Scan', explain: 'Reads every row in the table sequentially because no selective index is used.' };
+        return { kind: 'scan', badgeTag: 'orange', badgeLabel: 'Full Index Scan', explain: 'Still reads every row, but in the order of an index, so no separate sort is needed' + (/COVERING/i.test(d) ? ', and the table itself is not opened.' : '.') };
       }
-      return { kind: 'search', badgeTag: 'green', badgeLabel: 'Index Search', explain: 'Jumps directly to matching rows using an index or primary key (fast lookup).' };
+      return { kind: 'search', badgeTag: 'green', badgeLabel: 'Index Search', explain: 'Jumps straight to the matching rows with ' + (/PRIMARY KEY/i.test(d) ? 'the primary key' : 'an index') + ' and does not read the others.' };
     }
     if (/\bSCAN\b/i.test(d)) {
-      return { kind: 'scan', badgeTag: 'orange', badgeLabel: 'Full Table Scan', explain: 'Reads every row in the table one by one. Fast on small tables, costly on huge tables.' };
+      return { kind: 'scan', badgeTag: 'orange', badgeLabel: 'Full Table Scan', explain: 'Reads every row in the table one by one and checks each. Quick on a small table, slow on a huge one.' };
     }
     if (/TEMP\s+B-TREE/i.test(d)) {
       return { kind: 'sort', badgeTag: 'purple', badgeLabel: 'Temp B-Tree Sort/Group', explain: 'Builds a temporary B-Tree in memory to sort (ORDER BY), group, or deduplicate rows.' };
@@ -548,10 +549,10 @@
       const prefix = s.blockKind === 'cte' ? '[' + s.blockTitle.replace(/^Temporary table /, '') + '] ' : '';
       switch (s.stage) {
         case 'from':
-          lines.push({ label: 'Load data', text: prefix + s.title + ' — reads ' + (s.rowsOut ?? '?') + ' starting row(s).' });
+          lines.push({ label: 'Load data', text: prefix + s.title + ' — reads ' + (s.rowsOut ?? '?') + ' starting row' + (s.rowsOut === 1 ? '' : 's') + '.' });
           break;
         case 'join':
-          lines.push({ label: 'Combine tables', text: prefix + s.title + ' — produces ' + (s.rowsOut ?? '?') + ' combined row(s).' });
+          lines.push({ label: 'Combine tables', text: prefix + s.title + ' — produces ' + (s.rowsOut ?? '?') + ' combined row' + (s.rowsOut === 1 ? '' : 's') + '.' });
           break;
         case 'where':
           lines.push({ label: 'Filter rows', text: prefix + 'Keep only rows matching ' + s.title.replace(/^WHERE\s+/i, '') + ' (' + (s.rowsOut ?? '?') + ' of ' + (s.rowsIn ?? '?') + ' survive).' });
@@ -560,7 +561,7 @@
           lines.push({ label: 'Group buckets', text: prefix + 'Bucket rows by ' + s.title.replace(/^GROUP BY\s+/i, '') + '.' });
           break;
         case 'agg':
-          lines.push({ label: 'Summarize', text: prefix + 'Collapse ' + (s.rowsIn ?? '?') + ' rows into ' + (s.rowsOut ?? '?') + ' summary row(s).' });
+          lines.push({ label: 'Summarize', text: prefix + 'Collapse ' + (s.rowsIn ?? '?') + ' rows into ' + (s.rowsOut ?? '?') + ' summary row' + (s.rowsOut === 1 ? '' : 's') + '.' });
           break;
         case 'having':
           lines.push({ label: 'Filter groups', text: prefix + 'Keep groups where ' + s.title.replace(/^HAVING\s+/i, '') + ' (' + (s.rowsOut ?? '?') + ' pass).' });
@@ -584,7 +585,7 @@
           lines.push({ label: 'Sort output', text: prefix + 'Sort rows by ' + s.title.replace(/^ORDER BY\s+/i, '') + '.' });
           break;
         case 'limit':
-          lines.push({ label: 'Slice rows', text: prefix + s.title + ' — keep ' + (s.rowsOut ?? '?') + ' row(s).' });
+          lines.push({ label: 'Slice rows', text: prefix + s.title + ' — keep ' + (s.rowsOut ?? '?') + ' row' + (s.rowsOut === 1 ? '' : 's') + '.' });
           break;
         case 'result':
           lines.push({ label: 'Save temp result', text: s.title + ' (' + (s.rowsOut ?? '?') + ' rows).' });

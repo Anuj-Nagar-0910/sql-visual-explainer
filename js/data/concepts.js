@@ -472,16 +472,16 @@
     /* ---- 9. Performance & Plans (3) ---- */
     {
       id: 'scan-vs-search', topic: 'performance', title: 'Full Table Scan vs Index Search',
-      tagline: 'SCAN checks every row O(N); SEARCH jumps via B-Tree index O(log N) when filtering on keys.',
-      trap: 'A fast 12-row sample query hides O(N²) scans that only blow up at 5,000+ rows — use the Performance Benchmark!',
+      tagline: 'SCAN reads every row and checks each one. SEARCH uses an index, a sorted list, to jump straight to the rows that match.',
+      trap: 'emp_id is quick to find because it is the primary key, which always has an index. Filter on salary instead and all 12 rows are read. You will not notice on 12 rows, but you will on 12 million.',
       syntax: 'EXPLAIN QUERY PLAN SELECT ... WHERE emp_id = 5;',
-      diagram: { kind: 'compare', left: { tag: 'SCAN: O(N) all rows', tone: 'orange' }, right: { tag: 'SEARCH: O(log N) key', tone: 'green' } },
+      diagram: { kind: 'compare', left: { tag: 'SCAN: reads 12 rows', tone: 'orange' }, right: { tag: 'SEARCH: reads 1 row', tone: 'green' } },
       ds: ['hr'],
       sql: 'SELECT emp_id, name, salary\nFROM employees\nWHERE emp_id = 5;'
     },
     {
       id: 'sargable-where', topic: 'performance', title: 'Sargable Filters (Keep Columns Bare)',
-      tagline: 'Wrapping an indexed column in a function like LOWER(col) or YEAR(date) prevents index lookup.',
+      tagline: 'An index is sorted by the column as it is stored. Put the column inside a function, such as LOWER(col), and that order no longer helps, so every row is read.',
       trap: 'WHERE SUBSTR(hire_date, 1, 4) = \'2022\' forces a full scan; use >= \'2022-01-01\' AND < \'2023-01-01\'.',
       syntax: 'WHERE hire_date >= \'2022-01-01\' AND hire_date < \'2023-01-01\'',
       diagram: { kind: 'compare', left: { tag: 'fn(col) = x → Scan', tone: 'red' }, right: { tag: 'col >= a → Indexable', tone: 'green' } },

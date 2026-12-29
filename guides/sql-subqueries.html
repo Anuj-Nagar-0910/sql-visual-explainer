@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
-<link rel="stylesheet" href="/css/article.css?v=3">
+<link rel="stylesheet" href="/css/article.css?v=4">
 <link rel="stylesheet" href="/css/sqliey.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL subqueries explained: IN, EXISTS and correlated queries","description":"A subquery is a query inside a query. Learn scalar subqueries, IN, EXISTS and NOT EXISTS, correlated subqueries, subqueries in FROM, and when to use a join.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-subqueries","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL subqueries explained: IN, EXISTS and correlated queries","description":"A subquery is a query inside a query. Learn scalar subqueries, IN, EXISTS and NOT EXISTS, correlated subqueries, subqueries in FROM, and when to use a join.","datePublished":"2026-12-17","dateModified":"2026-12-29","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-subqueries","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"Subqueries","item":"https://sqlvisualstudio.com/guides/sql-subqueries"}]}</script>
 </head>
 <body>
@@ -40,7 +40,7 @@
 <article id="main">
 <header class="page-head"><p class="kicker">SQL guide 9 of 24</p><h1>SQL subqueries explained: IN, EXISTS and correlated queries</h1>
 <p class="lede">Some questions need the answer to another question first. &quot;Which orders are above average?&quot; needs the average before it can start. A <strong>subquery</strong> is a query in brackets that answers that first question, so the main query can use the answer.</p>
-<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>7 min read</span><span>Examples run on SQLite</span></p></header>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-29</span><span>7 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#the-shapes-a-subquery-can-take">The shapes a subquery can take</a></li><li><a href="#scalar-subquery-compare-each-row-with-one-number">Scalar subquery: compare each row with one number</a></li><li><a href="#in-with-a-subquery-match-any-value-in-a-list">IN with a subquery: match any value in a list</a></li><li><a href="#exists-and-not-exists-is-there-at-least-one">EXISTS and NOT EXISTS: is there at least one?</a></li><li><a href="#correlated-subqueries-a-fresh-answer-for-every-row">Correlated subqueries: a fresh answer for every row</a></li><li><a href="#a-subquery-in-from-the-derived-table">A subquery in FROM: the derived table</a></li><li><a href="#subquery-or-join">Subquery or join?</a></li><li><a href="#common-mistakes-with-subqueries">Common mistakes with subqueries</a></li></ol></nav>
 <!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
 <h2 id="the-shapes-a-subquery-can-take">The shapes a subquery can take</h2>
@@ -68,7 +68,9 @@
   <span class="k">SELECT</span> customer_id <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="s">'paid'</span>
 )
 <span class="k">ORDER</span> <span class="k">BY</span> name;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Ben</td></tr><tr><td>Chen</td></tr></tbody></table></div></div>
-<p>Run the inner query on its own and you get four ids, with Asha's id (1) twice, because Asha has two paid orders. That does not matter. <code>IN</code> only asks &quot;is this id somewhere in the list?&quot;, so each customer appears once. A join would have listed Asha twice.</p>
+<p>Run the inner query on its own to see the list:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="s">'paid'</span>;</code></pre><div class="res"><div class="rl">The list that IN checks against: 4 rows</div><table><thead><tr><th class="num">customer_id</th></tr></thead><tbody><tr><td class="num">1</td></tr><tr><td class="num">1</td></tr><tr><td class="num">3</td></tr><tr><td class="num">2</td></tr></tbody></table></div></div>
+<p>Asha's id (1) is there twice, because Asha has two paid orders. That does not matter. <code>IN</code> only asks &quot;is this id somewhere in the list?&quot;, so each customer appears once. A join would have listed Asha twice.</p>
 <h2 id="exists-and-not-exists-is-there-at-least-one">EXISTS and NOT EXISTS: is there at least one?</h2>
 <p><code>EXISTS</code> asks a yes-or-no question: does this subquery return at least one row? It does not care what the rows contain, which is why people write <code>SELECT 1</code> inside it. Its most common use is finding things with no match. Which customers have never ordered?</p>
 <div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> name
@@ -98,6 +100,10 @@
   <span class="k">WHERE</span> customer_id = o.customer_id
 )
 <span class="k">ORDER</span> <span class="k">BY</span> order_id;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">1</td><td class="num">120</td></tr><tr><td class="num">106</td><td class="num">2</td><td class="num">95</td></tr></tbody></table></div></div>
+<p>Here is each customer's own average, which is what the inner query works out:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id, <span class="f">AVG</span>(amount) <span class="k">AS</span> own_average
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th class="num">customer_id</th><th class="num">own_average</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">100</td></tr><tr><td class="num">2</td><td class="num">70.25</td></tr><tr><td class="num">3</td><td class="num">200</td></tr><tr><td class="num">4</td><td class="num">60</td></tr></tbody></table></div></div>
 <p>Read it from the outside in. For order 101, <code>o.customer_id</code> is 1, so the inner query works out Asha's average: 100. The order is 120, which is above it, so order 101 is kept. For order 106 the inner query uses Ben's orders instead, whose average is 70.25. Chen and Dara have one order each, and a single order can never be above its own average.</p>
 <div class="note"><b>Note</b><p>In principle a correlated subquery runs once for every outer row. In practice, databases are good at rewriting it into something faster, so do not avoid it for speed alone. Write the clearest query first.</p></div>
 <!-- ad slot "mid-article": inactive. Paste the approved ad unit here once AdSense is live. -->
@@ -109,7 +115,11 @@
   <span class="k">FROM</span> orders
   <span class="k">GROUP</span> <span class="k">BY</span> customer_id
 ) <span class="k">AS</span> per_customer;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">avg_orders_per_customer</th></tr></thead><tbody><tr><td class="num">1.75</td></tr></tbody></table></div></div>
-<p>The inner query makes one row per customer with a count. The outer query averages those counts: 7 orders shared by 4 customers is 1.75. The name after the closing bracket, <code>AS per_customer</code>, is the derived table's alias.</p>
+<p>The inner query makes one row per customer with a count:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id, <span class="f">COUNT</span>(*) <span class="k">AS</span> order_count
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id;</code></pre><div class="res"><div class="rl">What per_customer holds: 4 rows</div><table><thead><tr><th class="num">customer_id</th><th class="num">order_count</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">3</td></tr><tr><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">3</td><td class="num">1</td></tr><tr><td class="num">4</td><td class="num">1</td></tr></tbody></table></div></div>
+<p>The outer query averages those counts: 7 orders shared by 4 customers is 1.75. The name after the closing bracket, <code>AS per_customer</code>, is the derived table's alias.</p>
 <div class="warn"><b>Always give it a name</b><p>The SQL standard requires an alias for a subquery in <code>FROM</code>, and MySQL and SQL Server stop with an error without one. SQLite, and PostgreSQL from version 16, let you leave it out. Writing it costs nothing and keeps your query working everywhere.</p></div>
 <p>Once a derived table grows, or you need the same one twice, a <a href="/guides/sql-cte-with">CTE</a> usually reads better. It is the same idea, with the name moved to the top.</p>
 <h2 id="subquery-or-join">Subquery or join?</h2>

@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
-<link rel="stylesheet" href="/css/article.css?v=3">
+<link rel="stylesheet" href="/css/article.css?v=4">
 <link rel="stylesheet" href="/css/sqliey.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL JOINs explained: INNER JOIN and LEFT JOIN with examples","description":"SQL JOINs combine tables. See INNER JOIN vs LEFT JOIN with real output, how to find rows with no match, and the ON vs WHERE mistake that drops rows.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-joins","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL JOINs explained: INNER JOIN and LEFT JOIN with examples","description":"SQL JOINs combine tables. See INNER JOIN vs LEFT JOIN with real output, how to find rows with no match, and the ON vs WHERE mistake that drops rows.","datePublished":"2026-12-17","dateModified":"2026-12-29","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-joins","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"SQL JOINs","item":"https://sqlvisualstudio.com/guides/sql-joins"}]}</script>
 </head>
 <body>
@@ -40,7 +40,7 @@
 <article id="main">
 <header class="page-head"><p class="kicker">SQL guide 3 of 24</p><h1>SQL JOINs explained: INNER JOIN and LEFT JOIN with examples</h1>
 <p class="lede">Real data is split across tables so that nothing is stored twice. A <strong>join</strong> puts the pieces back together for one query. Once joins make sense, most of SQL does.</p>
-<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-29</span><span>4 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#why-we-need-joins">Why we need joins</a></li><li><a href="#inner-join-only-the-rows-that-match">INNER JOIN: only the rows that match</a></li><li><a href="#left-join-keep-everything-from-the-left-table">LEFT JOIN: keep everything from the left table</a></li><li><a href="#finding-rows-with-no-match">Finding rows with no match</a></li><li><a href="#the-mistake-that-quietly-turns-a-left-join-into-an-inner-join">The mistake that quietly turns a LEFT JOIN into an INNER JOIN</a></li><li><a href="#which-join-should-i-use">Which join should I use?</a></li><li><a href="#other-things-to-watch-for">Other things to watch for</a></li></ol></nav>
 <!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
 <h2 id="why-we-need-joins">Why we need joins</h2>
@@ -81,6 +81,12 @@
   <span class="k">ON</span> o.customer_id = c.customer_id
 <span class="k">WHERE</span> o.status = <span class="s">'paid'</span>
 <span class="k">ORDER</span> <span class="k">BY</span> c.customer_id, o.order_id;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td></tr><tr><td>Asha</td><td class="num">102</td></tr><tr><td>Ben</td><td class="num">106</td></tr><tr><td>Chen</td><td class="num">104</td></tr></tbody></table></div></div>
+<p>To see why, look at the eight rows the <code>LEFT JOIN</code> made, before <code>WHERE</code> ran:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id, o.status
+<span class="k">FROM</span> customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> c.customer_id, o.order_id;</code></pre><div class="res"><div class="rl">Before WHERE: 8 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td>Asha</td><td class="num">101</td><td>paid</td></tr><tr><td>Asha</td><td class="num">102</td><td>paid</td></tr><tr><td>Asha</td><td class="num">107</td><td>pending</td></tr><tr><td>Ben</td><td class="num">103</td><td>refunded</td></tr><tr><td>Ben</td><td class="num">106</td><td>paid</td></tr><tr><td>Chen</td><td class="num">104</td><td>paid</td></tr><tr><td>Dara</td><td class="num">105</td><td>pending</td></tr><tr><td>Eli</td><td class="nul">NULL</td><td class="nul">NULL</td></tr></tbody></table></div></div>
 <p>Dara and Eli are gone. Their rows had <code>NULL</code> (or a non-paid status) in <code>o.status</code>, and <code>WHERE</code> removes any row where the condition is not true. The <code>LEFT JOIN</code> did its job and <code>WHERE</code> then undid it. Move the condition into <code>ON</code>, where it only controls which orders count as matches:</p>
 <div class="sqlbox"><div class="cap">Filter in ON: every customer stays</div><pre><code class="nohl"><span class="k">SELECT</span> c.name, o.order_id
 <span class="k">FROM</span> customers <span class="k">AS</span> c

@@ -23,9 +23,9 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
-<link rel="stylesheet" href="/css/article.css?v=3">
+<link rel="stylesheet" href="/css/article.css?v=4">
 <link rel="stylesheet" href="/css/sqliey.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL CTEs explained: write readable queries with WITH","description":"A CTE names one step of a query with WITH, so long queries read top to bottom. Learn chained CTEs, recursive queries, org charts and the common mistakes.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-cte-with","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SQL CTEs explained: write readable queries with WITH","description":"A CTE names one step of a query with WITH, so long queries read top to bottom. Learn chained CTEs, recursive queries, org charts and the common mistakes.","datePublished":"2026-12-17","dateModified":"2026-12-29","inLanguage":"en","image":"https://sqlvisualstudio.com/og-preview.png","mainEntityOfPage":"https://sqlvisualstudio.com/guides/sql-cte-with","author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}},"isPartOf":{"@type":"WebSite","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://sqlvisualstudio.com/guides/"},{"@type":"ListItem","position":3,"name":"CTEs (WITH)","item":"https://sqlvisualstudio.com/guides/sql-cte-with"}]}</script>
 </head>
 <body>
@@ -40,7 +40,7 @@
 <article id="main">
 <header class="page-head"><p class="kicker">SQL guide 8 of 24</p><h1>SQL CTEs explained: write readable queries with WITH</h1>
 <p class="lede">Long queries tend to grow inwards: a query inside a query inside a query, read from the middle out. A <strong>common table expression</strong>, or <strong>CTE</strong>, lets you pull each step out, give it a name, and write the steps from top to bottom, like a recipe.</p>
-<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-17</span><span>8 min read</span><span>Examples run on SQLite</span></p></header>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-29</span><span>8 min read</span><span>Examples run on SQLite</span></p></header>
 <nav class="toc" aria-label="On this page"><b>In this guide</b><ol><li><a href="#what-a-cte-is">What a CTE is</a></li><li><a href="#why-bother-the-same-query-without-a-cte">Why bother? The same query without a CTE</a></li><li><a href="#several-ctes-in-a-row">Several CTEs in a row</a></li><li><a href="#cte-subquery-or-view">CTE, subquery or view?</a></li><li><a href="#recursive-ctes-a-query-that-uses-its-own-result">Recursive CTEs: a query that uses its own result</a></li><li><a href="#recursive-when-you-need-the-word">RECURSIVE: when you need the word</a></li><li><a href="#common-mistakes-with-ctes">Common mistakes with CTEs</a></li></ol></nav>
 <!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->
 <h2 id="what-a-cte-is">What a CTE is</h2>
@@ -55,7 +55,12 @@
 <span class="k">FROM</span> customers <span class="k">AS</span> c
 <span class="k">JOIN</span> paid <span class="k">AS</span> p <span class="k">ON</span> p.customer_id = c.customer_id
 <span class="k">ORDER</span> <span class="k">BY</span> p.total <span class="k">DESC</span>, c.name;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th class="num">total</th></tr></thead><tbody><tr><td>Asha</td><td class="num">200</td></tr><tr><td>Chen</td><td class="num">200</td></tr><tr><td>Ben</td><td class="num">95</td></tr></tbody></table></div></div>
-<p>Read it in two parts. The query in brackets after <code>WITH paid AS</code> is an ordinary query. It runs, and its result gets the name <code>paid</code>. The main query underneath joins <code>customers</code> to <code>paid</code> exactly as it would join a real table. Ben shows 95, because Ben's refunded order of 45.5 is not paid and the CTE filtered it out.</p>
+<p>Read it in two parts. The query in brackets after <code>WITH paid AS</code> is an ordinary query. Run it on its own and you see exactly what <code>paid</code> holds:</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> total
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id;</code></pre><div class="res"><div class="rl">What paid holds: 3 rows</div><table><thead><tr><th class="num">customer_id</th><th class="num">total</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">200</td></tr><tr><td class="num">2</td><td class="num">95</td></tr><tr><td class="num">3</td><td class="num">200</td></tr></tbody></table></div></div>
+<p>That result gets the name <code>paid</code>. The main query underneath joins <code>customers</code> to <code>paid</code> exactly as it would join a real table. Ben shows 95, because Ben's refunded order of 45.5 is not paid and the CTE filtered it out.</p>
 <div class="note"><b>Note</b><p>A CTE exists only while this one statement runs. Nothing is saved in the database, and the next query you run cannot see <code>paid</code>.</p></div>
 <h2 id="why-bother-the-same-query-without-a-cte">Why bother? The same query without a CTE</h2>
 <p>Now a harder question: which customers have paid more than the average customer? Without a CTE, the &quot;paid totals&quot; query has to be written out twice, once to show the totals and once again inside the average:</p>
@@ -105,7 +110,13 @@ compared <span class="f">AS</span> (
        revenue - previous <span class="k">AS</span> change
 <span class="k">FROM</span> compared
 <span class="k">ORDER</span> <span class="k">BY</span> month;</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>month</th><th class="num">revenue</th><th class="num">previous</th><th class="num">change</th></tr></thead><tbody><tr><td>2026-01</td><td class="num">120</td><td class="nul">NULL</td><td class="nul">NULL</td></tr><tr><td>2026-02</td><td class="num">80</td><td class="num">120</td><td class="num">-40</td></tr><tr><td>2026-03</td><td class="num">295</td><td class="num">80</td><td class="num">215</td></tr></tbody></table></div></div>
-<p>Read each step on its own. <code>monthly</code> groups the paid orders by month (<code>strftime</code> is explained in the <a href="/guides/sql-date-functions">date functions guide</a>). <code>compared</code> uses <code>LAG</code> from the <a href="/guides/sql-window-functions">window functions guide</a> to fetch the month before. The final <code>SELECT</code> only has to subtract. March was the best month, 215 up on February.</p>
+<p>Read each step on its own. <code>monthly</code> groups the paid orders by month (<code>strftime</code> is explained in the <a href="/guides/sql-date-functions">date functions guide</a>):</p>
+<div class="sqlbox"><pre><code class="nohl"><span class="k">SELECT</span> <span class="f">strftime</span>(<span class="s">'%Y-%m'</span>, order_date) <span class="k">AS</span> month,
+       <span class="f">SUM</span>(amount) <span class="k">AS</span> revenue
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'paid'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> month;</code></pre><div class="res"><div class="rl">What monthly holds: 3 rows</div><table><thead><tr><th>month</th><th class="num">revenue</th></tr></thead><tbody><tr><td>2026-01</td><td class="num">120</td></tr><tr><td>2026-02</td><td class="num">80</td></tr><tr><td>2026-03</td><td class="num">295</td></tr></tbody></table></div></div>
+<p> <code>compared</code> uses <code>LAG</code> from the <a href="/guides/sql-window-functions">window functions guide</a> to fetch the month before. The final <code>SELECT</code> only has to subtract. March was the best month, 215 up on February.</p>
 <div class="tip"><b>Debug one step at a time</b><p>When a long query gives a strange answer, change the final line to <code>SELECT * FROM monthly</code>, or whichever step you doubt, and look at what that step really produces. Named steps make this easy. Nested brackets make it painful.</p></div>
 <h2 id="cte-subquery-or-view">CTE, subquery or view?</h2>
 <p>All three let one query use the result of another. The difference is mostly where the query is written and how long it lasts:</p>

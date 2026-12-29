@@ -56,13 +56,14 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
         <textarea class="ui-sql mono" value="{{sql}}" onChange="{{typeSql}}" onKeyDown="{{edKey}}" onSelect="{{caretAt}}" onClick="{{caretAt}}" spellcheck="false" aria-label="SQL query. Control and Enter runs it."></textarea>
         <div class="ui-row">
           <button type="button" class="ui-btn main" onClick="{{runIt}}" title="Ctrl + Enter">{{runLabel}}</button>
-          <button type="button" class="ui-btn quiet ui-push" onClick="{{copyLink}}">Copy link</button>
+          <button type="button" class="ui-btn quiet ui-push" onClick="{{copyQuery}}">Copy query</button>
           <div class="ui-pop">
             <button type="button" class="ui-btn quiet" data-menu="opts" aria-expanded="{{optsOpen}}" onClick="{{toggleOpts}}">Options</button>
             <sc-if value="{{optsOpen}}">
-              <div class="ui-menu {{menuCls}}" style="width: 270px">
+              <div class="ui-menu {{menuCls}}" style="width: 270px; right: {{menuRight}}">
                 <button type="button" onClick="{{formatIt}}">Format the query<span class="d">Tidy up lines and spaces</span></button>
                 <a href="#/build" onClick="{{toBuilder}}">Edit in the visual builder<span class="d">Change it by clicking, not typing</span></a>
+                <button type="button" onClick="{{copyLink}}">Copy a link to share<span class="d">Whoever opens it sees this query here</span></button>
                 <hr>
                 <button type="button" class="ui-switch" role="switch" aria-checked="{{isStructMode}}" onClick="{{toggleStruct}}"><i></i><span>Steps only<span class="d">Explain without reading any rows</span></span></button>
                 <button type="button" class="ui-switch" role="switch" aria-checked="{{quiz}}" onClick="{{toggleQuiz}}"><i></i><span>Quiz me<span class="d">Guess the row count before you see it</span></span></button>
@@ -142,6 +143,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
                   <sc-if value="{{p.empty}}"><div class="ui-muted" style="padding: 14px 16px">No rows are left at this step.</div></sc-if>
                 </div>
                 <sc-if value="{{p.more}}"><button type="button" class="ui-btn quiet small" onClick="{{toggleAll}}" style="width: 100%; border-radius: 0; border-top: 1px solid var(--line-soft)">{{p.more}}</button></sc-if>
+                <sc-if value="{{p.hid}}"><div class="ex-hid"><span>{{p.hid}}</span> <button type="button" class="ui-btn quiet small" onClick="{{toggleCols}}">{{p.hidBtn}}</button></div></sc-if>
               </sc-for>
               <sc-if value="{{noPanes}}"><div class="ui-muted" style="padding: 14px 16px; border-top: 1px solid var(--line-soft)">{{noPanes}}</div></sc-if>
             </sc-if>
@@ -167,7 +169,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
             <div class="ui-pop ui-push {{tc4}}">
               <button type="button" class="ui-btn" data-menu="deep" aria-expanded="{{deepOpen}}" onClick="{{toggleDeep}}">Go deeper<sc-if value="{{hasFlaws}}"><i class="ui-dot" title="{{flawCount}} found in this query"></i></sc-if></button>
               <sc-if value="{{deepOpen}}">
-                <div class="ui-menu ex-menu2 {{menuCls}}">
+                <div class="ui-menu ex-menu2 {{menuCls}}" style="right: {{menuRight}}">
                   <sc-for list="{{tools}}" as="tb"><button type="button" onClick="{{tb.pick}}" aria-current="{{tb.on}}">{{tb.label}}<sc-if value="{{tb.badge}}"><span class="n">{{tb.badge}}</span></sc-if><span class="d">{{tb.desc}}</span></button></sc-for>
                 </div>
               </sc-if>
@@ -481,7 +483,7 @@ class Component extends DCLogic {
     const ex0 = EX[0] || { sql: 'SELECT name, salary\nFROM employees\nWHERE salary > 80000\nORDER BY salary DESC\nLIMIT 3;', ds: ['hr'] };
     this.state = {
       ready: false, sql: (last && last.sql) || ex0.sql, ds: (last && last.ds) || 'hr', mode: 'run', autoReset: true,
-      quiz: false, quizAns: {}, quizC: 0, quizT: 0, step: 0, pane: 0, playing: false, speed: 1, showAll: false, menu: '', menuDown: false,
+      quiz: false, quizAns: {}, quizC: 0, quizT: 0, step: 0, pane: 0, playing: false, speed: 1, showAll: false, allCols: false, menu: '', menuDown: false,
       tab: '', zoom: 1, pal: false, palQ: '', palG: 'all', glos: false, glosQ: '', tour: 0, welcome: !tourDone, from: '',
       cmpA: '', cmpB: '', cmpOut: null, bench: null, benching: false, traceIdx: 0, whatIf: [], peek: '', toast: '', v: 0, anim: 0
     };
@@ -529,13 +531,21 @@ class Component extends DCLogic {
     this.run({ sql, ds, mode: 'run', whatIf: [] });
     return true;
   }
+  copyText(text, ok, what) {
+    const old = () => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select(); let done = false; try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else this.say('Your browser blocked copying the ' + what + '.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+  }
+  copyQuery() {
+    if (!this.state.sql.trim()) { this.say('There is no query to copy yet.'); return; }
+    this.copyText(this.state.sql, () => this.say('Query copied.'), 'query');
+  }
   copyLink() {
+    this.setState({ menu: '' });
     const s = this.state, url = (window.location.protocol === 'file:' ? window.location.href.split('#')[0] : window.location.origin + '/') + '#/visualize?ds=' + encodeURIComponent(s.ds) + '&q=' + Component.encodeQ(s.sql);
-    if (url.length > 8000) { this.say('This query is too long for a link. Copy the SQL text instead.'); return; }
+    if (url.length > 8000) { this.say('This query is too long for a link. Use Copy query instead.'); return; }
     const own = s.ds === 'custom' || this.userTables().some(t => new RegExp('\\b' + t.name + '\\b', 'i').test(s.sql));
     const ok = () => this.say(own ? 'Link copied. It holds the query only, not your own tables.' : 'Link copied. It opens this query and database.');
-    const old = () => { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select(); let done = false; try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else this.say('Your browser blocked copying the link.'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, old); else old();
+    this.copyText(url, ok, 'link');
   }
   fresh() {
     this.E = window.SQLViz.makeEngine(this.SQL);
@@ -624,8 +634,9 @@ class Component extends DCLogic {
     const total = this.model.finalResult ? this.model.finalResult.total : null;
     if (!whatIf.length) this.baseCount = total;
     try { window.localStorage.setItem('svs-last', JSON.stringify({ sql, ds: o.ds || s.ds })); } catch (e) {}
-    // open on the first step that changes the number of rows, not on "12 to 12"
-    const T = this.model.timeline, first = T.findIndex(x => x.rowsIn != null && x.rowsOut != null && x.rowsIn !== x.rowsOut);
+    // open on the first step that changes the number of rows, not on "12 to 12". If none does, open on SELECT, which picks the columns
+    const T = this.model.timeline; let first = T.findIndex(x => x.rowsIn != null && x.rowsOut != null && x.rowsIn !== x.rowsOut);
+    if (first < 0) first = T.findIndex(x => x.stage === 'select' && x.blockKind === 'main');
     this.setState({ step: Math.max(0, first), pane: 0, showAll: false, quizAns: {}, bench: null, traceIdx: 0, menu: '', v: s.v + 1, anim: s.anim + 1 });
     this.showStep();
   }
@@ -636,7 +647,7 @@ class Component extends DCLogic {
   showStep() { setTimeout(() => { const b = document.querySelector('.pg-Main .ex-step[aria-current]'), box = b && b.parentElement; if (box) box.scrollLeft = b.offsetLeft - box.offsetLeft - 90; }, 0); }
   openMenu(id) {
     if (this.state.menu === id) { this.setState({ menu: '' }); return; }
-    this.setState({ menu: id, menuDown: false }, () => { const m = document.querySelector('.pg-Main .ui-menu'); if (m && m.getBoundingClientRect().top < 8) this.setState({ menuDown: true }); });
+    this.setState({ menu: id, menuDown: false, menuShift: 0 }, () => { const m = document.querySelector('.pg-Main .ui-menu'), r = m && m.getBoundingClientRect(); if (r && (r.top < 8 || r.left < 8)) this.setState({ menuDown: r.top < 8, menuShift: Math.max(0, Math.ceil(8 - r.left)) }); });
   }
   openTool(id) {
     if (id === 'glossary') { this.setState({ menu: '', glos: true, glosQ: '' }); return; }
@@ -666,15 +677,18 @@ class Component extends DCLogic {
     const cap = this.state.showAll ? 1000 : (o.cap || 40);
     const cols = d.cols || [], rows = d.rows || [];
     const keepIdx = cols.indexOf('__keep');
-    const vis = [];
+    const vis = [], hid = [];
+    // columns the query never names are tucked away (see markColumns in viz-core.js)
+    const here = this.cut ? cols.filter(c => this.cut.all.includes(c)) : [], spare = here.filter(c => !this.cut.used.includes(c)), cut = spare.length && spare.length < here.length ? spare : [];
     cols.forEach((c, j) => {
       const m = o.colMap ? o.colMap(c, j) : null;
       if (!m && (/^#/.test(c) || /^__/.test(c))) return;
-      vis.push({ j, label: m ? m.label : c.replace(/^group key: /, ''), cls: (m && m.cls) || '' });
+      if (!m && cut.includes(c)) { hid.push(c); if (!this.state.allCols) return; }
+      vis.push({ j, label: m ? m.label : c.replace(/^group key: /, ''), cls: (m && m.cls) || (!m && cut.includes(c) ? 'off' : '') });
     });
     // every column from the same table: "employees.name" reads better as "name"
-    const own = vis.filter(x => /^(used)?$/.test(x.cls)), pre = new Set(own.map(x => (/^(\w+)\.\w/.exec(x.label) || [])[1]));
-    if (own.length > 1 && pre.size === 1 && !pre.has(undefined)) own.forEach(x => { x.label = x.label.replace(/^\w+\./, ''); });
+    const own = vis.filter(x => /^(used|off)?$/.test(x.cls)), pre = new Set(own.map(x => (/^(\w+)\.\w/.exec(x.label) || [])[1]));
+    if (own.length && pre.size === 1 && !pre.has(undefined)) own.forEach(x => { x.label = x.label.replace(/^\w+\./, ''); });
     // columns named in the clause come first, so nobody has to scroll sideways to see why a row was dropped
     if (o.clause) {
       const txt = String(o.clause).replace(/'(?:[^']|'')*'/g, ' ').replace(/\(\s*SELECT[\s\S]*\)/i, ' ').replace(/\b\w+\./g, '');
@@ -697,12 +711,17 @@ class Component extends DCLogic {
     });
     const total = d.total != null ? d.total : rows.length;
     const more = rows.length > cap ? 'Show all ' + rows.length + ' rows' : (this.state.showAll && rows.length > (o.cap || 40) ? 'Show fewer rows' : '');
-    return { title, tab: o.tab || title, sub: total + (total === 1 ? ' row' : ' rows') + (d.truncated ? ' (first ' + rows.length + ' shown)' : ''), cols: head, rows: out, more, empty: !out.length };
+    return { title, tab: o.tab || title, sub: total + (total === 1 ? ' row' : ' rows') + (d.truncated ? ' (first ' + rows.length + ' shown)' : ''), cols: head, rows: out, more, empty: !out.length, hid: hid.length ? this.hiddenNote(hid, here.length) : '', hidBtn: this.state.allCols ? 'Hide them' : 'Show them' };
+  }
+  hiddenNote(hid, all) {
+    const one = new Set(hid.map(c => c.split('.')[0])).size === 1, names = hid.map(c => one ? c.split('.').pop() : c), n = hid.length;
+    return (this.state.allCols ? 'Faded: ' : 'Not shown: ') + n + ' of ' + all + ' columns that your query does not use (' + (n > 6 ? names.slice(0, 5).join(', ') + ' and ' + (n - 5) + ' more' : names.join(', ')) + ').';
   }
   keyColor(map, key) { if (!(key in map)) map[key] = Component.GROUP_COLORS[Object.keys(map).length % Component.GROUP_COLORS.length]; return map[key]; }
   stepPanes(step) {
     const v = step.view || {}, d = v.data;
     const t = v.type;
+    this.cut = v.columns || null;
     if (t === 'structure') return { panes: [], structure: true, structText: step.title + (v.table ? '  ·  table ' + v.table + (v.alias && v.alias !== v.table ? ' as ' + v.alias : '') : '') };
     if (t === 'join') {
       const L = v.left || { cols: [], rows: [] }, R = v.right || { cols: [], rows: [] };
@@ -717,7 +736,7 @@ class Component extends DCLogic {
         ],
         venn: true,
         vl: /LEFT|FULL|CROSS/.test(v.joinType) ? 'rgba(99,102,241,.45)' : 'rgba(99,102,241,.07)', vr: /RIGHT|FULL|CROSS/.test(v.joinType) ? 'rgba(251,146,60,.4)' : 'rgba(251,146,60,.07)',
-        joinStats: (st.left != null ? st.left + ' left rows and ' + st.right + ' right rows give ' + st.out + ' joined rows. ' : '') + (st.lu ? st.lu + ' left row(s) found no match' + (/LEFT|FULL/.test(v.joinType) ? ' and were kept with NULLs. ' : ' and were dropped. ') : '') + (st.ru ? st.ru + ' right row(s) found no match' + (/RIGHT|FULL/.test(v.joinType) ? ' and were kept with NULLs.' : ' and are not in the result.') : '') + (st.maxFan > 1 ? ' One row matched up to ' + st.maxFan + ' partners, so rows multiplied.' : '')
+        joinStats: (st.left != null ? st.left + ' left rows and ' + st.right + ' right rows give ' + st.out + ' joined rows. ' : '') + (st.lu ? st.lu + ' left row' + (st.lu === 1 ? '' : 's') + ' found no match' + (/LEFT|FULL/.test(v.joinType) ? ' and were kept with NULLs. ' : ' and were dropped. ') : '') + (st.ru ? st.ru + ' right row' + (st.ru === 1 ? '' : 's') + ' found no match' + (/RIGHT|FULL/.test(v.joinType) ? ' and were kept with NULLs.' : ' and are not in the result.') : '') + (st.maxFan > 1 ? ' One row matched up to ' + st.maxFan + ' partners, so rows multiplied.' : '')
       };
     }
     if (t === 'combine') {
@@ -939,6 +958,9 @@ class Component extends DCLogic {
         count: b == null || quizOpen ? '' : (a != null && a !== b ? a.toLocaleString() + ' → ' : '') + b.toLocaleString(), countNote: note, countFg: 'var(--text)',
         detail: quizOpen ? [] : [].concat(pv.joinStats && pv.joinStats !== step.caption ? [pv.joinStats] : [], step.detail || []), flaws
       }, pv);
+      // SELECT changes the columns, not the rows, so its number counts columns
+      const sv = step.view || {};
+      if (sv.colsIn && a === b) { st.count = sv.colsIn + ' → ' + sv.colsOut; st.countNote = sv.colsOut === 1 ? 'column' : 'columns'; }
       if (step.stage === 'error') st.plain = 'The query stopped here';
       const all = pv.panes || [], at = Math.min(s.pane, Math.max(0, all.length - 1));
       panes = all.length ? [all[at]] : [];
@@ -1032,7 +1054,7 @@ class Component extends DCLogic {
       sub: window.SVSPage === 'explainer' ? 'Paste a query. See what each part does, in the order it runs.' : 'A free SQL query visualizer. It runs in your browser.',
       waiting: running ? '' : !s.ready ? 'Starting the SQL engine…' : 'Press “Explain query” to see the steps.', hasModel: running, hasSteps: tl.length > 0,
       dsOpts: dsChips, dsNow: s.ds, pickDs: e => { const d = dsChips.find(x => x.id === e.target.value); if (d) d.pick(); },
-      optsOpen: s.menu === 'opts', deepOpen: s.menu === 'deep', menuCls: s.menuDown ? 'down' : '', toggleOpts: () => this.openMenu('opts'), toggleDeep: () => this.openMenu('deep'), copyLink: () => this.copyLink(),
+      optsOpen: s.menu === 'opts', deepOpen: s.menu === 'deep', menuCls: s.menuDown ? 'down' : '', menuRight: -(s.menuShift || 0) + 'px', toggleOpts: () => this.openMenu('opts'), toggleDeep: () => this.openMenu('deep'), copyLink: () => this.copyLink(), copyQuery: () => this.copyQuery(),
       toggleStruct: () => { const mode = s.mode === 'run' ? 'structure' : 'run'; this.setState({ mode }); this.run({ mode }); },
       err, missing: this.missing, structNote: running && m.structural && tl.length ? (this.missing ? 'Your tables are not loaded here, so this shows the steps without rows.' : 'Steps only: no rows are read.') : '',
       tools, deep: running && !!tool, deepTitle: tool ? tool[1] : '', deepDesc: tool ? tool[2] : '', closeDeep: () => { this.setState({ tab: '' }); const b = document.querySelector('.pg-Main [data-menu="deep"]'); if (b) b.focus(); }, hasFlaws: bad > 0,
@@ -1046,7 +1068,7 @@ class Component extends DCLogic {
       autoReset: s.autoReset,
       quiz: s.quiz, quizC: s.quizC, quizT: s.quizT,
       banner, flawCount: findings.length, structBanner: running && !!m.structural,
-      whatIfOn: running && s.whatIf.length > 0, whatIfList: s.whatIf.join(', '), whatIfDelta: cnow != null && this.baseCount != null ? 'Result: ' + cnow + ' row(s), compared with ' + this.baseCount + ' with every clause on.' : '',
+      whatIfOn: running && s.whatIf.length > 0, whatIfList: s.whatIf.join(', '), whatIfDelta: cnow != null && this.baseCount != null ? 'Result: ' + cnow + ' row' + (cnow === 1 ? '' : 's') + ', compared with ' + this.baseCount + ' with every clause on.' : '',
       orderBar, writtenOrder: Component.WRITTEN.filter(k => usedKeys.indexOf(k) >= 0).join(' → ') || '—', runOrder: usedKeys.join(' → ') || '—',
       stepList, stepNo: tl.length ? s.step + 1 : 0, stepCount: tl.length, playLabel: s.playing ? 'Pause' : 'Play',
       st, panes, noPanes, showPanes: !quizOpen, quizOpen, quizChoices, quizResult, quizCls,
@@ -1093,7 +1115,7 @@ class Component extends DCLogic {
       },
       speedLabel: (s.speed || 1) + '×',
       cycleSpeed: () => { const nx = { 0.5: 1, 1: 2, 2: 0.5 }[s.speed || 1]; const was = s.playing; this.stopPlay(); this.setState({ speed: nx }, () => { if (was) this.renderVals().togglePlay(); }); },
-      toggleAll: () => this.setState({ showAll: !s.showAll }),
+      toggleAll: () => this.setState({ showAll: !s.showAll }), toggleCols: () => this.setState({ allCols: !s.allCols }),
       zoomIn: () => this.setState({ zoom: Math.min(1.6, +(s.zoom + 0.1).toFixed(2)) }), zoomOut: () => this.setState({ zoom: Math.max(0.4, +(s.zoom - 0.1).toFixed(2)) }),
       zoomFit: () => { const p = this.planLayout(); this.setState({ zoom: Math.max(0.4, Math.min(1.2, +Math.min(1150 / p.W, 450 / p.H).toFixed(2))) }); },
       exportPng: () => {

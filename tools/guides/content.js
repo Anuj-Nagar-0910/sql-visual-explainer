@@ -1,5 +1,7 @@
 /* Content for the beginner guides. Inline markup: {{code}}  **bold**  [text](url)
- * Block types: h2 h3 p ul ol note warn tip table tables sql code faq ad  (see tools/build-guides.js)
+ * Block types: h2 h3 p ul ol note warn tip table tables sql code reads faq ad  (see tools/build-guides.js)
+ * A sql block can carry pick: { table, cols, where }, which draws the table with the kept columns and rows marked.
+ * A reads block draws which rows a full table scan or an index search has to read.
  * Every {t:'sql'} block is executed on SQLite while building, so the result tables are the true output. */
 'use strict';
 
@@ -147,6 +149,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 1 */
 {
   slug: 'what-is-sql',
+  updated: '2026-12-29',
   short: 'What is SQL?',
   title: 'What Is SQL? A Beginner\'s Guide · SQL Visual Studio',
   h1: 'What is SQL? A plain-English guide for beginners',
@@ -176,15 +179,16 @@ const GUIDES = [
 
     { t: 'h2', x: 'Your first query' },
     { t: 'p', x: 'A query is a question. This one asks for two columns from the {{customers}} table:' },
-    { t: 'sql', sql: 'SELECT name, city\nFROM customers;', expectRows: 5 },
-    { t: 'p', x: 'Read it like a sentence: **select** these columns **from** that table. {{SELECT}} lists the columns you want back. {{FROM}} names the table to read. The semicolon marks the end of the statement.' },
+    { t: 'sql', sql: 'SELECT name, city\nFROM customers;', expectRows: 5, pick: { table: 'customers', cols: ['name', 'city'] } },
+    { t: 'p', x: 'Read it like a sentence: **select** these columns **from** that table. {{FROM}} names the table to read. {{SELECT}} lists the columns you want back, so {{customer_id}} and {{email}} are left out of the result. They are still in the table; you just did not ask for them. The semicolon marks the end of the statement.' },
     { t: 'p', x: 'To get every column, use a star:' },
     { t: 'sql', sql: 'SELECT *\nFROM customers;', expectRows: 5 },
     { t: 'p', x: '{{SELECT *}} is handy for looking around. When you write queries other people will rely on, name the columns you need instead. It is clearer and it keeps the result small.' },
 
     { t: 'h2', x: 'Filtering and sorting in one step' },
     { t: 'p', x: 'Add {{WHERE}} to keep only the rows that match a condition, and {{ORDER BY}} to sort what is left:' },
-    { t: 'sql', sql: "SELECT name, email\nFROM customers\nWHERE city = 'Delhi'\nORDER BY name;", expectRows: 2 },
+    { t: 'sql', sql: "SELECT name, email\nFROM customers\nWHERE city = 'Delhi'\nORDER BY name;", expectRows: 2, pick: { table: 'customers', cols: ['name', 'email'], where: "city = 'Delhi'" } },
+    { t: 'p', x: 'Two people are in Delhi, so two rows stay. Eli has no city recorded, so the answer for Eli is "unknown", and only rows that are definitely true are kept. Notice that {{city}} was used to choose the rows but is not in the result, because it is not listed after {{SELECT}}.' },
     { t: 'p', x: 'Text values go in **single quotes**, so Delhi is written {{\'Delhi\'}}. Column and table names do not take quotes. The next guide, [SQL SELECT and WHERE explained](/guides/sql-select-where), goes through filtering in detail.' },
     { t: 'ad', x: 'mid-article' },
 
@@ -212,6 +216,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 2 */
 {
   slug: 'sql-select-where',
+  updated: '2026-12-29',
   short: 'SELECT and WHERE',
   title: 'SQL SELECT and WHERE Explained · SQL Visual Studio',
   h1: 'SQL SELECT and WHERE explained with examples',
@@ -226,7 +231,8 @@ const GUIDES = [
 
     { t: 'h2', x: 'SELECT: choosing columns' },
     { t: 'p', x: 'List the columns after {{SELECT}}, separated by commas. The result has only those columns, in the order you wrote them.' },
-    { t: 'sql', sql: 'SELECT order_id, status, amount\nFROM orders;', expectRows: 7 },
+    { t: 'sql', sql: 'SELECT order_id, status, amount\nFROM orders;', expectRows: 7, pick: { table: 'orders', cols: ['order_id', 'status', 'amount'] } },
+    { t: 'p', x: 'The table has five columns and you asked for three, so {{customer_id}} and {{order_date}} are not in the result. All seven rows are still there: {{SELECT}} on its own never removes rows.' },
     { t: 'p', x: 'You can rename a column in the result with {{AS}}. This is called an **alias**, and it changes only the heading, not the table:' },
     { t: 'sql', sql: 'SELECT order_id, amount AS order_total\nFROM orders;', expectRows: 7 },
     { t: 'p', x: 'You can also calculate new columns. Here each amount is shown with a 10% discount:' },
@@ -235,7 +241,8 @@ const GUIDES = [
 
     { t: 'h2', x: 'WHERE: choosing rows' },
     { t: 'p', x: '{{WHERE}} is followed by a condition. The database keeps only the rows for which the condition is true.' },
-    { t: 'sql', sql: 'SELECT order_id, amount\nFROM orders\nWHERE amount > 90;', expectRows: 3 },
+    { t: 'sql', sql: 'SELECT order_id, amount\nFROM orders\nWHERE amount > 90;', expectRows: 3, pick: { table: 'orders', cols: ['order_id', 'amount'], where: 'amount > 90' } },
+    { t: 'p', x: 'The database tests every row. Three are above 90. Order 107 has no amount, so "is it above 90?" has no answer. That counts as unknown, not true, and the row is dropped with the others.' },
     { t: 'p', x: 'The comparison operators are {{=}}, {{<>}} (not equal, also written {{!=}} in most databases), {{<}}, {{<=}}, {{>}} and {{>=}}. Note that SQL uses a single {{=}} for "equals", not two.' },
     { t: 'p', x: 'Text and dates are compared the same way. Text goes in single quotes:' },
     { t: 'sql', sql: "SELECT order_id, status\nFROM orders\nWHERE status = 'paid';", expectRows: 4 },
@@ -243,25 +250,31 @@ const GUIDES = [
     { t: 'h2', x: 'Combining conditions with AND, OR and NOT' },
     { t: 'p', x: '{{AND}} requires both conditions. {{OR}} requires at least one. {{NOT}} reverses a condition.' },
     { t: 'sql', sql: "SELECT order_id, status, amount\nFROM orders\nWHERE status = 'paid' AND amount >= 100;", expectRows: 2 },
+    { t: 'p', x: 'Four orders are paid, but only 101 (120) and 104 (200) are also 100 or more.' },
     { t: 'warn', title: 'AND binds tighter than OR', x: ['When you mix {{AND}} and {{OR}}, SQL works out the {{AND}} parts first, like multiplication before addition. Always add brackets so the meaning is obvious. These two queries differ only by brackets, and they return different rows:'] },
     { t: 'sql', cap: 'Without brackets: pending, OR (refunded AND over 50)', sql: "SELECT order_id, status, amount\nFROM orders\nWHERE status = 'pending'\n   OR status = 'refunded' AND amount > 50;", expectRows: 2 },
     { t: 'sql', cap: 'With brackets: (pending OR refunded) AND over 50', sql: "SELECT order_id, status, amount\nFROM orders\nWHERE (status = 'pending' OR status = 'refunded')\n  AND amount > 50;", expectRows: 1 },
+    { t: 'p', x: 'In the first query, every pending order is kept whatever its amount, so 107 gets in with no amount at all. The "over 50" test applies only to refunded orders, and order 103 (45.5) fails it. In the second query, the "over 50" test applies to both, so 107 (no amount) and 103 (45.5) are dropped and only 105 is left.' },
 
     { t: 'h2', x: 'IN, BETWEEN and LIKE' },
     { t: 'p', x: 'Three shortcuts make filters shorter and easier to read.' },
     { t: 'h3', x: 'IN: match any value from a list' },
     { t: 'sql', sql: "SELECT order_id, status\nFROM orders\nWHERE status IN ('paid', 'refunded');", expectRows: 5 },
+    { t: 'p', x: 'This is a shorter way to write {{status = \'paid\' OR status = \'refunded\'}}. The two pending orders are left out.' },
     { t: 'h3', x: 'BETWEEN: a range, including both ends' },
     { t: 'sql', sql: "SELECT order_id, order_date\nFROM orders\nWHERE order_date BETWEEN '2026-02-01' AND '2026-02-28';", expectRows: 2 },
+    { t: 'p', x: 'Two orders fall in February. An order on 1 February or on 28 February would be kept too, because both ends count.' },
     { t: 'p', x: 'Dates written as {{\'YYYY-MM-DD\'}} sort and compare correctly, which is one reason that format is recommended. The [date functions guide](/guides/sql-date-functions) goes further, including a trap with {{BETWEEN}} and times.' },
     { t: 'h3', x: 'LIKE: match a pattern in text' },
     { t: 'p', x: 'In a {{LIKE}} pattern, {{%}} stands for any run of characters (including none) and {{_}} for exactly one character. The [string functions guide](/guides/sql-string-functions) has more ways to search and change text.' },
     { t: 'sql', sql: "SELECT name\nFROM customers\nWHERE name LIKE '%a';", expectRows: 2 },
+    { t: 'p', x: '{{\'%a\'}} means "anything, then an a at the very end". Asha and Dara end in a. Ben, Chen and Eli do not.' },
     { t: 'ad', x: 'mid-article' },
 
     { t: 'h2', x: 'ORDER BY and LIMIT: sorting and cutting the result' },
     { t: 'p', x: 'Without {{ORDER BY}}, the database may return rows in any order, and that order can change. Add {{ORDER BY}} whenever order matters. {{DESC}} means largest first. {{LIMIT}} keeps only the first few rows.' },
     { t: 'sql', sql: 'SELECT order_id, amount\nFROM orders\nORDER BY amount DESC\nLIMIT 3;', expectRows: 3 },
+    { t: 'p', x: 'All seven orders are sorted first: 200, 120, 95, 80, 60, 45.5, then the one with no amount. {{LIMIT 3}} then keeps the first three and drops the other four.' },
     { t: 'note', x: '{{LIMIT}} works in SQLite, PostgreSQL and MySQL. SQL Server writes {{SELECT TOP 3 ...}} and Oracle uses {{FETCH FIRST 3 ROWS ONLY}}.' },
 
     { t: 'h2', x: 'Common mistakes with SELECT and WHERE' },
@@ -285,6 +298,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 3 */
 {
   slug: 'sql-joins',
+  updated: '2026-12-29',
   short: 'SQL JOINs',
   title: 'SQL JOINs Explained: INNER vs LEFT · SQL Visual Studio',
   h1: 'SQL JOINs explained: INNER JOIN and LEFT JOIN with examples',
@@ -324,6 +338,8 @@ const GUIDES = [
     { t: 'h2', x: 'The mistake that quietly turns a LEFT JOIN into an INNER JOIN' },
     { t: 'p', x: 'Suppose you want every customer, with only their **paid** orders. It is tempting to filter in {{WHERE}}:' },
     { t: 'sql', cap: 'Filter in WHERE: customers without a paid order vanish', sql: "SELECT c.name, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON o.customer_id = c.customer_id\nWHERE o.status = 'paid'\nORDER BY c.customer_id, o.order_id;", expectRows: 4 },
+    { t: 'p', x: 'To see why, look at the eight rows the {{LEFT JOIN}} made, before {{WHERE}} ran:' },
+    { t: 'sql', sql: 'SELECT c.name, o.order_id, o.status\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON o.customer_id = c.customer_id\nORDER BY c.customer_id, o.order_id;', expectRows: 8, label: 'Before WHERE: 8 rows' },
     { t: 'p', x: 'Dara and Eli are gone. Their rows had {{NULL}} (or a non-paid status) in {{o.status}}, and {{WHERE}} removes any row where the condition is not true. The {{LEFT JOIN}} did its job and {{WHERE}} then undid it. Move the condition into {{ON}}, where it only controls which orders count as matches:' },
     { t: 'sql', cap: 'Filter in ON: every customer stays', sql: "SELECT c.name, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON o.customer_id = c.customer_id\n AND o.status = 'paid'\nORDER BY c.customer_id, o.order_id;", expectRows: 6 },
     { t: 'tip', x: 'Rule of thumb: for an outer join, conditions about **which rows may match** go in {{ON}}. Conditions about **which final rows to keep** go in {{WHERE}}.' },
@@ -358,6 +374,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 4 */
 {
   slug: 'sql-group-by-having',
+  updated: '2026-12-29',
   short: 'GROUP BY and HAVING',
   title: 'SQL GROUP BY and HAVING Explained · SQL Visual Studio',
   h1: 'SQL GROUP BY, COUNT, SUM and HAVING explained',
@@ -378,7 +395,9 @@ const GUIDES = [
     { t: 'h2', x: 'GROUP BY: one answer per group' },
     { t: 'p', x: 'Add {{GROUP BY}} and the aggregate is calculated separately for each distinct value of the column you name.' },
     { t: 'sql', sql: 'SELECT status,\n       COUNT(*)    AS orders,\n       SUM(amount) AS revenue\nFROM orders\nGROUP BY status\nORDER BY status;', expectRows: 3 },
-    { t: 'p', x: 'The database sorted the seven rows into three piles, one per status, then summarised each pile. Every row in the result stands for a **group**, not an order.' },
+    { t: 'p', x: 'Where do those numbers come from? First the database sorts the seven rows into piles, one per status:' },
+    { t: 'sql', sql: 'SELECT status, order_id, amount\nFROM orders\nORDER BY status, order_id;', expectRows: 7, label: 'The 7 rows, sorted into 3 piles' },
+    { t: 'p', x: 'Then it squashes each pile into one row. The paid pile has 4 rows, and 120 + 80 + 200 + 95 makes 495. The pending pile has 2 rows, but only one has an amount, so its total is 60. The refunded pile is a single row. Every row in the result stands for a **group**, not an order.' },
     { t: 'warn', title: 'The golden rule', x: ['Every column in {{SELECT}} must either be named in {{GROUP BY}} or be inside an aggregate function. Otherwise the database has no way to know which value of that column to show for the group. PostgreSQL, SQL Server and Oracle stop with an error. (PostgreSQL makes one exception: if you group by a table\'s primary key, you may show that table\'s other columns.) SQLite and older MySQL quietly pick an arbitrary row, which is worse because the mistake stays hidden.'] },
 
     { t: 'h2', x: 'Grouping after a join' },
@@ -425,6 +444,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 5 */
 {
   slug: 'sql-null',
+  updated: '2026-12-29',
   short: 'NULL in SQL',
   title: 'SQL NULL Explained: IS NULL and COALESCE · SQL Visual Studio',
   h1: 'NULL in SQL: IS NULL, COALESCE and the traps to avoid',
@@ -444,13 +464,13 @@ const GUIDES = [
     { t: 'p', x: 'Because {{NULL}} means unknown, comparing anything to it gives an unknown answer, not true or false. Even comparing {{NULL}} to {{NULL}} is unknown: two unknowns might or might not be the same thing.' },
     { t: 'sql', sql: 'SELECT NULL = NULL AS equals_null,\n       NULL IS NULL AS is_null,\n       1 + NULL     AS arithmetic,\n       5 > NULL     AS comparison;', expectRows: 1 },
     { t: 'p', x: '{{WHERE}} keeps a row only if its condition is **true**. "Unknown" is not true, so the row is dropped. That is why this finds nobody:' },
-    { t: 'sql', cap: 'Wrong: matches nothing', sql: 'SELECT name\nFROM customers\nWHERE email = NULL;', expectRows: 0 },
+    { t: 'sql', cap: 'Wrong: matches nothing', sql: 'SELECT name\nFROM customers\nWHERE email = NULL;', expectRows: 0, pick: { table: 'customers', cols: ['name'], where: 'email = NULL' } },
     { t: 'p', x: 'The fix is the special test {{IS NULL}}, or {{IS NOT NULL}} for the opposite:' },
     { t: 'sql', cap: 'Right', sql: 'SELECT name\nFROM customers\nWHERE email IS NULL;', expectRows: 2 },
 
     { t: 'h2', x: 'The silent trap: not-equal drops NULL rows too' },
     { t: 'p', x: 'This one catches experienced people. Who is **not** in Delhi?' },
-    { t: 'sql', sql: "SELECT name, city\nFROM customers\nWHERE city <> 'Delhi';", expectRows: 2 },
+    { t: 'sql', sql: "SELECT name, city\nFROM customers\nWHERE city <> 'Delhi';", expectRows: 2, pick: { table: 'customers', cols: ['name', 'city'], where: "city <> 'Delhi'" } },
     { t: 'p', x: 'Eli is missing. Eli\'s city is unknown, so {{city <> \'Delhi\'}} is unknown, and the row is dropped. If you want people whose city is anything other than Delhi, **including** people with no city, say so explicitly:' },
     { t: 'sql', sql: "SELECT name, city\nFROM customers\nWHERE city <> 'Delhi'\n   OR city IS NULL;", expectRows: 3 },
     { t: 'ad', x: 'mid-article' },
@@ -499,6 +519,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 6 */
 {
   slug: 'sql-order-of-execution',
+  updated: '2026-12-29',
   short: 'Order of execution',
   title: 'SQL Order of Execution Explained · SQL Visual Studio',
   h1: 'SQL order of execution: how a query really runs',
@@ -529,7 +550,7 @@ const GUIDES = [
     { t: 'sql', sql: "SELECT c.name,\n       COUNT(*)      AS paid_orders,\n       SUM(o.amount) AS total\nFROM customers AS c\nJOIN orders AS o\n  ON o.customer_id = c.customer_id\nWHERE o.status = 'paid'\nGROUP BY c.name\nHAVING SUM(o.amount) > 100\nORDER BY total DESC, c.name\nLIMIT 1;", expectRows: 1 },
     { t: 'p', x: 'Now let us pause after each step and look at what the database is holding.' },
     { t: 'h3', x: 'Step 1: FROM and JOIN' },
-    { t: 'p', x: 'Customers and orders are matched up. Seven orders, each paired with its customer (Eli has no orders and an inner join leaves Eli out):' },
+    { t: 'p', x: 'Customers and orders are matched up. Seven orders, each paired with its customer (Eli has no orders and an inner join leaves Eli out). {{SELECT}} has not run yet, so each row still holds all nine columns of the two tables. To keep it readable, we show only the four that this query uses:' },
     { t: 'sql', sql: 'SELECT c.name, o.order_id, o.status, o.amount\nFROM customers AS c\nJOIN orders AS o\n  ON o.customer_id = c.customer_id\nORDER BY o.order_id;', expectRows: 7 },
     { t: 'h3', x: 'Step 2: WHERE' },
     { t: 'p', x: 'Only paid orders survive. The pending and refunded ones are gone before grouping even starts:' },
@@ -540,9 +561,33 @@ const GUIDES = [
     { t: 'h3', x: 'Step 4: HAVING' },
     { t: 'p', x: 'Ben\'s group totals 95, which is not above 100, so the whole group is discarded. Asha and Chen both total 200:' },
     { t: 'sql', sql: "SELECT c.name, COUNT(*) AS paid_orders, SUM(o.amount) AS total\nFROM customers AS c\nJOIN orders AS o\n  ON o.customer_id = c.customer_id\nWHERE o.status = 'paid'\nGROUP BY c.name\nHAVING SUM(o.amount) > 100\nORDER BY c.name;", expectRows: 2 },
-    { t: 'h3', x: 'Steps 5 to 8: SELECT, ORDER BY and LIMIT' },
-    { t: 'p', x: 'The output columns are produced and the aliases {{paid_orders}} and {{total}} now exist. The result is sorted by {{total}} descending, with the name as a tie-breaker because Asha and Chen both have 200. Then {{LIMIT 1}} keeps only the first row. That is the final answer shown at the top: Asha.' },
-    { t: 'ad', x: 'mid-article' },
+    { t: 'h3', x: 'Step 5: SELECT' },
+    { t: 'p', x: 'Now the output columns are picked: the name, the count and the total. Everything else, such as the order dates and the status, is left behind. The names {{paid_orders}} and {{total}} exist from this moment on, not before. (Our queries for steps 3 and 4 had to include a {{SELECT}} to show you anything, so the table looks the same as the one above.) Step 6, {{DISTINCT}}, is not used here.' },
+    { t: 'h3', x: 'Step 7: ORDER BY' },
+    { t: 'p', x: 'The two rows are sorted by {{total}}, largest first. Asha and Chen both have 200, so the second sort column, the name, decides:' },
+    { t: 'sql', sql: `SELECT c.name,
+       COUNT(*)      AS paid_orders,
+       SUM(o.amount) AS total
+FROM customers AS c
+JOIN orders AS o
+  ON o.customer_id = c.customer_id
+WHERE o.status = 'paid'
+GROUP BY c.name
+HAVING SUM(o.amount) > 100
+ORDER BY total DESC, c.name;`, expectRows: 2 },
+    { t: 'h3', x: 'Step 8: LIMIT' },
+    { t: 'p', x: '{{LIMIT 1}} keeps the first row and drops Chen\'s. That is the final answer:' },
+    { t: 'sql', sql: `SELECT c.name,
+       COUNT(*)      AS paid_orders,
+       SUM(o.amount) AS total
+FROM customers AS c
+JOIN orders AS o
+  ON o.customer_id = c.customer_id
+WHERE o.status = 'paid'
+GROUP BY c.name
+HAVING SUM(o.amount) > 100
+ORDER BY total DESC, c.name
+LIMIT 1;`, expectRows: 1 },
 
     { t: 'h2', x: 'What the order explains' },
     { t: 'h3', x: 'Why you cannot use a SELECT alias in WHERE' },
@@ -570,6 +615,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 7 */
 {
   slug: 'sql-window-functions',
+  updated: '2026-12-29',
   short: 'Window functions',
   title: 'SQL Window Functions for Beginners · SQL Visual Studio',
   h1: 'SQL window functions explained: totals, ranks and running sums',
@@ -635,7 +681,7 @@ const GUIDES = [
 
     { t: 'h2', x: 'Top 1 per group: number the rows first, then filter' },
     { t: 'p', x: 'A very common task is to find each customer\'s biggest order. The natural first try is to filter on the window function in {{WHERE}}:' },
-    { t: 'code', cap: 'Fails: a window function is not allowed in WHERE', x: 'SELECT customer_id, order_id, amount\nFROM orders\nWHERE ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) = 1;' },
+    { t: 'sql', cap: 'Fails: a window function is not allowed in WHERE', sql: 'SELECT customer_id, order_id, amount\nFROM orders\nWHERE ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) = 1;', expectError: 'misuse of window function' },
     { t: 'p', x: 'It fails because {{WHERE}} runs before window functions are worked out. [The order SQL runs your query](/guides/sql-order-of-execution) shows why. The fix is to number the rows first, inside a {{WITH}} block (a common table expression, or CTE), and filter in the outer query:' },
     { t: 'sql', sql: 'WITH numbered AS (\n  SELECT customer_id, order_id, amount,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS row_num\n  FROM orders\n)\nSELECT customer_id, order_id, amount\nFROM numbered\nWHERE row_num = 1\nORDER BY customer_id;', expectRows: 4 },
     { t: 'p', x: 'For the top three per customer, change {{row_num = 1}} to {{row_num <= 3}}. Use {{RANK}} instead of {{ROW_NUMBER}} if two tied orders should both count as the top one. The [CTE guide](/guides/sql-cte-with) explains {{WITH}} properly, and the [top N per group guide](/guides/sql-top-n-per-group) covers ties, NULLs and three other ways to write this query.' },
@@ -674,6 +720,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 8 */
 {
   slug: 'sql-cte-with',
+  updated: '2026-12-29',
   short: 'CTEs (WITH)',
   title: 'SQL CTEs Explained: How to Use WITH · SQL Visual Studio',
   h1: 'SQL CTEs explained: write readable queries with WITH',
@@ -686,7 +733,12 @@ const GUIDES = [
     { t: 'h2', x: 'What a CTE is' },
     { t: 'p', x: 'A CTE is a **named, temporary result** that you define at the top of a query with the word {{WITH}}. The rest of the query can then use that name as if it were a table. Here the name is {{paid}}, and it holds the total of each customer\'s paid orders:' },
     { t: 'sql', sql: "WITH paid AS (\n  SELECT customer_id, SUM(amount) AS total\n  FROM orders\n  WHERE status = 'paid'\n  GROUP BY customer_id\n)\nSELECT c.name, p.total\nFROM customers AS c\nJOIN paid AS p ON p.customer_id = c.customer_id\nORDER BY p.total DESC, c.name;", expectRows: 3 },
-    { t: 'p', x: 'Read it in two parts. The query in brackets after {{WITH paid AS}} is an ordinary query. It runs, and its result gets the name {{paid}}. The main query underneath joins {{customers}} to {{paid}} exactly as it would join a real table. Ben shows 95, because Ben\'s refunded order of 45.5 is not paid and the CTE filtered it out.' },
+    { t: 'p', x: 'Read it in two parts. The query in brackets after {{WITH paid AS}} is an ordinary query. Run it on its own and you see exactly what {{paid}} holds:' },
+    { t: 'sql', sql: `SELECT customer_id, SUM(amount) AS total
+FROM orders
+WHERE status = 'paid'
+GROUP BY customer_id;`, expectRows: 3, label: 'What paid holds: 3 rows' },
+    { t: 'p', x: 'That result gets the name {{paid}}. The main query underneath joins {{customers}} to {{paid}} exactly as it would join a real table. Ben shows 95, because Ben\'s refunded order of 45.5 is not paid and the CTE filtered it out.' },
     { t: 'note', x: 'A CTE exists only while this one statement runs. Nothing is saved in the database, and the next query you run cannot see {{paid}}.' },
 
     { t: 'h2', x: 'Why bother? The same query without a CTE' },
@@ -699,7 +751,13 @@ const GUIDES = [
     { t: 'h2', x: 'Several CTEs in a row' },
     { t: 'p', x: 'You can define more than one CTE. Write {{WITH}} once and separate the CTEs with commas. Each one can use the ones above it, so a long question becomes a short list of steps. This query has three: total paid revenue per month, put the month before beside each month, then work out the change.' },
     { t: 'sql', sql: "WITH monthly AS (\n  SELECT strftime('%Y-%m', order_date) AS month,\n         SUM(amount) AS revenue\n  FROM orders\n  WHERE status = 'paid'\n  GROUP BY month\n),\ncompared AS (\n  SELECT month, revenue,\n         LAG(revenue) OVER (ORDER BY month) AS previous\n  FROM monthly\n)\nSELECT month, revenue, previous,\n       revenue - previous AS change\nFROM compared\nORDER BY month;", expectRows: 3 },
-    { t: 'p', x: 'Read each step on its own. {{monthly}} groups the paid orders by month ({{strftime}} is explained in the [date functions guide](/guides/sql-date-functions)). {{compared}} uses {{LAG}} from the [window functions guide](/guides/sql-window-functions) to fetch the month before. The final {{SELECT}} only has to subtract. March was the best month, 215 up on February.' },
+    { t: 'p', x: 'Read each step on its own. {{monthly}} groups the paid orders by month ({{strftime}} is explained in the [date functions guide](/guides/sql-date-functions)):' },
+    { t: 'sql', sql: `SELECT strftime('%Y-%m', order_date) AS month,
+       SUM(amount) AS revenue
+FROM orders
+WHERE status = 'paid'
+GROUP BY month;`, expectRows: 3, label: 'What monthly holds: 3 rows' },
+    { t: 'p', x: ' {{compared}} uses {{LAG}} from the [window functions guide](/guides/sql-window-functions) to fetch the month before. The final {{SELECT}} only has to subtract. March was the best month, 215 up on February.' },
     { t: 'tip', title: 'Debug one step at a time', x: 'When a long query gives a strange answer, change the final line to {{SELECT * FROM monthly}}, or whichever step you doubt, and look at what that step really produces. Named steps make this easy. Nested brackets make it painful.' },
 
     { t: 'h2', x: 'CTE, subquery or view?' },
@@ -773,6 +831,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 9 */
 {
   slug: 'sql-subqueries',
+  updated: '2026-12-29',
   short: 'Subqueries',
   title: 'SQL Subqueries Explained: IN, EXISTS · SQL Visual Studio',
   h1: 'SQL subqueries explained: IN, EXISTS and correlated queries',
@@ -803,7 +862,9 @@ const GUIDES = [
     { t: 'h2', x: 'IN with a subquery: match any value in a list' },
     { t: 'p', x: 'Which customers have placed at least one paid order? The subquery builds a list of customer ids, and {{IN}} checks each customer against it:' },
     { t: 'sql', sql: "SELECT name\nFROM customers\nWHERE customer_id IN (\n  SELECT customer_id FROM orders WHERE status = 'paid'\n)\nORDER BY name;", expectRows: 3 },
-    { t: 'p', x: 'Run the inner query on its own and you get four ids, with Asha\'s id (1) twice, because Asha has two paid orders. That does not matter. {{IN}} only asks "is this id somewhere in the list?", so each customer appears once. A join would have listed Asha twice.' },
+    { t: 'p', x: 'Run the inner query on its own to see the list:' },
+    { t: 'sql', sql: `SELECT customer_id FROM orders WHERE status = 'paid';`, expectRows: 4, label: 'The list that IN checks against: 4 rows' },
+    { t: 'p', x: 'Asha\'s id (1) is there twice, because Asha has two paid orders. That does not matter. {{IN}} only asks "is this id somewhere in the list?", so each customer appears once. A join would have listed Asha twice.' },
 
     { t: 'h2', x: 'EXISTS and NOT EXISTS: is there at least one?' },
     { t: 'p', x: '{{EXISTS}} asks a yes-or-no question: does this subquery return at least one row? It does not care what the rows contain, which is why people write {{SELECT 1}} inside it. Its most common use is finding things with no match. Which customers have never ordered?' },
@@ -817,6 +878,10 @@ const GUIDES = [
     { t: 'h2', x: 'Correlated subqueries: a fresh answer for every row' },
     { t: 'p', x: 'A subquery that refers to the outer query, like the {{NOT EXISTS}} one above, is called **correlated**. It can return a value too. Which orders were bigger than **that customer\'s own** average?' },
     { t: 'sql', sql: 'SELECT order_id, customer_id, amount\nFROM orders AS o\nWHERE amount > (\n  SELECT AVG(amount) FROM orders\n  WHERE customer_id = o.customer_id\n)\nORDER BY order_id;', expectRows: 2 },
+    { t: 'p', x: 'Here is each customer\'s own average, which is what the inner query works out:' },
+    { t: 'sql', sql: `SELECT customer_id, AVG(amount) AS own_average
+FROM orders
+GROUP BY customer_id;`, expectRows: 4 },
     { t: 'p', x: 'Read it from the outside in. For order 101, {{o.customer_id}} is 1, so the inner query works out Asha\'s average: 100. The order is 120, which is above it, so order 101 is kept. For order 106 the inner query uses Ben\'s orders instead, whose average is 70.25. Chen and Dara have one order each, and a single order can never be above its own average.' },
     { t: 'note', x: 'In principle a correlated subquery runs once for every outer row. In practice, databases are good at rewriting it into something faster, so do not avoid it for speed alone. Write the clearest query first.' },
     { t: 'ad', x: 'mid-article' },
@@ -824,7 +889,11 @@ const GUIDES = [
     { t: 'h2', x: 'A subquery in FROM: the derived table' },
     { t: 'p', x: 'A subquery that returns a whole table can sit in {{FROM}}, and the outer query treats it like any other table. This is handy for "summarise, then summarise again". On average, how many orders does each ordering customer have?' },
     { t: 'sql', sql: 'SELECT ROUND(AVG(order_count), 2) AS avg_orders_per_customer\nFROM (\n  SELECT customer_id, COUNT(*) AS order_count\n  FROM orders\n  GROUP BY customer_id\n) AS per_customer;', expectRows: 1 },
-    { t: 'p', x: 'The inner query makes one row per customer with a count. The outer query averages those counts: 7 orders shared by 4 customers is 1.75. The name after the closing bracket, {{AS per_customer}}, is the derived table\'s alias.' },
+    { t: 'p', x: 'The inner query makes one row per customer with a count:' },
+    { t: 'sql', sql: `SELECT customer_id, COUNT(*) AS order_count
+FROM orders
+GROUP BY customer_id;`, expectRows: 4, label: 'What per_customer holds: 4 rows' },
+    { t: 'p', x: 'The outer query averages those counts: 7 orders shared by 4 customers is 1.75. The name after the closing bracket, {{AS per_customer}}, is the derived table\'s alias.' },
     { t: 'warn', title: 'Always give it a name', x: 'The SQL standard requires an alias for a subquery in {{FROM}}, and MySQL and SQL Server stop with an error without one. SQLite, and PostgreSQL from version 16, let you leave it out. Writing it costs nothing and keeps your query working everywhere.' },
     { t: 'p', x: 'Once a derived table grows, or you need the same one twice, a [CTE](/guides/sql-cte-with) usually reads better. It is the same idea, with the name moved to the top.' },
 
@@ -1069,6 +1138,7 @@ const GUIDES = [
 /* ------------------------------------------------------------------ 12 */
 {
   slug: 'sql-case-when',
+  updated: '2026-12-29',
   short: 'CASE expressions',
   title: 'SQL CASE WHEN Explained with Examples · SQL Visual Studio',
   h1: 'SQL CASE WHEN explained: if / else logic inside a query',
@@ -1116,7 +1186,13 @@ const GUIDES = [
     { t: 'h2', x: 'Counting with CASE inside SUM' },
     { t: 'p', x: 'This is the trick that makes {{CASE}} a favourite. Put it inside an aggregate and you can count or add up only some of the rows, several different ways at once:' },
     { t: 'sql', sql: "SELECT COUNT(*) AS all_orders,\n       SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END)          AS paid_orders,\n       SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END)     AS paid_revenue,\n       SUM(CASE WHEN status = 'refunded' THEN amount ELSE 0 END) AS refunded\nFROM orders;", expectRows: 1 },
-    { t: 'p', x: 'For each row, the {{CASE}} gives 1 or 0 (or the amount or 0), and {{SUM}} adds them up. Add {{GROUP BY}} and you get a small report with one row per customer:' },
+    { t: 'p', x: 'For each row, the {{CASE}} gives 1 or 0 (or the amount or 0), and {{SUM}} adds them up. Without the {{SUM}} you can see the values it adds:' },
+    { t: 'sql', sql: `SELECT order_id, status, amount,
+       CASE WHEN status = 'paid' THEN 1 ELSE 0 END      AS paid_flag,
+       CASE WHEN status = 'paid' THEN amount ELSE 0 END AS paid_amount
+FROM orders
+ORDER BY order_id;`, expectRows: 7 },
+    { t: 'p', x: 'Add up {{paid_flag}} and you get 4. Add up {{paid_amount}} and you get 495. Add {{GROUP BY}} and you get a small report with one row per customer:' },
     { t: 'sql', sql: "SELECT c.name,\n       COUNT(o.order_id) AS orders,\n       SUM(CASE WHEN o.status = 'paid'    THEN 1 ELSE 0 END) AS paid,\n       SUM(CASE WHEN o.status = 'pending' THEN 1 ELSE 0 END) AS pending\nFROM customers AS c\nLEFT JOIN orders AS o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.name\nORDER BY c.customer_id;", expectRows: 5 },
     { t: 'p', x: 'The statuses used to be values in rows. Now each one has its own column. This is often called a **pivot**. Eli has no orders at all, and the {{LEFT JOIN}} keeps Eli in the report with zeros. See [GROUP BY and HAVING](/guides/sql-group-by-having) for more on grouping.' },
     { t: 'note', x: "SQLite and PostgreSQL also accept {{COUNT(*) FILTER (WHERE status = 'paid')}}, which says the same thing more directly. The {{CASE}} version works in every database." },
@@ -2117,6 +2193,7 @@ WHERE order_id IN (101, 103);`, expectRows: 2 },
 },
 {
   slug: 'sql-indexes-explain',
+  updated: '2026-12-29',
   short: 'Indexes and EXPLAIN',
   title: 'SQL Indexes and EXPLAIN QUERY PLAN · SQL Visual Studio',
   h1: 'Why is my query slow? Indexes and EXPLAIN QUERY PLAN',
@@ -2126,27 +2203,62 @@ WHERE order_id IN (101, 103);`, expectRows: 2 },
   related: ['sql-order-of-execution', 'sql-primary-foreign-keys', 'sql-joins'],
   cta: { h: 'See the plan for any query', p: 'In SQL Visual Studio, **Visualize** shows the query plan for the query you run, next to a step-by-step replay and performance checks. Try the examples on this page and watch SCAN turn into SEARCH.', href: '/#/visualize', label: 'Open Visualize', href2: '/#/learn', label2: 'Open Learn' },
   blocks: [
-    { t: 'h2', x: 'Asking the database how it will run a query' },
-    { t: 'p', x: 'Put {{EXPLAIN QUERY PLAN}} in front of any SELECT. SQLite does not run the query. Instead it describes how it would run it:' },
-    { t: 'sql', sql: `EXPLAIN QUERY PLAN
-SELECT * FROM orders WHERE customer_id = 2;`, expectRows: 1, label: 'The plan: 1 step' },
-    { t: 'p', x: 'Only the last column, {{detail}}, matters for us. The first three are numbers SQLite uses to arrange the steps. Here the plan is a single step: {{SCAN orders}}.' },
-    { t: 'p', x: '**SCAN** means a full table scan: SQLite reads every row of {{orders}} and checks each one for {{customer_id = 2}}. With seven orders, that costs nothing. With seven million, it is the slow query.' },
+    { t: 'h2', x: 'The question: which orders are Ben\'s?' },
+    { t: 'p', x: 'Ben is customer 2, so this is a plain filter:' },
+    { t: 'sql', sql: 'SELECT *\nFROM orders\nWHERE customer_id = 2;', expectRows: 2 },
+    { t: 'p', x: 'Two rows come back. But how did the database find them among all the others? There are two ways, and the difference between them is what this guide is about.' },
 
-    { t: 'h2', x: 'Adding an index' },
-    { t: 'p', x: 'An index is a sorted copy of one or more columns, with a pointer from each value back to its row. Because it is sorted, the database can jump straight to the value it wants, just as you would in a dictionary. Create one with {{CREATE INDEX}}, giving it a name, the table and the column:' },
+    { t: 'h2', x: 'Full table scan: read every row' },
+    { t: 'p', x: 'The {{orders}} table is stored in order of {{order_id}}, not by customer. So Ben\'s orders could be anywhere. The database starts at the first row, checks its {{customer_id}}, moves to the next row, and carries on to the very last one. Even after it has found two, it cannot stop, because there might be a third further down. This is a **full table scan**.' },
+    { t: 'reads', cap: 'Full table scan for customer 2', table: 'orders', where: 'customer_id = 2', show: ['order_id', 'customer_id', 'amount'] },
+    { t: 'p', x: 'Seven rows were read to return two. On a table this small, that takes no time. With seven million orders, the database would read all seven million to return the same two rows. That is the slow query.' },
+
+    { t: 'h2', x: 'Index search: jump to the matching rows' },
+    { t: 'p', x: 'An **index** is a second, smaller list that the database keeps beside the table. It holds one column (or a few), **sorted**, and each entry points to the row it came from. You create one with {{CREATE INDEX}}, giving it a name, the table and the column:' },
+    { t: 'code', x: 'CREATE INDEX idx_orders_customer ON orders (customer_id);' },
+    { t: 'p', x: 'Now the same question is answered in two short steps. First look in the index, then open only the rows it points to:' },
+    { t: 'reads', cap: 'Index search for customer 2', table: 'orders', where: 'customer_id = 2', index: ['customer_id'], show: ['order_id', 'customer_id', 'amount'] },
+    { t: 'ol', x: [
+      'The index is sorted, so all the 2s sit together. The database jumps to the first 2.',
+      'It reads the entries for customer 2, which point to orders 103 and 106. When the number changes to 3, it stops. There cannot be another 2 further down.',
+      'It opens those two rows in the table. The other five are never read.'
+    ] },
+    { t: 'h3', x: 'How can it jump?' },
+    { t: 'p', x: 'Think of finding a word in a paper dictionary. You open it near the middle, see that your word comes later, and ignore the whole first half. Then you do the same again with what is left. Each look throws away half of the pages. A sorted list of 100,000 values needs only about 17 looks this way. A real index is a tree that needs even fewer, but the idea is the same. It works only because the list is sorted. In an unsorted list, one look tells you nothing about the other rows.' },
+    { t: 'h3', x: 'The two side by side' },
+    { t: 'table', head: ['', 'Full table scan', 'Index search'], rows: [
+      ['What it reads', 'Every row in the table', 'A few index entries, then only the rows they point to'],
+      ['Rows read in our example', '7 of 7', '2 of 7'],
+      ['When the table grows', 'Takes longer and longer', 'Stays quick, as long as few rows match'],
+      ['What it needs', 'Nothing', 'An index on the column you search'],
+      ['Best when', 'The table is small, or you want most of its rows', 'The table is large and you want a few rows'],
+      ['SQLite calls it', '{{SCAN}}', '{{SEARCH ... USING INDEX}}'],
+      ['Other names you may hear', 'Sequential scan', 'Index lookup, index seek']
+    ] },
+
+    { t: 'h2', x: 'Ask the database which one it will use' },
+    { t: 'p', x: 'You do not have to guess. Put {{EXPLAIN QUERY PLAN}} in front of a SELECT. SQLite does not run the query. It tells you how it would run it. The answer has a few columns, and the only one you need is called {{detail}}. This page shows that column, with its meaning beside it:' },
+    { t: 'sql', sql: `EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 2;`, expectRows: 1, label: 'Without an index' },
     { t: 'sql', pre: `CREATE INDEX idx_orders_customer ON orders (customer_id);`, sql: `EXPLAIN QUERY PLAN
-SELECT * FROM orders WHERE customer_id = 2;`, expectRows: 1, label: 'The plan with an index: 1 step' },
-    { t: 'p', x: 'The plan now says **SEARCH**, which SQLite\'s documentation explains as "only a subset of the table rows are visited". It names the index it used, and {{(customer_id=?)}} shows which column it searched on. The query and its result are exactly the same as before. Only the route to the answer changed.' },
+SELECT * FROM orders WHERE customer_id = 2;`, expectRows: 1, label: 'With an index' },
+    { t: 'p', x: 'Reading the second line piece by piece:' },
+    { t: 'ul', x: [
+      '{{SEARCH orders}} means only some of the rows in {{orders}} are read. {{SCAN}} would mean all of them.',
+      '{{USING INDEX idx_orders_customer}} names the index it used.',
+      '{{(customer_id=?)}} is the condition it looked up in the index. The question mark stands for the value, here 2.'
+    ] },
+    { t: 'p', x: 'The query and its result are exactly the same as before. Only the route to the answer changed.' },
     { t: 'tip', x: 'A common naming habit is {{idx_}} + table + column, as above. The name is only for you; the database picks the index by itself.' },
-    { t: 'h3', x: 'Primary keys are already indexed' },
-    { t: 'p', x: 'You never need to index a primary key. Looking up an order by its id is a SEARCH straight away:' },
+    { t: 'h3', x: 'Primary keys are already quick to search' },
+    { t: 'p', x: 'You never need to index a primary key yourself. The {{orders}} table is stored in {{order_id}} order, so SQLite can jump inside the table itself. Looking up order 104 reads one row:' },
     { t: 'sql', sql: `EXPLAIN QUERY PLAN
 SELECT * FROM orders WHERE order_id = 104;`, expectRows: 1 },
     { t: 'h3', x: 'A covering index' },
-    { t: 'p', x: 'If every column the query needs is inside the index, SQLite does not have to visit the table at all. The plan then says **COVERING INDEX**, which is the fastest kind of lookup:' },
+    { t: 'p', x: 'Sometimes the index already holds every column the query asks for. Suppose you only want the order numbers, not the dates or amounts. In SQLite, each index entry stores the row\'s {{order_id}}, because that is how it points to the row. So the database can answer from the index and never open the table:' },
+    { t: 'reads', cap: 'Covering index: order numbers for customer 2', table: 'orders', where: 'customer_id = 2', index: ['customer_id'], covering: true },
     { t: 'sql', pre: `CREATE INDEX idx_orders_customer ON orders (customer_id);`, sql: `EXPLAIN QUERY PLAN
-SELECT customer_id FROM orders WHERE customer_id = 2;`, expectRows: 1 },
+SELECT order_id FROM orders WHERE customer_id = 2;`, expectRows: 1 },
 
     { t: 'h2', x: 'How big is the difference?' },
     { t: 'p', x: 'Seven rows are too few to feel any speed. So this example builds a table of 100,000 website visits, spread over 1,000 customers, inside the query\'s setup:' },
@@ -2159,6 +2271,10 @@ SELECT * FROM visits WHERE customer_id = 7;`, expectRows: 1 },
     { t: 'p', x: 'With an index, SQLite goes straight to those 100 rows and never looks at the other 99,900:' },
     { t: 'sql', setup: VISITS_SQL, pre: `CREATE INDEX idx_visits_customer ON visits (customer_id);`, sql: `EXPLAIN QUERY PLAN
 SELECT * FROM visits WHERE customer_id = 7;`, expectRows: 1 },
+    { t: 'table', head: ['', 'Full table scan', 'Index search'], rows: [
+      ['Table rows read', '100,000', '100'],
+      ['Rows in the answer', '100', '100']
+    ] },
     { t: 'p', x: 'Reading 100 rows instead of 100,000 is a thousand times less work. That gap is why one index can turn a query that takes minutes into one that feels instant on a large table. The exact time depends on the computer and the data, so this guide shows the plan rather than a stopwatch.' },
 
     { t: 'ad', x: 'mid-article' },
@@ -2173,19 +2289,26 @@ SELECT * FROM orders WHERE LOWER(status) = 'paid';`, expectRows: 1 },
     { t: 'sql', pre: `CREATE INDEX idx_orders_lower_status ON orders (LOWER(status));`, sql: `EXPLAIN QUERY PLAN
 SELECT * FROM orders WHERE LOWER(status) = 'paid';`, expectRows: 1 },
     { t: 'h3', x: '2. A wildcard at the start of LIKE' },
-    { t: 'p', x: 'An index is sorted by the start of each value. {{LIKE \'%sha\'}} asks about the end, so the sorted order is no help and every row is checked:' },
+    { t: 'p', x: 'An index is sorted by the start of each value. {{LIKE \'%sha\'}} asks about the end. Look at the names in sorted order, the way the index keeps them:' },
+    { t: 'sql', sql: `SELECT name FROM customers ORDER BY name;`, expectRows: 5, label: 'The index on name, in its sorted order' },
+    { t: 'p', x: 'Names that **start** with "As" are all next to each other. Names that **end** in "sha" could be anywhere: Asha is at the top, but a Natasha would be near the bottom. So every name has to be checked:' },
     { t: 'sql', pre: `CREATE INDEX idx_customers_name ON customers (name);`, sql: `EXPLAIN QUERY PLAN
 SELECT * FROM customers WHERE name LIKE '%sha';`, expectRows: 1 },
     { t: 'p', x: 'A pattern with a fixed start, such as {{\'As%\'}}, can use an index, but in SQLite only an index that ignores capitals, because SQLite\'s LIKE ignores capitals too. Such an index is created with {{COLLATE NOCASE}}:' },
     { t: 'sql', pre: `CREATE INDEX idx_customers_name_nocase ON customers (name COLLATE NOCASE);`, sql: `EXPLAIN QUERY PLAN
 SELECT * FROM customers WHERE name LIKE 'As%';`, expectRows: 1 },
     { t: 'h3', x: '3. Skipping the first column of a two-column index' },
-    { t: 'p', x: 'An index on {{(customer_id, order_date)}} is sorted by customer first, then by date within each customer, like a phone book sorted by surname, then first name. It helps when you know the customer. It cannot help to find a date on its own, just as a phone book cannot find everyone called Ben:' },
+    { t: 'p', x: 'An index on {{(customer_id, order_date)}} is sorted by customer first, then by date within each customer, like a phone book sorted by surname, then first name. It helps when you know the customer. It cannot help to find a date on its own, just as a phone book cannot find everyone called Ben. Here is that index in its sorted order:' },
+    { t: 'sql', sql: `SELECT customer_id, order_date, order_id
+FROM orders
+ORDER BY customer_id, order_date;`, expectRows: 7, label: 'The index on (customer_id, order_date)' },
+    { t: 'p', x: 'Look down the {{order_date}} column. It starts again for every customer, so {{2026-03-20}} could be in any of the groups. A search for a date alone has to read everything:' },
     { t: 'sql', pre: `CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);`, sql: `EXPLAIN QUERY PLAN
-SELECT * FROM orders WHERE order_date = '2026-03-20';`, expectRows: 1, label: 'Date only: a full scan' },
+SELECT * FROM orders WHERE order_date = '2026-03-20';`, expectRows: 1, label: 'Date only: a full table scan' },
     { t: 'sql', pre: `CREATE INDEX idx_orders_cust_date ON orders (customer_id, order_date);`, sql: `EXPLAIN QUERY PLAN
 SELECT * FROM orders
 WHERE customer_id = 2 AND order_date >= '2026-03-01';`, expectRows: 1, label: 'Customer and date: the index is used' },
+    { t: 'reads', cap: 'Customer 2, from 1 March: one jump, one row', table: 'orders', where: "customer_id = 2 AND order_date >= '2026-03-01'", index: ['customer_id', 'order_date'], show: ['order_id', 'customer_id', 'order_date'] },
 
     { t: 'h2', x: 'Sorting and grouping' },
     { t: 'p', x: 'Indexes help ORDER BY and GROUP BY too. Without one, SQLite builds a temporary sorted structure first, shown as {{USE TEMP B-TREE}}:' },
@@ -2202,13 +2325,13 @@ SELECT * FROM orders ORDER BY order_date;`, expectRows: 1 },
 SELECT c.name, o.amount
 FROM customers AS c
 JOIN orders AS o ON o.customer_id = c.customer_id;`, expectRows: 2 },
-    { t: 'p', x: 'Read it top to bottom: SQLite scans the orders ({{o}}), and for each one it searches for the matching customer ({{c}}) by primary key. That second step is fast because primary keys are indexed. Now filter on the customers side, and add an index on the foreign key {{orders.customer_id}}:' },
+    { t: 'p', x: 'Read it top to bottom: SQLite reads all seven orders ({{o}}), and for each one it jumps to the matching customer ({{c}}) by primary key. That is seven rows read and seven quick jumps, instead of comparing every order with every customer. Now filter on the customers side, and add an index on the foreign key {{orders.customer_id}}:' },
     { t: 'sql', pre: `CREATE INDEX idx_orders_customer ON orders (customer_id);`, sql: `EXPLAIN QUERY PLAN
 SELECT c.name, o.amount
 FROM customers AS c
 JOIN orders AS o ON o.customer_id = c.customer_id
 WHERE c.city = 'Delhi';`, expectRows: 2 },
-    { t: 'p', x: 'Now SQLite scans the customers and, for each one in Delhi, searches the new index for that customer\'s orders. This is why the [keys guide](/guides/sql-primary-foreign-keys) recommends indexing foreign key columns.' },
+    { t: 'p', x: 'Now SQLite reads the five customers first. Only Asha and Dara are in Delhi, so it uses the new index just twice, once for each of them, and opens only their four orders. This is why the [keys guide](/guides/sql-primary-foreign-keys) recommends indexing foreign key columns.' },
 
     { t: 'h2', x: 'Indexes have a cost' },
     { t: 'p', x: 'If indexes make reads faster, why not index every column? Because each index is extra data that has to be kept up to date:' },
@@ -2243,6 +2366,8 @@ WHERE c.city = 'Delhi';`, expectRows: 2 },
     ] },
 
     { t: 'faq', x: [
+      ['What is a full table scan?', 'The database reads every row of the table and checks each one. SQLite shows it as {{SCAN}}. It happens when no index fits the search.'],
+      ['Is a full table scan always bad?', 'No. On a small table it is instant, and when you want most of the rows, reading them all is the right way. It is a problem when a large table is read from end to end to find a handful of rows.'],
       ['Does an index change the result of a query?', 'No. The same rows come back. An index only changes how quickly the database finds them, and sometimes the order of rows when you have not written an ORDER BY.'],
       ['How many indexes should a table have?', 'There is no fixed number. Start with the primary key, add indexes for columns you often filter or join on in large tables, and check each one with the query plan.'],
       ['Why did SQLite ignore my index?', 'Usually one of the cases above: a function on the column, a leading wildcard, or the wrong first column. On a tiny table, a scan may simply be cheaper.'],
