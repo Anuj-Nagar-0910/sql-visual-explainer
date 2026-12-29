@@ -153,14 +153,24 @@ const THEME_BTN = '<button type="button" class="ghost svs-theme-btn" onClick="{{
 const BOT_BTN = '<sc-if value="{{$hasBot}}"><button type="button" class="ghost svs-bot-btn" data-sqliey-toggle="1" aria-pressed="{{$botOn}}" aria-label="SQLiey, the scroll robot" title="{{$botTitle}}" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; cursor: pointer">' +
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sq-face"><path d="M12 3.6V6.5"></path><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"></circle><rect x="4.5" y="6.5" width="15" height="12" rx="3.5"></rect><circle cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><path d="M9.6 15.4h4.8M2.5 11v3M21.5 11v3"></path></g><path class="sq-slash" d="M3 3l18 18"></path></svg></button></sc-if>';
 
+// One header for every screen: brand, the menu, SQLiey, theme and help. A screen writes <site-header help="fn" label="…"></site-header>.
+// The same menu is repeated in tools/build-guides.js (guides and information pages) and interview.html: change all three together.
+const MENU = [['Learn', '#/learn', 'Learn'], ['Main', '#/visualize', 'Visualize'], ['Practice', '#/practice', 'Practice'], ['', '/interview', 'Interview'], ['Build', '#/build', 'Build'], ['Data', '#/data', 'Data'], ['', '/guides/', 'Guides']];
+const LOGO = '<svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>';
 function injectHeader(tpl, name) {
   if (name === 'ErDiagram') return tpl;
-  const m = /<button[^>]*aria-label="(Show tips for this page|Take the tour)"/.exec(tpl);
-  if (!m) throw new Error(name + ': could not find the help button to place the theme toggle');
-  if (m[1] === 'Take the tour') return tpl.slice(0, m.index) + BOT_BTN + '\n    ' + THEME_BTN + '\n    ' + tpl.slice(m.index);   // already in a button row
-  // the help button sits straight in the header: keep the three buttons together in one row
-  const end = tpl.indexOf('</button>', m.index) + '</button>'.length;
-  return tpl.slice(0, m.index) + '<div style="display: flex; align-items: center; gap: 8px">' + BOT_BTN + '\n    ' + THEME_BTN + '\n    ' + tpl.slice(m.index, end) + '</div>' + tpl.slice(end);
+  const re = /<site-header help="(\w+)" label="([^"]+)"><\/site-header>/, m = re.exec(tpl);
+  if (!m) throw new Error(name + ': no <site-header help="…" label="…"></site-header>');
+  const pill = 'padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ';
+  const nav = MENU.map(([page, href, text]) => page === name
+    ? '<span aria-current="page" style="' + pill + 'background: #4f46e5; color: #ffffff">' + text + '</span>'
+    : '<a href="' + href + '" class="navl" style="' + pill + 'color: #b4bdd6; text-decoration: none">' + text + '</a>').join('');
+  return tpl.replace(re, () => '<header class="site-head" style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0">' +
+    '<a href="#/visualize" aria-label="SQL Visual Studio home" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">' + LOGO +
+    '<span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #a3aecb">the SQL Visual Explainer</span></span></a>' +
+    '<nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">' + nav + '</nav>' +
+    '<div style="display: flex; align-items: center; gap: 8px">' + BOT_BTN + THEME_BTN +
+    '<button type="button" class="ghost" onClick="{{' + m[1] + '}}" aria-label="' + m[2] + '" title="' + m[2] + '" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button></div></header>');
 }
 
 /* ---------- CSS: scope every rule to the page, rename keyframes per page ---------- */

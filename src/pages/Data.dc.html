@@ -32,21 +32,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 </helmet>
 <div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
 
-  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
-    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
-      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
-      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
-    </a>
-    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
-      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
-      <a href="Main.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Visualize</a>
-      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
-      <a href="interview.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Interview</a>
-      <a href="Build.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Build</a>
-      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Data</span>
-    </nav>
-    <button type="button" class="ghost" onClick="{{replayTips}}" aria-label="Show tips for this page" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
-  </header>
+  <site-header help="replayTips" label="Show tips for this page"></site-header>
 
   <main style="max-width: 1240px; margin: 12px auto 0; display: flex; flex-direction: column; gap: 20px">
     <div class="rise">
@@ -62,13 +48,13 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           <span class="mono" style="font-size: 11px; color: #94a0c0">{{d.meta}}</span>
         </button>
       </sc-for>
-      <button type="button" class="card" onClick="{{openImport}}" style="text-align: left; cursor: pointer; color: #e6e9f5; padding: 16px; border-radius: 16px; background: transparent; border: 1.5px dashed #3a4677; min-height: 150px; display: flex; flex-direction: column; gap: 8px; justify-content: center; align-items: flex-start">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      <button type="button" class="card" onClick="{{openImport}}" style="grid-column: 1 / -1; text-align: left; cursor: pointer; color: #e6e9f5; padding: 14px 16px; border-radius: 16px; background: transparent; border: 1.5px dashed #3a4677; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
         <span class="hd" style="font-size: 17px; font-weight: 700">Add your own data</span>
-        <span style="font-size: 13px; color: #b4bdd6">CSV, .sql, .db, or paste CREATE / INSERT SQL</span>
+        <span style="font-size: 14px; color: #b4bdd6">CSV, .sql, .db, or paste CREATE / INSERT SQL</span>
       </button>
       <sc-if value="{{tip1}}" hint-placeholder-val="{{ false }}">
-        <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+        <div class="rise tour-tip" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
           <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 1 OF 2</div>
           <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Pick a database, or bring one</div>
           <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Every example, lesson and challenge runs on these 5 databases. Add your own CSV or SQLite file to practise on real data.</p>
@@ -172,7 +158,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
         </sc-if>
 
         <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
-          <div class="rise" style="position: absolute; top: 56px; right: 12px; z-index: 60; width: 340px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div class="rise tour-tip" style="position: absolute; top: 56px; right: 12px; z-index: 60; width: 340px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 2</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">ER diagram, rows, analysis</div>
             <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">The ER diagram shows how tables link (PK → FK, Crow's Foot ends). Rows shows the data. Analysis profiles every column and suggests questions to ask.</p>

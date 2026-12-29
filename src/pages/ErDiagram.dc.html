@@ -33,7 +33,7 @@ body{margin:0}
         <svg width="{{W}}" height="{{H}}" style="position: absolute; inset: 0" aria-hidden="true">
           <sc-for list="{{lines}}" as="l" hint-placeholder-count="4"><path d="{{l.d}}" fill="none" stroke="{{l.c}}" stroke-width="{{l.w}}" stroke-linecap="round" style="transition: stroke .2s"></path></sc-for>
           <sc-for list="{{rings}}" as="r" hint-placeholder-count="2"><circle cx="{{r.x}}" cy="{{r.y}}" r="3.8" fill="#0d1224" stroke="{{r.c}}" stroke-width="1.6"></circle></sc-for>
-          <sc-for list="{{labels}}" as="t" hint-placeholder-count="2"><text x="{{t.x}}" y="{{t.y}}" text-anchor="middle" font-size="10.5" fill="{{t.c}}" font-family="Inter, sans-serif" style="paint-order: stroke; stroke: #0d1224; stroke-width: 4px">{{t.s}}</text></sc-for>
+          <sc-for list="{{labels}}" as="t" hint-placeholder-count="2"><text x="{{t.x}}" y="{{t.y}}" text-anchor="middle" font-size="12" fill="{{t.c}}" font-family="Inter, sans-serif" style="paint-order: stroke; stroke: #0d1224; stroke-width: 4px">{{t.s}}</text></sc-for>
         </svg>
         <sc-for list="{{boxes}}" as="b" hint-placeholder-count="2">
           <div class="ert" onMouseEnter="{{b.enter}}" onMouseLeave="{{leave}}" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px; background: #121829; border: 1px solid {{b.bd}}; border-radius: 12px; overflow: hidden; box-shadow: {{b.sh}}">
@@ -43,9 +43,9 @@ body{margin:0}
             </div>
             <sc-for list="{{b.cols}}" as="c" hint-placeholder-count="4">
               <button type="button" class="erc" onClick="{{c.pick}}" title="{{c.tip}}" style="display: flex; align-items: center; gap: 6px; width: 100%; height: 24px; padding: 0 10px; border: 0; background: {{c.bg}}; color: {{c.fg}}; cursor: {{c.cur}}; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 12px">
-                <span style="width: 22px; flex: none; font-size: 9px; font-weight: 700; color: {{c.kc}}">{{c.key}}</span>
+                <span style="width: 22px; flex: none; font-size: 11px; font-weight: 700; color: {{c.kc}}">{{c.key}}</span>
                 <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span>
-                <span style="font-size: 10px; color: #7380a3">{{c.type}}</span>
+                <span style="font-size: 12px; color: #a3aecb">{{c.type}}</span>
               </button>
             </sc-for>
           </div>
@@ -115,14 +115,14 @@ class Component extends DCLogic {
       const bend = A === B ? 46 : Math.max(40, Math.abs(x2 - x1) / 2);
       lines.push({ d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + d1 * bend) + ' ' + y1 + ' ' + (x2 + d2 * bend) + ' ' + y2 + ' ' + x2 + ' ' + y2, c: col, w });
       glyph(x1, y1, d1, r.fromCard || '0..N', col); glyph(x2, y2, d2, r.toCard || '1', col);
-      if (!compact && r.label) labels.push({ x: ((x1 + x2) / 2 + (A === B ? 40 : 0)).toFixed(0), y: ((y1 + y2) / 2 - 5).toFixed(0), s: r.label, c: hot ? '#c7d2fe' : '#7380a3' });
+      if (!compact && r.label) labels.push({ x: ((x1 + x2) / 2 + (A === B ? 40 : 0)).toFixed(0), y: ((y1 + y2) / 2 - 5).toFixed(0), s: r.label, c: hot ? '#c7d2fe' : '#a3aecb' });
     });
     const boxes = tables.map(t => {
       const b = pos[t.name], hot = s.hover === t.name;
       return { name: t.name, x: b.x, y: b.y, w: cw, count: t.count != null ? t.count + ' rows' : '', bd: hot ? '#818cf8' : '#2a3355', sh: hot ? '0 10px 30px rgba(79,70,229,.3)' : 'none', head: hot ? '#1b2448' : '#151c33',
         enter: () => this.setState({ hover: t.name }),
         cols: t.cols.map(c => { const q = t.name + '.' + c.name, isFk = !!fk[q], on = sel.has(q);
-          return { name: c.name, type: c.type, key: c.pk ? 'PK' : isFk ? 'FK' : '', kc: c.pk ? '#fcd34d' : '#7dd3fc', bg: on ? 'rgba(52,211,153,.18)' : 'transparent', fg: on ? '#d1fae5' : '#cfd5e8', cur: p.onPick ? 'pointer' : 'default',
+          return { name: c.name, type: c.type, key: c.pk ? 'PK' : isFk ? 'FK' : '', kc: c.pk ? 'var(--key)' : 'var(--link)', bg: on ? 'rgba(52,211,153,.18)' : 'transparent', fg: on ? 'var(--good)' : '#cfd5e8', cur: p.onPick ? 'pointer' : 'default',
             tip: (c.pk ? 'Primary key. ' : '') + (isFk ? 'Foreign key → ' + fk[q] + '. ' : '') + (p.onPick ? (p.pickHint || 'Click to use this column') : ''),
             pick: () => { if (p.onPick) p.onPick(t.name, c.name); } }; }) };
     });

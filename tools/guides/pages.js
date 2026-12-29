@@ -1,9 +1,11 @@
 /* Information pages: About, Contact, Privacy policy, Terms of use.
  * Facts here describe how the site works today (static files, everything runs in the browser, no ads, no accounts).
- * If ads or analytics are added later, update privacy.html's source here and rebuild. */
+ * Cloudflare Web Analytics is on (owner decision, 29 Dec 2026) and is described in the privacy policy.
+ * If ads or other analytics are added later, update privacy.html's source here and rebuild. */
 'use strict';
 const REPO = 'https://github.com/Anuj-Nagar-0910/sql-visual-explainer';
 const UPDATED = '2026-12-17';
+const PRIVACY_UPDATED = '2026-12-29';
 
 const PAGES = [
 {
@@ -82,13 +84,13 @@ const PAGES = [
   ]
 },
 {
-  slug: 'privacy', short: 'Privacy policy', pri: '0.3', updated: UPDATED,
+  slug: 'privacy', short: 'Privacy policy', pri: '0.3', updated: PRIVACY_UPDATED,
   title: 'Privacy Policy · SQL Visual Studio (SQL Visual Explainer)',
   h1: 'Privacy policy',
-  desc: 'How SQL Visual Studio (SQL Visual Explainer) handles data: queries and files stay in your browser, there are no accounts, and what is saved.',
-  lede: 'Short version: your SQL and your files stay in your browser, there are no accounts, and this site does not sell or share personal information.',
+  desc: 'How SQL Visual Studio (SQL Visual Explainer) handles data: queries and files stay in your browser, no accounts, and visits are counted for analytics only.',
+  lede: 'Short version: your SQL and your files stay in your browser, there are no accounts, and this site does not sell personal information. Cloudflare counts visits for us, for analytics only.',
   blocks: [
-    { t: 'p', x: 'This policy applies to the website at sqlvisualstudio.com (SQL Visual Studio, also called SQL Visual Explainer). It was last updated on ' + UPDATED + '.' },
+    { t: 'p', x: 'This policy applies to the website at sqlvisualstudio.com (SQL Visual Studio, also called SQL Visual Explainer). It was last updated on ' + PRIVACY_UPDATED + '.' },
 
     { t: 'h2', x: 'What stays in your browser' },
     { t: 'p', x: 'The site runs a SQL database engine inside your web browser. This means:' },
@@ -112,9 +114,19 @@ const PAGES = [
     { t: 'h2', x: 'Information collected by our hosting provider' },
     { t: 'p', x: 'The site is hosted on Cloudflare Pages. Like almost every website host, Cloudflare processes each request to deliver the page and keeps standard technical records, such as IP address, the page requested, browser type and the time. This is used for delivery, security and reliability. See [Cloudflare\'s privacy policy](https://www.cloudflare.com/privacypolicy/) for how it handles that information.' },
 
+    { t: 'h2', x: 'Website analytics' },
+    { t: 'p', x: 'We use Cloudflare Web Analytics to see how many people visit the site and whether pages load quickly. Visitor data collected this way is used **only for analytics**. It is not used for advertising, and we do not sell it.' },
+    { t: 'p', x: 'A small Cloudflare script runs on our pages and reports:' },
+    { t: 'ul', x: [
+      'Which page was opened, and which website linked to it.',
+      'How long the page took to load and respond.',
+      'The type of browser, operating system and device, and the country of the visit.'
+    ] },
+    { t: 'p', x: 'Cloudflare says this script does not use cookies or local storage, and does not fingerprint visitors. We see totals, such as the number of visits to a page, not who you are. The SQL you type, your files and your saved progress are not part of these reports. You can read more in [Cloudflare\'s Web Analytics documentation](https://developers.cloudflare.com/web-analytics/).' },
+
     { t: 'h2', x: 'Third parties' },
     { t: 'ul', x: [
-      '**Fonts and code are self-hosted.** The site does not load fonts, scripts or styles from Google or other third-party servers.',
+      '**Cloudflare.** Cloudflare hosts the site and provides the analytics script described above. It is the only script that comes from another company\'s server. Our fonts, styles and the rest of the code are served from this site.',
       '**Links to other sites.** Some pages link to other websites, such as GitHub. Those sites have their own privacy policies.',
       '**Search engines.** Search engines such as Google and Bing may index public pages of this site, under their own policies.'
     ] },
@@ -123,10 +135,10 @@ const PAGES = [
     { t: 'p', x: 'At the time of writing, this site does not show advertisements and does not use advertising cookies. If we start to show ads, for example through Google AdSense, we will update this page **before** doing so. It will then explain that third-party vendors, including Google, may use cookies to serve ads based on a visitor\'s earlier visits to this and other websites, how to opt out of personalised advertising (for example at [Google Ads Settings](https://adssettings.google.com/)), and how consent is requested where the law requires it.' },
 
     { t: 'h2', x: 'Children' },
-    { t: 'p', x: 'The site is a general educational tool and is not aimed at children under 13. We do not knowingly collect personal information from anyone, children included.' },
+    { t: 'p', x: 'The site is a general educational tool and is not aimed at children under 13. We do not ask anyone for personal details, children included.' },
 
     { t: 'h2', x: 'Your choices and rights' },
-    { t: 'p', x: 'Because we do not collect personal information, there is generally nothing for us to access, correct or delete. You control what is stored in your own browser. If you have a question about this policy, please use the [contact page](/contact).' },
+    { t: 'p', x: 'We have no accounts and keep no records that name you, so there is generally nothing for us to look up, correct or delete. If you do not want your visits counted, a browser setting or extension that blocks analytics scripts will stop it, and the site will still work. You control what is stored in your own browser. If you have a question about this policy, please use the [contact page](/contact).' },
 
     { t: 'h2', x: 'Changes to this policy' },
     { t: 'p', x: 'If this policy changes, the new version will be posted on this page with a new "last updated" date.' }

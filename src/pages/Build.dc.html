@@ -34,7 +34,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 .sub{background:#0e1428;border:1px solid #232b45;border-radius:12px;padding:4px 10px;margin-top:8px}
 .mut{font-size:12px;color:#94a0c0}
 .chip{min-height:30px;padding:0 11px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid #2e3858;background:transparent;color:#b4bdd6;transition:background .2s,border-color .2s,color .2s}.chip:hover{border-color:#818cf8;color:#fff}
-.chip.on{background:rgba(52,211,153,.16);border-color:#34d399;color:#d1fae5}.chip.dash{border-style:dashed;color:#7d88a8}
+.chip.on{background:rgba(52,211,153,.16);border-color:#34d399;color:var(--good)}.chip.dash{border-style:dashed;color:#7d88a8}
 .al{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:#fde68a}
 .pkw{position:relative;display:inline-block}
 .pk{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 9px 0 10px;border-radius:8px;border:1px solid #2e3858;background:#0d1224;color:#e6e9f5;font-size:12.5px;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .2s}.pk:hover{border-color:#818cf8}.pk[aria-expanded=true]{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
@@ -61,21 +61,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 </helmet>
 <div class="svs svs-bg" onMouseMove="{{onMove}}" onKeyDown="{{onKey}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 72px; position: relative">
 
-  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0">
-    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
-      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
-      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
-    </a>
-    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
-      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
-      <a href="Main.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Visualize</a>
-      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
-      <a href="interview.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Interview</a>
-      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Build</span>
-      <a href="Data.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Data</a>
-    </nav>
-    <button type="button" class="ghost" onClick="{{replayTips}}" aria-label="Show tips for this page" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
-  </header>
+  <site-header help="replayTips" label="Show tips for this page"></site-header>
 
   <main style="max-width: 1240px; margin: 4px auto 0; display: flex; flex-direction: column; gap: 16px">
     <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
@@ -95,26 +81,19 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
     </div>
 
     <section class="{{tipcls1}}" aria-label="Blueprints" style="position: relative; display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
-        <span class="kick">START FROM A BLUEPRINT</span>
-        <div style="display: flex; gap: 8px">
-          <button type="button" class="{{importCls}}" onClick="{{toggleImport}}" aria-expanded="{{importOpen}}">Import SQL</button>
-          <button type="button" class="btn" onClick="{{resetBlank}}">Reset blank</button>
-        </div>
+      <div class="ui-row">
+        <label class="ui-row" style="min-width: 0; max-width: 100%; font-size: 14px; font-weight: 600; color: #cfd5e8">Start from a ready-made query
+          <select class="ui-select" id="blueprint" value="{{bpNow}}" onChange="{{pickBlueprint}}"><option value="">Choose one…</option><sc-for list="{{blueprints}}" as="b"><option value="{{b.i}}" selected="{{b.on}}">{{b.label}} ({{b.dsLabel}})</option></sc-for></select>
+        </label>
+        <button type="button" class="{{importCls}} ui-push" onClick="{{toggleImport}}" aria-expanded="{{importOpen}}">Import SQL</button>
+        <button type="button" class="btn" onClick="{{resetBlank}}">Reset blank</button>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-        <sc-for list="{{blueprints}}" as="b" hint-placeholder-count="6">
-          <button type="button" class="bp" onClick="{{b.pick}}">
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%"><span class="hd" style="font-size: 14.5px; font-weight: 700">{{b.label}}</span><span class="mono" style="font-size: 11px; color: {{b.color}}">{{b.dsLabel}}</span></span>
-            <span style="font-size: 12.5px; line-height: 1.5; color: #94a0c0">{{b.desc}}</span>
-          </button>
-        </sc-for>
-      </div>
+      <sc-if value="{{bpDesc}}"><p style="margin: 0; font-size: 14px; color: #b4bdd6">{{bpDesc}}</p></sc-if>
       <sc-if value="{{tip1}}" hint-placeholder-val="{{ false }}">
-        <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+        <div class="rise tour-tip" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
           <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 1 OF 3</div>
-          <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Start from a blueprint</div>
-          <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Each blueprint loads a complete, working query you can take apart. Or press Import SQL to turn any query you already have into editable controls.</p>
+          <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Start from a ready-made query</div>
+          <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">The menu loads a complete, working query you can take apart. Or press Import SQL to turn any query you already have into editable controls.</p>
           <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTips}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip</button><button type="button" onClick="{{nextTip}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
         </div>
       </sc-if>
@@ -166,7 +145,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           <span class="mono" style="font-size: 12px; font-weight: 700; color: #c7d2fe; margin-right: 4px">{{editingLabel}}</span>
           <sc-for list="{{quick}}" as="q" hint-placeholder-count="8"><button type="button" class="{{q.cls}}" onClick="{{q.go}}">{{q.label}}</button></sc-for>
           <sc-if value="{{tip2}}" hint-placeholder-val="{{ false }}">
-            <div class="rise" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+            <div class="rise tour-tip" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
               <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 2 OF 3</div>
               <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Add any clause in one click</div>
               <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">JOINs, subqueries, HAVING, window functions, CASE and date maths all land in the right place. Every card below matches one step of execution order.</p>
@@ -189,7 +168,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
         </section>
 
         <section class="card" aria-label="JOIN">
-          <div class="chead"><span class="tag" style="color: #fb923c">2 · JOIN (combine tables)</span><button type="button" class="btn" onClick="{{addJoin}}">+ Add JOIN</button></div>
+          <div class="chead"><span class="tag" style="color: var(--warn)">2 · JOIN (combine tables)</span><button type="button" class="btn" onClick="{{addJoin}}">+ Add JOIN</button></div>
           <sc-if value="{{noJoins}}" hint-placeholder-val="{{ true }}"><div class="mut">Click + Add JOIN to combine another table, or join a table to itself.</div></sc-if>
           <sc-for list="{{joins}}" as="j" hint-placeholder-count="1">
             <div class="sub rowx">
@@ -274,7 +253,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 
         <sc-if value="{{showExpr}}" hint-placeholder-val="{{ false }}">
           <section class="card rise" aria-label="Expressions">
-            <div class="chead"><span class="tag" style="color: #fbbf24">EXPRESSIONS (CASE, MATH &amp; DATE/TIME)</span><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{addExpr}}">+ Expression</button><button type="button" class="btn" onClick="{{addDate}}">+ Date/Time</button></div></div>
+            <div class="chead"><span class="tag" style="color: var(--key)">EXPRESSIONS (CASE, MATH &amp; DATE/TIME)</span><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{addExpr}}">+ Expression</button><button type="button" class="btn" onClick="{{addDate}}">+ Date/Time</button></div></div>
             <sc-for list="{{exprs}}" as="x" hint-placeholder-count="1">
               <div class="sub rowx">
                 <span class="pkw"><button type="button" class="pk mono" onClick="{{x.kind.toggle}}" aria-expanded="{{x.kind.open}}" aria-label="{{x.kind.aria}}">{{x.kind.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{x.kind.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{x.kind.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
@@ -308,7 +287,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
         </sc-if>
 
         <section class="card" aria-label="SELECT">
-          <div class="chead"><span class="tag" style="color: #4ade80">5 · SELECT columns</span><button type="button" class="{{distinctCls}}" onClick="{{toggleDistinct}}" aria-pressed="{{distinctOn}}">{{distinctLabel}}</button></div>
+          <div class="chead"><span class="tag" style="color: var(--good)">5 · SELECT columns</span><button type="button" class="{{distinctCls}}" onClick="{{toggleDistinct}}" aria-pressed="{{distinctOn}}">{{distinctLabel}}</button></div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
             <sc-for list="{{selChips}}" as="c" hint-placeholder-count="6"><button type="button" class="{{c.cls}}" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" title="{{c.title}}">{{c.label}}</button></sc-for>
             <sc-for list="{{aliasBadges}}" as="ab" hint-placeholder-count="0"><span class="al">{{ab}}</span></sc-for>
@@ -324,7 +303,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
         </sc-if>
 
         <section class="card" aria-label="ORDER BY and LIMIT">
-          <div class="chead"><span class="tag" style="color: #f59e0b">6 · ORDER BY &amp; LIMIT</span></div>
+          <div class="chead"><span class="tag" style="color: var(--key)">6 · ORDER BY &amp; LIMIT</span></div>
           <div class="rowx">
             <span class="pkw"><button type="button" class="pk mono" onClick="{{ordCol.toggle}}" aria-expanded="{{ordCol.open}}" aria-label="{{ordCol.aria}}">{{ordCol.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{ordCol.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{ordCol.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span> <span class="pkw"><button type="button" class="pk mono" onClick="{{ordDir.toggle}}" aria-expanded="{{ordDir.open}}" aria-label="{{ordDir.aria}}">{{ordDir.label}}<span class="car" aria-hidden="true">▾</span></button><sc-if value="{{ordDir.open}}" hint-placeholder-val="{{ false }}"><span class="pkl scroll" role="listbox"><sc-for list="{{ordDir.opts}}" as="op" hint-placeholder-count="4"><button type="button" role="option" class="{{op.cls}}" onClick="{{op.pick}}">{{op.label}}</button></sc-for></span></sc-if></span>
             <sc-if value="{{hasSort}}" hint-placeholder-val="{{ false }}"><span class="mut">then by</span><input class="fld mono w150" value="{{ordMore}}" onChange="{{typeOrdMore}}" placeholder="e.g. name ASC" aria-label="More sort columns (SQL)"></sc-if>
@@ -382,7 +361,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           </sc-if>
         </section>
         <sc-if value="{{tip3}}" hint-placeholder-val="{{ false }}">
-          <div class="rise" style="position: absolute; top: 40px; right: calc(100% + 16px); z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+          <div class="rise tour-tip" style="position: absolute; top: 40px; right: calc(100% + 16px); z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">TIP 3 OF 3</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">The SQL writes itself</div>
             <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Every change rewrites the SQL and re-runs it on the sample data. Copy it, or press Visualize step-by-step to watch the database run it.</p>
@@ -418,7 +397,7 @@ class Component extends DCLogic {
   static KW = new Set('SELECT FROM WHERE AND OR NOT JOIN LEFT RIGHT INNER OUTER FULL CROSS ON AS GROUP BY ORDER HAVING LIMIT OFFSET WITH DISTINCT UNION ALL INTERSECT EXCEPT CASE WHEN THEN ELSE END OVER PARTITION QUALIFY IN EXISTS IS NULL LIKE DESC ASC INTERVAL DAY BETWEEN'.split(' '));
   static sid(s, fb) { const c = String(s == null ? '' : s).trim().replace(/[^a-zA-Z0-9_]/g, '_'); return c || (fb !== undefined ? fb : 'col'); }
   static same(a) { return a.map(x => [x, x]); }
-  static cell(v) { return v == null ? { t: 'NULL', fg: '#6b7599', fs: 'italic' } : { t: typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v), fg: '#dfe4f3', fs: 'normal' }; }
+  static cell(v) { return v == null ? { t: 'NULL', fg: '#a3aecb', fs: 'italic' } : { t: typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v), fg: '#dfe4f3', fs: 'normal' }; }
   static hl(sql) {
     return String(sql || '').split('\n').map(line => {
       const out = []; const re = /('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(\s*\()?|(\s+)|([^\sA-Za-z0-9_']+)/g; let m;
@@ -680,10 +659,10 @@ class Component extends DCLogic {
       magLeave: e => { e.currentTarget.style.transform = ''; },
       tip1: s.tip === 1, tip2: s.tip === 2, tip3: s.tip === 3, tipcls1: s.tip === 1 ? 'tour-on' : '', tipcls2: s.tip === 2 ? 'tour-on' : '', tipcls3: s.tip === 3 ? 'tour-on' : '',
       nextTip: () => this.setState({ tip: s.tip + 1 }), endTips: () => { try { window.localStorage.setItem('svs-tip-build', '1'); } catch (e) {} this.setState({ tip: 0 }); }, replayTips: () => this.setState({ tip: 1 }),
-      engineText: s.engineErr ? 'The SQL engine did not start: ' + s.engineErr : (this.SQL ? 'Running on the real SQLite engine' : 'Starting the SQL engine…'), engineColor: s.engineErr ? '#fca5a5' : (this.SQL ? '#6ee7b7' : '#94a0c0')
+      engineText: s.engineErr ? 'The SQL engine did not start: ' + s.engineErr : (this.SQL ? 'Running on the real SQLite engine' : 'Starting the SQL engine…'), engineColor: s.engineErr ? '#fca5a5' : (this.SQL ? 'var(--good)' : '#94a0c0')
     };
     this.ensureState();
-    if (!this.bs) return Object.assign(common, { dsChips: [], blueprints: [], ctes: [], mainNode: { cls: 'node', name: '…', rows: '', rowsColor: '#94a0c0' }, quick: [], joins: [], wheres: [], subs: [], groupChips: [], aggs: [], havs: [], wins: [], exprs: [], selChips: [], aliasBadges: [], peekChips: [], peek: { show: false }, sqlLines: [], prevCols: [], prevRows: [], prevErr: { show: true, text: 'Loading…' }, importMsg: { show: false }, qual: {} });
+    if (!this.bs) return Object.assign(common, { dsChips: [], blueprints: [], bpNow: '', bpDesc: '', pickBlueprint: () => {}, ctes: [], mainNode: { cls: 'node', name: '…', rows: '', rowsColor: '#94a0c0' }, quick: [], joins: [], wheres: [], subs: [], groupChips: [], aggs: [], havs: [], wins: [], exprs: [], selChips: [], aliasBadges: [], peekChips: [], peek: { show: false }, sqlLines: [], prevCols: [], prevRows: [], prevErr: { show: true, text: 'Loading…' }, importMsg: { show: false }, qual: {} });
 
     const bs = this.bs, blk = this.blk(), idx = bs.activeBlockIdx, isCte = idx >= 0;
     const { avail, byName, choices } = this.availFor(blk, idx);
@@ -699,16 +678,17 @@ class Component extends DCLogic {
     const dsIds = D.ORDER.concat(userT.length ? ['custom'] : []);
     const dsChips = dsIds.map(id => { const on = bs.dsId === id, d = D.DATASETS[id] || {}; return { label: id === 'custom' ? 'Your data' : d.label, desc: id === 'custom' ? userT.map(t => t.name).join(', ') : d.desc, color: C.DS_COLOR[id] || '#818cf8', on, cls: on ? 'btn on' : 'btn',
       pick: () => { this.bs = VB.createBlankState(id, this.ctx()); this.setState({ v: s.v + 1, pk: '', peek: '', importMsg: null, scope: 'full' }); } }; });
-    const blueprints = VB.BLUEPRINTS.map(b => ({ label: b.label, desc: b.desc, dsLabel: (D.DATASETS[b.dsId] || {}).label || b.dsId, color: C.DS_COLOR[b.dsId] || '#818cf8',
-      pick: () => { this.bs = JSON.parse(JSON.stringify(b.state)); this.setState({ v: s.v + 1, pk: '', peek: '', importMsg: null, scope: 'full' }); this.say('Loaded blueprint: ' + b.label); } }));
+    const blueprints = VB.BLUEPRINTS.map((b, i) => ({ i: String(i), on: !!this._bp && this._bp.i === i && this._bp.v === s.v, label: b.label, desc: b.desc, dsLabel: (D.DATASETS[b.dsId] || {}).label || b.dsId, color: C.DS_COLOR[b.dsId] || '#818cf8',
+      pick: () => { this._bp = { i, v: s.v + 1 }; this.bs = JSON.parse(JSON.stringify(b.state)); this.setState({ v: s.v + 1, pk: '', peek: '', importMsg: null, scope: 'full' }); this.say('Loaded: ' + b.label); } }));
+    const bpOn = blueprints.find(b => b.on);
 
     // pipeline
     const genFull = VB.generateSql(bs);
     const cnt = r => r.error ? 'err' : r.total + ' rows';
-    const ctes = bs.ctes.map((cte, i) => { const r = this.preview(bs.dsId, VB.generateActiveCtePreviewSql(bs, i)), on = idx === i; return { tag: 'CTE ' + (i + 1), name: S(cte.name, 'cte_' + (i + 1)), rows: cnt(r), rowsColor: r.error ? '#fca5a5' : '#6ee7b7', on, cls: on ? 'node on' : 'node',
+    const ctes = bs.ctes.map((cte, i) => { const r = this.preview(bs.dsId, VB.generateActiveCtePreviewSql(bs, i)), on = idx === i; return { tag: 'CTE ' + (i + 1), name: S(cte.name, 'cte_' + (i + 1)), rows: cnt(r), rowsColor: r.error ? '#fca5a5' : 'var(--good)', on, cls: on ? 'node on' : 'node',
       del: mut(() => { const rem = S(bs.ctes[i].name, 'cte_' + (i + 1)); bs.ctes.splice(i, 1); if (bs.main.table === rem) { const t = this.tables(bs.dsId); this.resetTable(bs.main, t[0] ? t[0].name : '', -1); } bs.activeBlockIdx = -1; }) }; });
     const mainR = this.preview(bs.dsId, genFull);
-    const mainNode = { name: bs.main.table || 'Query', rows: cnt(mainR), rowsColor: mainR.error ? '#fca5a5' : '#6ee7b7', on: idx === -1, cls: idx === -1 ? 'node on' : 'node', pick: () => { bs.activeBlockIdx = -1; this.setState({ v: s.v + 1, pk: '', peek: '' }); } };
+    const mainNode = { name: bs.main.table || 'Query', rows: cnt(mainR), rowsColor: mainR.error ? '#fca5a5' : 'var(--good)', on: idx === -1, cls: idx === -1 ? 'node on' : 'node', pick: () => { bs.activeBlockIdx = -1; this.setState({ v: s.v + 1, pk: '', peek: '' }); } };
     const addCte = () => { this.mut(() => { const t = this.tables(bs.dsId), ch = t.find(x => x.name === bs.main.table) || t[0], ft = ch ? ch.name : ''; const nb = VB.emptyBlock(ft); nb.name = 'step_' + (bs.ctes.length + 1); nb.selectCols = ch ? ch.cols.map(c => ft + '.' + c.name) : []; bs.ctes.push(nb); bs.activeBlockIdx = bs.ctes.length - 1; }); this.setState({ scope: 'full' }); };
 
     // quick-add bar
@@ -848,7 +828,7 @@ class Component extends DCLogic {
     const msg = s.importMsg;
 
     return Object.assign(common, {
-      dsChips, blueprints, importOpen: s.importOpen, importCls: s.importOpen ? 'btn on' : 'btn', importDraft: s.importDraft,
+      dsChips, blueprints, bpNow: bpOn ? bpOn.i : '', bpDesc: bpOn ? bpOn.desc : '', pickBlueprint: e => { const b = blueprints[+e.target.value]; if (e.target.value !== '' && b) b.pick(); }, importOpen: s.importOpen, importCls: s.importOpen ? 'btn on' : 'btn', importDraft: s.importDraft,
       toggleImport: () => this.setState({ importOpen: !s.importOpen, importDraft: !s.importOpen && !s.importDraft ? genFull : s.importDraft, pk: '' }),
       resetBlank: () => { this.bs = VB.createBlankState(bs.dsId, this.ctx()); this.setState({ v: s.v + 1, pk: '', importMsg: null, scope: 'full' }); },
       typeImport: e => this.setState({ importDraft: e.target.value }),
@@ -885,7 +865,7 @@ class Component extends DCLogic {
       copyLabel: 'Copy SQL', copy: () => { try { navigator.clipboard.writeText(genFull); } catch (e) {} this.say('Copied SQL to clipboard'); },
       toViz: () => { try { window.localStorage.setItem('svs-handoff', JSON.stringify({ sql: genFull, ds: bs.dsId, from: 'Build' })); } catch (e) {} },
       sqlLines: C.hl(sql),
-      prevKicker: showCte ? 'CTE PREVIEW' : 'LIVE RESULT PREVIEW', prevCount: pr.error ? (this.SQL ? 'error' : '') : pr.total + (pr.total === 1 ? ' row' : ' rows'), prevCountColor: pr.error ? '#fca5a5' : '#6ee7b7',
+      prevKicker: showCte ? 'CTE PREVIEW' : 'LIVE RESULT PREVIEW', prevCount: pr.error ? (this.SQL ? 'error' : '') : pr.total + (pr.total === 1 ? ' row' : ' rows'), prevCountColor: pr.error ? '#fca5a5' : 'var(--good)',
       prevErr: { show: !!pr.error, text: pr.error ? pr.error + (pr.detail ? '. ' + pr.detail : '') : '' }, prevOk: !pr.error,
       prevCols: pr.error ? [] : pr.cols, prevRows: pr.error ? [] : pr.rows.slice(0, 12).map(r => r.map(C.cell)), prevMore: !pr.error && pr.total > 12
     });

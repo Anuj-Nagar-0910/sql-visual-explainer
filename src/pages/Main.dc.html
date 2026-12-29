@@ -26,15 +26,10 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 .card{background:rgba(16,22,42,.94);border:1px solid #2a3355;border-radius:18px}
 .ghost{transition:background .2s,border-color .2s,color .2s}.ghost:hover{background:#1b2340 !important;border-color:#4f46e5 !important;color:#fff !important}
 .mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.mag:hover{box-shadow:0 0 0 6px rgba(99,102,241,.22),0 12px 30px rgba(99,102,241,.45)}
-.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}.lift:hover{transform:translateY(-3px);border-color:#6366f1 !important;box-shadow:0 12px 28px rgba(79,70,229,.25)}
 .tour-on{position:relative;z-index:50;box-shadow:0 0 0 3px #818cf8,0 0 0 9999px rgba(4,6,14,.74) !important;border-radius:18px}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes rise2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.rise2{animation:rise2 .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes fall{to{transform:translateY(22px) rotate(24deg);opacity:.2}}@keyframes fall2{to{transform:translateY(22px) rotate(24deg);opacity:.2}}.drop{animation:fall .9s .5s cubic-bezier(.55,0,.85,.35) both;box-shadow:0 0 0 2px #f87171}.drop2{animation:fall2 .9s .5s cubic-bezier(.55,0,.85,.35) both;box-shadow:0 0 0 2px #f87171}
-@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}@keyframes pop2{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}.pop2{animation:pop2 .5s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(129,140,248,.5)}50%{box-shadow:0 0 0 7px rgba(129,140,248,0)}}.pulse{animation:pulse 2.2s infinite}
 .t{border-collapse:separate;border-spacing:0;width:100%}.t th,.t td{padding:6px 10px;border-bottom:1px solid #1e2640;text-align:left;font-size:12px;white-space:nowrap}.t th{position:sticky;top:0;background:#121a33;z-index:1}.t tbody tr:last-child td{border-bottom:0}
 .ed{width:100%;box-sizing:border-box;resize:vertical;background:#0b1020;color:#e6e9f5;border:1px solid #232b45;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;outline:none;tab-size:4}.ed:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
-.svs input[type=range]{accent-color:#818cf8;width:100%;height:26px;cursor:grab}
 .scroll{scrollbar-width:thin}
 .tour-on.tour-on{animation:none !important;transform:none !important}
 .tour-tip.tip-float{position:fixed !important;top:auto !important;left:auto !important;right:80px !important;bottom:24px !important}
@@ -48,253 +43,165 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
 </helmet>
 <div class="svs svs-bg" onMouseMove="{{onMove}}" style="min-height: 100vh; color: #e6e9f5; box-sizing: border-box; padding: 0 24px 80px; position: relative">
 
-  <header style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0">
-    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #e6e9f5; text-decoration: none">
-      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>
-      <span><span class="hd" style="display: block; font-size: 18px; font-weight: 700">SQL Visual Studio</span><span style="display: block; font-size: 12px; color: #94a0c0">the SQL Visual Explainer</span></span>
-    </a>
-    <nav aria-label="Modes" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: rgba(18,24,41,.85); border: 1px solid #232b45; border-radius: 999px">
-      <a href="Learn.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Learn <span style="font-size: 12px; opacity: .75">51</span></a>
-      <span aria-current="page" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #4f46e5; color: #ffffff">Visualize</span>
-      <a href="Practice.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Practice <span style="font-size: 12px; opacity: .75">260</span></a>
-      <a href="interview.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Interview</a>
-      <a href="Build.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Build</a>
-      <a href="Data.dc.html" class="navl" style="padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #b4bdd6; text-decoration: none">Data</a>
-    </nav>
-    <div style="display: flex; align-items: center; gap: 8px">
-      <button type="button" class="ghost" onClick="{{openPal}}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 14px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>70 examples</button>
-      <button type="button" class="ghost" onClick="{{openGlos}}" style="min-height: 44px; padding: 0 14px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 14px; cursor: pointer">Glossary</button>
-      <button type="button" class="ghost" onClick="{{startTour}}" aria-label="Take the tour" style="width: 44px; height: 44px; background: #121829; border: 1px solid #232b45; border-radius: 12px; color: #b4bdd6; font-size: 16px; font-weight: 700; cursor: pointer">?</button>
-    </div>
-  </header>
+  <site-header help="startTour" label="Take the tour"></site-header>
 
-  <main style="max-width: 1240px; margin: 0 auto">
-    <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
-      <div style="max-width: 880px; margin: 28px auto 26px">
-        <div class="rise" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #232b45; border-radius: 999px; background: rgba(18,24,41,.8); font-size: 13px; color: #b4bdd6"><span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399"></span>Runs 100% in your browser · SQLite · 5 practice databases</div>
-        <h1 class="hd rise" style="font-size: 54px; line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 12px; animation-delay: .06s">Write a query.<br><span style="color: #a5b4fc">Watch every row move.</span></h1>
-        <p class="rise" style="font-size: 18px; line-height: 1.6; color: #b4bdd6; margin: 0; max-width: 640px; animation-delay: .12s">SQL Visual Studio replays your query in the order the database really runs it, clause by clause and row by row. Then it checks it for mistakes.</p>
-      </div>
-    </sc-if>
-
-    <sc-if value="{{fromLabel}}" hint-placeholder-val="{{ false }}">
-      <div class="rise" style="display: flex; align-items: center; gap: 10px; margin: 0 auto 12px; max-width: {{qMax}}; padding: 10px 14px; border-radius: 12px; background: rgba(79,70,229,.14); border: 1px solid #4f46e5; font-size: 13px; color: #c7d2fe">Opened from {{fromLabel}}<button type="button" onClick="{{clearFrom}}" aria-label="Dismiss" style="margin-left: auto; background: none; border: 0; color: #c7d2fe; font-size: 16px; cursor: pointer">×</button></div>
-    </sc-if>
-
-    <div style="display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start">
-      <section class="card rise {{tc1}}" aria-label="Your query" style="flex: {{qFlex}}; max-width: {{qMax}}; min-width: 0; padding: 16px; box-sizing: border-box">
-        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px">
-          <sc-for list="{{dsChips}}" as="d" hint-placeholder-count="5">
-            <button type="button" class="ghost" onClick="{{d.pick}}" title="{{d.desc}}" style="min-height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; cursor: pointer; background: {{d.bg}}; border: 1px solid {{d.bd}}; color: {{d.fg}}">{{d.label}}</button>
-          </sc-for>
+  <main class="ui-wrap">
+    <div class="ex-head"><h1>{{h1}}</h1><p class="ui-muted" style="margin: 0">{{sub}}</p></div>
+    <div class="ex">
+      <section class="ui-card ex-left {{tc1}}" aria-label="Your query">
+        <div class="ui-row" style="flex-wrap: nowrap">
+          <button type="button" class="ui-btn ex-pick" onClick="{{openPal}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>70 examples</button>
+          <select class="ui-select ex-db" aria-label="Database" value="{{dsNow}}" onChange="{{pickDs}}"><sc-for list="{{dsOpts}}" as="d"><option value="{{d.id}}" selected="{{d.on}}">{{d.label}}</option></sc-for></select>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
-          <div role="group" aria-label="Mode" style="display: flex; padding: 3px; background: #0b1020; border: 1px solid #232b45; border-radius: 10px">
-            <button type="button" onClick="{{modeRun}}" aria-pressed="{{isRunMode}}" style="min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: {{runBg}}; color: {{runFg}}">Run on data</button>
-            <button type="button" onClick="{{modeStruct}}" aria-pressed="{{isStructMode}}" style="min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: {{stBg}}; color: {{stFg}}">Structure only</button>
+        <textarea class="ui-sql mono" value="{{sql}}" onChange="{{typeSql}}" onKeyDown="{{edKey}}" onSelect="{{caretAt}}" onClick="{{caretAt}}" spellcheck="false" aria-label="SQL query. Control and Enter runs it."></textarea>
+        <div class="ui-row">
+          <button type="button" class="ui-btn main" onClick="{{runIt}}" title="Ctrl + Enter">{{runLabel}}</button>
+          <button type="button" class="ui-btn quiet ui-push" onClick="{{copyLink}}">Copy link</button>
+          <div class="ui-pop">
+            <button type="button" class="ui-btn quiet" data-menu="opts" aria-expanded="{{optsOpen}}" onClick="{{toggleOpts}}">Options</button>
+            <sc-if value="{{optsOpen}}">
+              <div class="ui-menu {{menuCls}}" style="width: 270px">
+                <button type="button" onClick="{{formatIt}}">Format the query<span class="d">Tidy up lines and spaces</span></button>
+                <a href="#/build" onClick="{{toBuilder}}">Edit in the visual builder<span class="d">Change it by clicking, not typing</span></a>
+                <hr>
+                <button type="button" class="ui-switch" role="switch" aria-checked="{{isStructMode}}" onClick="{{toggleStruct}}"><i></i><span>Steps only<span class="d">Explain without reading any rows</span></span></button>
+                <button type="button" class="ui-switch" role="switch" aria-checked="{{quiz}}" onClick="{{toggleQuiz}}"><i></i><span>Quiz me<span class="d">Guess the row count before you see it</span></span></button>
+                <button type="button" class="ui-switch" role="switch" aria-checked="{{autoReset}}" onClick="{{toggleReset}}"><i></i><span>Fresh data on every run<span class="d">Undo changes from INSERT, UPDATE or DELETE</span></span></button>
+              </div>
+            </sc-if>
           </div>
-          <span title="Detected SQL dialect. PostgreSQL, SQL Server, Oracle, MySQL, Snowflake and BigQuery syntax is translated for SQLite." style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{dialectBg}}; color: {{dialectFg}}; border: 1px solid {{dialectBd}}">{{dialect}}</span>
         </div>
-        <textarea class="ed mono" rows="{{edRows}}" value="{{sql}}" onChange="{{typeSql}}" onKeyDown="{{edKey}}" onSelect="{{caretAt}}" onClick="{{caretAt}}" spellcheck="false" aria-label="SQL query"></textarea>
-        <sc-if value="{{notes}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.35); font-size: 12px; line-height: 1.5; color: #bae6fd">{{notes}}</div></sc-if>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px">
-          <div style="display: flex; flex-wrap: wrap; gap: 6px">
-            <button type="button" class="ghost" onClick="{{formatIt}}" style="min-height: 38px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 10px; background: transparent; color: #cfd5e8; font-size: 13px; cursor: pointer">Format</button>
-            <a href="Build.dc.html" onClick="{{toBuilder}}" class="ghost" style="display: flex; align-items: center; min-height: 38px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 10px; color: #cfd5e8; font-size: 13px; text-decoration: none">Edit in Builder</a>
-            <button type="button" class="ghost" onClick="{{openPal}}" style="min-height: 38px; padding: 0 12px; border: 1px dashed #2e3858; border-radius: 10px; background: transparent; color: #b4bdd6; font-size: 13px; cursor: pointer">Examples…</button>
-          </div>
-          <button type="button" class="mag" onClick="{{runIt}}" onMouseMove="{{magMove}}" onMouseLeave="{{magLeave}}" style="display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 13px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>{{runLabel}}</button>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: #94a0c0">
-          <button type="button" role="switch" aria-checked="{{autoReset}}" onClick="{{toggleReset}}" style="display: flex; align-items: center; gap: 7px; background: none; border: 0; padding: 0; color: #b4bdd6; font-size: 12px; cursor: pointer; min-height: 28px"><span data-nomap="1" style="width: 28px; height: 16px; border-radius: 999px; position: relative; background: {{resetTrack}}"><span style="position: absolute; top: 2px; left: {{resetKnob}}; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s"></span></span>Reset data on run</button>
-          <button type="button" role="switch" aria-checked="{{quiz}}" onClick="{{toggleQuiz}}" style="display: flex; align-items: center; gap: 7px; background: none; border: 0; padding: 0; color: #b4bdd6; font-size: 12px; cursor: pointer; min-height: 28px"><span data-nomap="1" style="width: 28px; height: 16px; border-radius: 999px; position: relative; background: {{quizTrack}}"><span style="position: absolute; top: 2px; left: {{quizKnob}}; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s"></span></span>Practice: predict before peeking</button>
-          <span style="align-self: center">Ctrl + Enter runs</span>
-        </div>
-        <sc-if value="{{banner.show}}" hint-placeholder-val="{{ false }}">
-          <div style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: {{banner.bg}}; border: 1px solid {{banner.bd}}">
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: {{banner.fg}}"><span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; background: {{banner.bd}}; color: #0b0f19">{{banner.tag}}</span>{{banner.title}}</div>
-            <div style="font-size: 12.5px; line-height: 1.55; color: #cfd5e8; margin-top: 6px">{{banner.detail}}</div>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
-              <sc-if value="{{banner.canFix}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{banner.fix}}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Apply fix</button></sc-if>
-              <sc-if value="{{banner.canStruct}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{fillSample}}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Fill sample rows</button><button type="button" onClick="{{modeStruct}}" style="min-height: 32px; padding: 0 12px; border: 1px solid #cfd5e8; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">Show structure only</button></sc-if>
-              <sc-if value="{{banner.canSeeAll}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{openFlaws}}" style="min-height: 32px; padding: 0 12px; border: 1px solid #cfd5e8; border-radius: 8px; background: transparent; color: #e6e9f5; font-size: 12px; cursor: pointer">See all {{flawCount}} flaws</button></sc-if>
-            </div>
+        <sc-if value="{{fromLabel}}"><div class="ui-note" style="display: flex; gap: 8px; align-items: center"><span>Opened from {{fromLabel}}</span><button type="button" class="ui-btn quiet small ui-push" onClick="{{clearFrom}}" aria-label="Dismiss">×</button></div></sc-if>
+        <sc-if value="{{notes}}"><div class="ui-note" style="font-size: 13px">{{notes}}</div></sc-if>
+        <sc-if value="{{banner.show}}">
+          <div class="ui-note {{banner.cls}}" style="font-size: 13px"><b>{{banner.tag}}: {{banner.title}}</b>
+            <div class="ui-row"><sc-if value="{{banner.canFix}}"><button type="button" class="ui-btn small" onClick="{{banner.fix}}">Apply fix</button></sc-if><button type="button" class="ui-btn small" onClick="{{openFlaws}}">{{banner.see}}</button></div>
           </div>
         </sc-if>
-        <sc-if value="{{structBanner}}" hint-placeholder-val="{{ false }}">
-          <div style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(192,132,252,.1); border: 1px solid rgba(192,132,252,.45); font-size: 12.5px; line-height: 1.55; color: #e9d5ff">Structure only: no rows were read, so you see the shape of the query. <button type="button" onClick="{{fillSample}}" style="margin-left: 4px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Fill sample rows</button> <button type="button" onClick="{{modeRun}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #e9d5ff; border-radius: 8px; background: transparent; color: #e9d5ff; font-size: 12px; cursor: pointer">Run on data</button></div>
-        </sc-if>
-        <sc-if value="{{whatIfOn}}" hint-placeholder-val="{{ false }}">
-          <div style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.45); font-size: 12.5px; line-height: 1.55; color: #fde68a">What-if: running without <b>{{whatIfList}}</b>. {{whatIfDelta}} <button type="button" onClick="{{keepWhatIf}}" style="margin-left: 4px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: #fff; color: #141a2e; font-size: 12px; font-weight: 700; cursor: pointer">Keep this version</button> <button type="button" onClick="{{clearWhatIf}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #fde68a; border-radius: 8px; background: transparent; color: #fde68a; font-size: 12px; cursor: pointer">Turn all clauses back on</button></div>
-        </sc-if>
-        <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #1e2640">
-            <span style="font-size: 13px; color: #94a0c0">Start here</span>
-            <sc-for list="{{starters}}" as="x" hint-placeholder-count="3">
-              <button type="button" class="ghost" onClick="{{x.pick}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; background: transparent; border: 1px solid #2e3858; color: #cfd5e8">{{x.t}}</button>
-            </sc-for>
+        <sc-if value="{{whatIfOn}}">
+          <div class="ui-note warn" style="font-size: 13px">What-if: running without <b>{{whatIfList}}</b>. {{whatIfDelta}}
+            <div class="ui-row"><button type="button" class="ui-btn small" onClick="{{keepWhatIf}}">Keep this version</button><button type="button" class="ui-btn small" onClick="{{clearWhatIf}}">Turn all clauses back on</button></div>
           </div>
         </sc-if>
-        <sc-if value="{{tour1}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{tour1}}">
           <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: calc(100% + 14px); left: 0; z-index: 60; width: 360px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
             <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 1 OF 4</div>
             <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Your query lives here</div>
-            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Pick one of the 5 databases, type SQL or open one of the 70 examples. Write in PostgreSQL, SQL Server, Oracle or MySQL style if you like: it is translated for you.</p>
+            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Type SQL, open one of the 70 examples, or pick one of the 5 databases. Write in PostgreSQL, SQL Server, Oracle or MySQL style if you like: it is translated for you.</p>
             <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourRun}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Run it for me</button></div>
           </div>
         </sc-if>
       </section>
 
-      <sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
-        <section class="card rise {{tc2}}" aria-label="Execution order" data-say="This is the run order. Notice FROM comes first!" style="flex: 999 1 560px; min-width: 0; padding: 16px 18px; box-sizing: border-box; animation-delay: .06s">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
-            <div>
-              <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #94a0c0">EXECUTION ORDER</div>
-              <div style="font-size: 13px; color: #b4bdd6; margin-top: 3px">The database runs these 12 stages in this order. Lit ones are in your query.</div>
+      <section class="ui-card" aria-label="How the query runs" data-say="Notice FROM comes first! Pick any step to see its rows.">
+        <sc-if value="{{waiting}}"><div class="ex-wait">{{waiting}}</div></sc-if>
+        <sc-if value="{{hasSteps}}">
+          <div class="{{tc2}}">
+            <div class="ex-steps" role="group" aria-label="Steps, in the order they run">
+              <sc-for list="{{stepList}}" as="sl"><button type="button" class="ex-step {{sl.cls}}" onClick="{{sl.pick}}" aria-current="{{sl.cur}}" title="{{sl.title}}"><b>{{sl.n}}. {{sl.clause}}<sc-if value="{{sl.flaw}}"><i class="ui-dot"></i></sc-if></b><sc-if value="{{sl.sub}}"><span>{{sl.sub}}</span></sc-if></button></sc-for>
             </div>
-            <button type="button" class="ghost" onClick="{{toggleWritten}}" style="min-height: 34px; padding: 0 12px; border: 1px solid #2e3858; border-radius: 9px; background: transparent; color: #cfd5e8; font-size: 12px; cursor: pointer">{{writtenLabel}}</button>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 12px">
-            <sc-for list="{{orderBar}}" as="o" hint-placeholder-count="12">
-              <button type="button" onClick="{{o.pick}}" title="{{o.desc}}" style="position: relative; text-align: left; min-height: 48px; padding: 6px 8px; border-radius: 10px; cursor: pointer; background: {{o.bg}}; border: 1px solid {{o.bd}}; color: {{o.fg}}; opacity: {{o.op}}">
-                <span class="mono" style="display: block; font-size: 10px; opacity: .75">#{{o.n}}</span>
-                <span style="display: block; font-size: 11.5px; font-weight: 700">{{o.label}}</span>
-                <sc-if value="{{o.count}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; right: 6px; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: rgba(0,0,0,.35)">{{o.count}}</span></sc-if>
-                <sc-if value="{{o.flaw}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; bottom: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: {{o.flaw}}"></span></sc-if>
-              </button>
-            </sc-for>
-          </div>
-          <sc-if value="{{written}}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0b1020; border: 1px solid #232b45; font-size: 12.5px; line-height: 1.7">
-              <div><span style="color: #94a0c0">You wrote:</span> <span class="mono" style="color: #e6e9f5">{{writtenOrder}}</span></div>
-              <div><span style="color: #94a0c0">It runs:</span> <span class="mono" style="color: #a5b4fc">{{runOrder}}</span></div>
-            </div>
-          </sc-if>
-          <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px">
-            <button type="button" class="ghost" onClick="{{prevStep}}" aria-label="Previous step" style="width: 38px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #e6e9f5; cursor: pointer">‹</button>
-            <button type="button" class="ghost" onClick="{{togglePlay}}" style="min-width: 76px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #e6e9f5; font-size: 13px; font-weight: 600; cursor: pointer">{{playLabel}}</button>
-            <button type="button" onClick="{{cycleSpeed}}" aria-label="Playback speed {{speedLabel}}" title="Playback speed" style="min-width: 52px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #b4bdd6; font-size: 12.5px; font-weight: 600; cursor: pointer" class="ghost mono">{{speedLabel}}</button>
-            <button type="button" class="ghost" onClick="{{nextStep}}" aria-label="Next step" style="width: 38px; height: 38px; flex: none; background: #121829; border: 1px solid #2e3858; border-radius: 10px; color: #e6e9f5; cursor: pointer">›</button>
-            <input type="range" min="0" max="{{maxStep}}" step="1" value="{{step}}" onChange="{{scrub}}" aria-label="Scrub through execution steps">
-            <span style="flex: none; font-size: 12px; color: #94a0c0">{{stepNo}} / {{stepCount}}</span>
-          </div>
-          <div class="scroll" style="display: flex; flex-direction: column; gap: 4px; margin-top: 10px; max-height: 214px; overflow-y: auto; padding-right: 4px">
-            <sc-for list="{{stepList}}" as="sl" hint-placeholder-count="5">
-              <button type="button" onClick="{{sl.pick}}" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 9px; cursor: pointer; text-align: left; background: {{sl.bg}}; border: 1px solid {{sl.bd}}; color: #e6e9f5">
-                <span class="mono" style="font-size: 11px; color: #94a0c0; width: 22px">{{sl.n}}</span>
-                <span style="font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: {{sl.cbg}}; color: {{sl.color}}; flex: none">{{sl.clause}}</span>
-                <span class="mono" style="font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0">{{sl.title}}</span>
-                <sc-if value="{{sl.block}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; color: #6ee7b7; flex: none">{{sl.block}}</span></sc-if>
-                <span style="font-size: 11.5px; color: #94a0c0; flex: none">{{sl.io}}</span>
-              </button>
-            </sc-for>
-          </div>
-          <sc-if value="{{tour2}}" hint-placeholder-val="{{ false }}">
-            <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: calc(100% + 14px); left: 18px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
-              <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 2 OF 4</div>
-              <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Written order vs run order</div>
-              <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">You write SELECT first, but the database runs FROM first and SELECT 8th. Press Play, drag the slider, click a stage or use the ← → keys.</p>
-              <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
-            </div>
-          </sc-if>
-        </section>
-      </sc-if>
-    </div>
-
-    <sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
-      <section class="{{tc3}}" aria-label="Current step" tabindex="0" onKeyDown="{{stepKey}}" style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; outline: none">
-        <div class="card {{riseCls}}" style="flex: 1 1 320px; min-width: 0; padding: 20px; box-sizing: border-box; align-self: flex-start">
-          <sc-if value="{{st.block}}" hint-placeholder-val="{{ false }}"><div style="display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.45); color: #6ee7b7">{{st.block}}</div></sc-if>
-          <div style="display: flex; align-items: center; gap: 10px">
-            <span style="padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: {{st.cbg}}; color: {{st.color}}">{{st.clause}}</span>
-            <span style="font-size: 12px; color: #94a0c0">Step {{stepNo}} of {{stepCount}} · {{st.stageName}}</span>
-          </div>
-          <h2 class="hd mono" style="font-size: 20px; line-height: 1.3; margin: 12px 0 8px; word-break: break-word">{{st.title}}</h2>
-          <p style="margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: #dfe4f3">{{st.caption}}</p>
-          <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px">
-            <span class="hd" style="font-size: 30px; font-weight: 700">{{st.rowsIn}}</span><span style="color: #94a0c0">→</span><span class="hd" style="font-size: 30px; font-weight: 700; color: {{st.outFg}}">{{st.rowsOut}}</span><span style="font-size: 13px; color: #94a0c0">rows</span>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; margin-bottom: 14px">
-            <sc-for list="{{st.dots}}" as="dt" hint-placeholder-count="12"><span class="{{dt.cls}}" style="width: 11px; height: 11px; border-radius: 50%; background: {{dt.c}}"></span></sc-for>
-          </div>
-          <sc-for list="{{st.detail}}" as="dl" hint-placeholder-count="2"><p style="margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: #b4bdd6">{{dl}}</p></sc-for>
-          <sc-for list="{{st.flaws}}" as="fl" hint-placeholder-count="1">
-            <div style="margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: {{fl.bg}}; border: 1px solid {{fl.bd}}; font-size: 12.5px; line-height: 1.5"><b style="color: {{fl.fg}}">{{fl.tag}} · {{fl.title}}</b><br><span style="color: #cfd5e8">{{fl.fix}}</span></div>
-          </sc-for>
-          <div style="margin-top: 12px; font-size: 12px; color: #6b7599">Tip: click this area and use ← → to move between steps.</div>
-        </div>
-
-        <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-          <sc-if value="{{quizOpen}}" hint-placeholder-val="{{ false }}">
-            <div class="card rise" style="padding: 22px; border-color: #4f46e5">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
-                <span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #a5b4fc">PREDICT BEFORE PEEKING</span>
-                <span style="font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(79,70,229,.2); color: #c7d2fe">Score {{quizC}} / {{quizT}}</span>
-              </div>
-              <div class="hd" style="font-size: 20px; margin: 10px 0 14px">{{st.rowsIn}} rows go into <span class="mono" style="color: #a5b4fc">{{st.clause}}</span>. How many come out?</div>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                <sc-for list="{{quizChoices}}" as="qc" hint-placeholder-count="4"><button type="button" class="ghost" onClick="{{qc.pick}}" style="min-width: 86px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #2e3858; background: #121829; color: #e6e9f5; font-size: 15px; font-weight: 600; cursor: pointer">{{qc.label}}</button></sc-for>
-              </div>
-            </div>
-          </sc-if>
-          <sc-if value="{{quizResult}}" hint-placeholder-val="{{ false }}">
-            <div class="rise" style="padding: 12px 16px; border-radius: 12px; font-size: 13.5px; background: {{quizResBg}}; border: 1px solid {{quizResBd}}; color: #e6e9f5">{{quizResult}}</div>
-          </sc-if>
-          <sc-if value="{{showPanes}}" hint-placeholder-val="{{ true }}">
-            <sc-if value="{{st.venn}}" hint-placeholder-val="{{ false }}">
-              <div class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 18px">
-                <svg width="150" height="84" viewBox="0 0 200 110" aria-hidden="true"><defs><clipPath id="vennM"><circle cx="78" cy="55" r="46"></circle></clipPath></defs><circle cx="78" cy="55" r="46" fill="{{st.vl}}" stroke="#818cf8" stroke-width="2"></circle><circle cx="122" cy="55" r="46" fill="{{st.vr}}" stroke="#fb923c" stroke-width="2"></circle><circle cx="122" cy="55" r="46" fill="rgba(165,180,252,.7)" clip-path="url(#vennM)"></circle><text x="48" y="59" font-size="13" fill="#e6e9f5" font-family="Inter">L</text><text x="144" y="59" font-size="13" fill="#e6e9f5" font-family="Inter">R</text></svg>
-                <div style="flex: 1; min-width: 220px">
-                  <div class="hd" style="font-size: 17px; font-weight: 700">{{st.joinType}} JOIN</div>
-                  <div style="font-size: 13px; line-height: 1.6; color: #b4bdd6; margin-top: 4px">{{st.joinStats}}</div>
-                </div>
+            <sc-if value="{{tour2}}">
+              <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: calc(100% + 14px); left: 14px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+                <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 2 OF 4</div>
+                <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Written order vs run order</div>
+                <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">You write SELECT first, but the database starts with FROM. These are the steps in the order they run, with the number of rows left after each one. Click a step, press Play or use the ← → keys.</p>
+                <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
               </div>
             </sc-if>
-            <sc-if value="{{st.structure}}" hint-placeholder-val="{{ false }}">
-              <div class="card" style="padding: 18px">
-                <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #c084fc">STRUCTURE ONLY</div>
-                <div class="hd" style="font-size: 18px; margin: 6px 0">{{st.structText}}</div>
-                <div style="font-size: 13px; color: #b4bdd6">No rows are read in this mode. Use Fill sample rows to make tables with test data and watch real rows move.</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{err.show}}"><div class="ui-note err" role="alert" style="margin: 12px 14px"><b>{{err.title}}</b> {{err.detail}}</div></sc-if>
+        <sc-if value="{{structNote}}"><div class="ui-note" style="margin: 12px 14px">{{structNote}}
+          <div class="ui-row"><button type="button" class="ui-btn small" onClick="{{fillSample}}">Make sample rows</button><sc-if value="{{isStructMode}}"><button type="button" class="ui-btn small" onClick="{{modeRun}}">Run on data</button></sc-if><sc-if value="{{missing}}"><a class="ui-btn small" href="#/data">Add my data</a></sc-if></div></div></sc-if>
+        <sc-if value="{{hasSteps}}">
+          <div class="{{tc3}}" tabindex="0" role="group" aria-label="Current step. Left and right arrow keys move between steps." onKeyDown="{{stepKey}}">
+            <div class="ex-say" aria-live="polite">
+              <sc-if value="{{st.venn}}"><svg width="92" height="52" viewBox="0 0 200 110" aria-hidden="true" style="flex: none; margin-top: 4px"><defs><clipPath id="vennM"><circle cx="78" cy="55" r="46"></circle></clipPath></defs><circle cx="78" cy="55" r="46" fill="{{st.vl}}" stroke="#818cf8" stroke-width="3"></circle><circle cx="122" cy="55" r="46" fill="{{st.vr}}" stroke="#fb923c" stroke-width="3"></circle><circle cx="122" cy="55" r="46" fill="rgba(129,140,248,.7)" clip-path="url(#vennM)"></circle></svg></sc-if>
+              <div style="flex: 1; min-width: 0">
+                <h2>{{st.plain}}</h2>
+                <p><code>{{st.title}}</code></p>
+                <p class="cap">{{st.caption}}</p>
+              </div>
+              <sc-if value="{{st.count}}"><div class="ex-count" style="color: {{st.countFg}}">{{st.count}}<small>{{st.countNote}}</small></div></sc-if>
+            </div>
+            <sc-if value="{{quizOpen}}">
+              <div style="padding: 6px 16px 22px">
+                <div class="hd" style="font-size: 19px; margin-bottom: 12px">{{st.rowsIn}} rows go in. How many come out?</div>
+                <div class="ui-row"><sc-for list="{{quizChoices}}" as="qc"><button type="button" class="ui-btn" onClick="{{qc.pick}}" style="min-width: 86px; min-height: 44px">{{qc.label}}</button></sc-for><span class="ui-muted ui-push">Score {{quizC}} / {{quizT}}</span></div>
               </div>
             </sc-if>
-            <sc-for list="{{panes}}" as="p" hint-placeholder-count="1">
-              <div>
-                <sc-if value="{{p.op}}" hint-placeholder-val="{{ false }}"><div style="text-align: center; margin: 0 0 10px"><span class="mono" style="padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(244,114,182,.15); border: 1px solid #f472b6; color: #fbcfe8">{{p.op}}</span></div></sc-if>
-                <div class="card" style="overflow: hidden">
-                  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #1e2640">
-                    <span style="font-size: 13px; font-weight: 700; color: {{p.tfg}}">{{p.title}}</span>
-                    <span style="font-size: 12px; color: #94a0c0">{{p.sub}}</span>
-                  </div>
-                  <div class="scroll" style="overflow: auto; max-height: {{p.maxH}}">
-                    <table class="t mono">
-                      <thead><tr><sc-for list="{{p.cols}}" as="pc" hint-placeholder-count="4"><th scope="col" style="color: {{pc.fg}}; font-weight: 600">{{pc.label}}</th></sc-for></tr></thead>
-                      <tbody><sc-for list="{{p.rows}}" as="pr" hint-placeholder-count="5"><tr style="background: {{pr.bg}}"><sc-for list="{{pr.cells}}" as="ce"><td style="color: {{ce.fg}}; font-style: {{ce.fs}}; text-decoration: {{ce.deco}}; font-weight: {{ce.fw}}">{{ce.t}}</td></sc-for></tr></sc-for></tbody>
-                    </table>
-                  </div>
-                  <sc-if value="{{p.more}}" hint-placeholder-val="{{ false }}"><button type="button" class="ghost" onClick="{{toggleAll}}" style="display: block; width: 100%; min-height: 36px; border: 0; border-top: 1px solid #1e2640; background: transparent; color: #a5b4fc; font-size: 12.5px; cursor: pointer">{{p.more}}</button></sc-if>
+            <sc-if value="{{quizResult}}"><div class="ui-note {{quizCls}}" style="margin: 0 14px 12px">{{quizResult}}</div></sc-if>
+            <sc-if value="{{showPanes}}">
+              <sc-if value="{{paneTabs}}"><div class="ui-seg" role="tablist" aria-label="Tables at this step"><sc-for list="{{paneTabs}}" as="pt"><button type="button" role="tab" aria-selected="{{pt.on}}" onClick="{{pt.pick}}">{{pt.label}}</button></sc-for></div></sc-if>
+              <sc-for list="{{panes}}" as="p">
+                <div class="ui-tbl {{animCls}}" tabindex="0" role="region" aria-label="{{p.title}}, {{p.sub}}">
+                  <table>
+                    <thead><tr><sc-for list="{{p.cols}}" as="pc"><th scope="col" class="{{pc.cls}}">{{pc.label}}</th></sc-for></tr></thead>
+                    <tbody><sc-for list="{{p.rows}}" as="pr"><tr class="{{pr.cls}}"><sc-for list="{{pr.cells}}" as="ce"><td class="{{ce.cls}}"><sc-if value="{{ce.dot}}"><i class="gdot" style="background: {{ce.dot}}"></i></sc-if>{{ce.t}}</td></sc-for></tr></sc-for></tbody>
+                  </table>
+                  <sc-if value="{{p.empty}}"><div class="ui-muted" style="padding: 14px 16px">No rows are left at this step.</div></sc-if>
                 </div>
+                <sc-if value="{{p.more}}"><button type="button" class="ui-btn quiet small" onClick="{{toggleAll}}" style="width: 100%; border-radius: 0; border-top: 1px solid var(--line-soft)">{{p.more}}</button></sc-if>
+              </sc-for>
+              <sc-if value="{{noPanes}}"><div class="ui-muted" style="padding: 14px 16px; border-top: 1px solid var(--line-soft)">{{noPanes}}</div></sc-if>
+            </sc-if>
+            <sc-if value="{{tour3}}">
+              <div class="rise tour-tip tip-side {{tipFloat}}" style="position: absolute; z-index: 60; width: 340px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+                <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 3 OF 4</div>
+                <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">See which rows stay</div>
+                <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">This table shows the rows at the current step. Rows the step drops are red and crossed out. The number on the right shows how many went in and how many came out.</p>
+                <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
               </div>
-            </sc-for>
-            <sc-if value="{{noPanes}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 18px; font-size: 13.5px; color: #b4bdd6">{{noPanes}}</div></sc-if>
-          </sc-if>
-        </div>
-        <sc-if value="{{tour3}}" hint-placeholder-val="{{ false }}">
-          <div class="rise tour-tip {{tipFloat}}" style="position: absolute; top: 20px; right: 20px; z-index: 60; width: 370px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
-            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 3 OF 4</div>
-            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Every dot is a row</div>
-            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Each step shows the rows going in and out. Rows a filter drops fall away and are crossed out in the table, with TRUE / FALSE / UNKNOWN for each one.</p>
-            <div style="display: flex; justify-content: space-between; align-items: center"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">Skip tour</button><button type="button" onClick="{{tourNext}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Next</button></div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasModel}}">
+          <div class="ex-ctrl">
+            <sc-if value="{{hasSteps}}">
+              <button type="button" class="ui-btn" onClick="{{prevStep}}" aria-label="Previous step" disabled="{{atFirst}}">←</button>
+              <button type="button" class="ui-btn" onClick="{{togglePlay}}" style="min-width: 72px">{{playLabel}}</button>
+              <button type="button" class="ui-btn" onClick="{{nextStep}}" aria-label="Next step" disabled="{{atLast}}">→</button>
+              <span class="ui-muted">Step {{stepNo}} of {{stepCount}}</span>
+              <button type="button" class="ui-btn quiet" onClick="{{cycleSpeed}}" aria-label="Playback speed {{speedLabel}}" title="Playback speed">{{speedLabel}}</button>
+            </sc-if>
+            <div class="ui-pop ui-push {{tc4}}">
+              <button type="button" class="ui-btn" data-menu="deep" aria-expanded="{{deepOpen}}" onClick="{{toggleDeep}}">Go deeper<sc-if value="{{hasFlaws}}"><i class="ui-dot" title="{{flawCount}} found in this query"></i></sc-if></button>
+              <sc-if value="{{deepOpen}}">
+                <div class="ui-menu ex-menu2 {{menuCls}}">
+                  <sc-for list="{{tools}}" as="tb"><button type="button" onClick="{{tb.pick}}" aria-current="{{tb.on}}">{{tb.label}}<sc-if value="{{tb.badge}}"><span class="n">{{tb.badge}}</span></sc-if><span class="d">{{tb.desc}}</span></button></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{tour4}}">
+                <div class="rise tour-tip {{tipFloat}}" style="position: absolute; bottom: calc(100% + 14px); right: 0; z-index: 60; width: 380px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
+                  <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 4 OF 4</div>
+                  <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Go deeper when you want</div>
+                  <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Mistakes with one-click fixes, the query plan, tables and ER diagram, performance, a row tracer, what-if switches and more. They open below. A red dot means a possible mistake was found.</p>
+                  <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTour}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Start exploring</button></div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{hasNotes}}">
+          <div class="ex-more">
+            <sc-for list="{{st.flaws}}" as="fl"><div class="ui-note {{fl.cls}}"><b>{{fl.tag}}: {{fl.title}}</b> {{fl.fix}}</div></sc-for>
+            <sc-for list="{{st.detail}}" as="dl"><p>{{dl}}</p></sc-for>
           </div>
         </sc-if>
       </section>
+    </div>
 
-      <section class="card {{tc4}}" aria-label="Go deeper" data-say="Go deeper: flaws, ER diagram, performance and more." style="margin-top: 18px; padding: 8px 8px 18px">
-        <div role="tablist" class="scroll" style="display: flex; gap: 4px; overflow-x: auto; padding: 4px; border-bottom: 1px solid #1e2640">
-          <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="9">
-            <button type="button" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; background: {{tb.bg}}; color: {{tb.fg}}">{{tb.label}}<sc-if value="{{tb.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; padding: 1px 7px; border-radius: 999px; background: {{tb.bbg}}; color: #0b0f19">{{tb.badge}}</span></sc-if></button>
-          </sc-for>
-        </div>
-        <div style="padding: 16px 12px 0">
+    <sc-if value="{{deep}}">
+      <section class="ui-card ex-deep" id="deep" aria-label="{{deepTitle}}" data-say="Digging deeper. I like it.">
+        <div class="ex-deep-head"><h2 tabindex="-1" id="deep-h">{{deepTitle}}</h2><span class="ui-muted">{{deepDesc}}</span><button type="button" class="ui-btn small ui-push" onClick="{{closeDeep}}">Close</button></div>
+        <div class="ex-deep-body">
+          <sc-if value="{{tabOrder}}">
+            <p class="ui-muted" style="margin: 0 0 12px">A database works through these 12 stages in this order. The bright ones are in your query. Click one to jump to it.</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px">
+              <sc-for list="{{orderBar}}" as="o"><button type="button" class="ex-step" onClick="{{o.pick}}" title="{{o.desc}}" disabled="{{o.off}}" style="opacity: {{o.op}}; border-style: {{o.bs}}"><b>{{o.n}}. {{o.label}}<sc-if value="{{o.flaw}}"><i class="ui-dot"></i></sc-if></b><span>{{o.note}}</span></button></sc-for>
+            </div>
+            <p style="margin: 14px 0 0; line-height: 1.9"><span class="ui-muted">You wrote:</span> <span class="mono" style="font-size: 13px">{{writtenOrder}}</span><br><span class="ui-muted">It runs:</span> <span class="mono" style="font-size: 13px; color: var(--accent-text)">{{runOrder}}</span></p>
+          </sc-if>
 
           <sc-if value="{{tabPlan}}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px">
@@ -472,14 +379,6 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           </sc-if>
 
         </div>
-        <sc-if value="{{tour4}}" hint-placeholder-val="{{ false }}">
-          <div class="rise tour-tip {{tipFloat}}" style="position: absolute; bottom: calc(100% + 14px); left: 12px; z-index: 60; width: 380px; background: #fff; color: #141a2e; border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55)">
-            <div style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #4f46e5">STEP 4 OF 4</div>
-            <div class="hd" style="font-weight: 700; font-size: 19px; margin: 6px 0 8px">Go deeper when you want</div>
-            <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #3b4260">Query plan, flaws with one-click fixes, ER diagram and tables, result, compare A/B, performance, a plain-English story, a row tracer and what-if switches. All in one strip, out of the way.</p>
-            <div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{endTour}}" class="tour-next" style="background: #4f46e5; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer">Start exploring</button></div>
-          </div>
-        </sc-if>
       </section>
     </sc-if>
   </main>
@@ -556,12 +455,22 @@ class Component extends DCLogic {
   static STAGE_COLOR = { from: '#38bdf8', join: '#fb923c', where: '#f87171', group: '#c084fc', agg: '#c084fc', having: '#fbbf24', window: '#34d399', qualify: '#34d399', select: '#cbd5e1', expr: '#cbd5e1', distinct: '#f472b6', combine: '#f472b6', order: '#e0b388', limit: '#f87171', result: '#6ee7b7', error: '#f87171' };
   static CLAUSE_COLOR = { FROM: '#38bdf8', JOIN: '#fb923c', WHERE: '#f87171', 'GROUP BY': '#c084fc', HAVING: '#fbbf24', WINDOW: '#34d399', QUALIFY: '#34d399', SELECT: '#cbd5e1', DISTINCT: '#f472b6', 'SET OP': '#f472b6', 'ORDER BY': '#e0b388', LIMIT: '#f87171' };
   static STAGE_NAME = { from: 'load rows', join: 'combine tables', where: 'filter rows', group: 'make groups', agg: 'summarise groups', having: 'filter groups', window: 'window function', qualify: 'filter window rows', select: 'pick columns', expr: 'compute a column', distinct: 'remove duplicates', combine: 'set operation', order: 'sort', limit: 'cut to n rows', result: 'temporary table ready', error: 'error' };
+  // plain-English heading for each step
+  static PLAIN = { FROM: 'Start with the table', JOIN: 'Match up two tables', WHERE: 'Keep only the rows that pass', 'GROUP BY': 'Put rows into groups', HAVING: 'Keep only the groups that pass', WINDOW: 'Calculate across related rows', QUALIFY: 'Filter on the calculated value', SELECT: 'Pick the columns', DISTINCT: 'Remove duplicates', 'SET OP': 'Combine two results', 'ORDER BY': 'Sort the rows', LIMIT: 'Keep the first rows' };
+  // the "Go deeper" menu: id, name, one line about it
+  static TOOLS = [
+    ['flaws', 'Possible mistakes', 'What could go wrong, with fixes'], ['result', 'Final result', 'All rows, and a CSV download'],
+    ['plan', 'Query plan', 'How tables feed each other'], ['tables', 'Tables and ER diagram', 'The data behind the query'],
+    ['story', 'Plain-English story', 'The whole query in sentences'], ['order', 'Execution order', 'All 12 stages, written vs run order'],
+    ['trace', 'Row tracer', 'Follow one row through every step'], ['whatif', 'What-if', 'Switch a clause off and compare'],
+    ['compare', 'Compare two queries', 'Rows only in A, only in B, in both'], ['perf', 'Performance', 'What takes the time']
+  ];
   static WRITTEN = ['SELECT', 'DISTINCT', 'FROM', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING', 'WINDOW', 'QUALIFY', 'SET OP', 'ORDER BY', 'LIMIT'];
   static QUIZ_STAGES = { where: 1, having: 1, qualify: 1, join: 1, agg: 1, distinct: 1, limit: 1 };
   static GROUP_COLORS = ['#818cf8', '#34d399', '#fb923c', '#f472b6', '#38bdf8', '#fbbf24', '#c084fc', '#f87171', '#a3e635', '#2dd4bf'];
   static SEV = { error: { tag: 'Error', c: '#f87171', bg: 'rgba(248,113,113,.08)', fg: '#fecaca', r: 0 }, warn: { tag: 'Risk', c: '#fb923c', bg: 'rgba(251,146,60,.08)', fg: '#fed7aa', r: 1 }, info: { tag: 'Tip', c: '#38bdf8', bg: 'rgba(56,189,248,.07)', fg: '#bae6fd', r: 2 } };
   static alpha(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
-  static cellOf(v, extra) { const c = v == null ? { t: 'NULL', fg: '#6b7599', fs: 'italic', deco: 'none', fw: '400' } : { t: String(v), fg: '#dfe4f3', fs: 'normal', deco: 'none', fw: '400' }; return extra ? Object.assign(c, extra) : c; }
+  static cellOf(v, extra) { const c = v == null ? { t: 'NULL', fg: '#94a0c0', fs: 'italic', deco: 'none', fw: '400' } : { t: String(v), fg: '#dfe4f3', fs: 'normal', deco: 'none', fw: '400' }; return extra ? Object.assign(c, extra) : c; }
   static xmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   static short(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
   constructor(props) {
@@ -572,8 +481,8 @@ class Component extends DCLogic {
     const ex0 = EX[0] || { sql: 'SELECT name, salary\nFROM employees\nWHERE salary > 80000\nORDER BY salary DESC\nLIMIT 3;', ds: ['hr'] };
     this.state = {
       ready: false, sql: (last && last.sql) || ex0.sql, ds: (last && last.ds) || 'hr', mode: 'run', autoReset: true,
-      quiz: false, quizAns: {}, quizC: 0, quizT: 0, view: 'idle', step: 0, playing: false, speed: 1, showAll: false, written: false,
-      tab: 'plan', zoom: 1, pal: false, palQ: '', palG: 'all', glos: false, glosQ: '', tour: 0, welcome: !tourDone, from: '',
+      quiz: false, quizAns: {}, quizC: 0, quizT: 0, step: 0, pane: 0, playing: false, speed: 1, showAll: false, menu: '', menuDown: false,
+      tab: '', zoom: 1, pal: false, palQ: '', palG: 'all', glos: false, glosQ: '', tour: 0, welcome: !tourDone, from: '',
       cmpA: '', cmpB: '', cmpOut: null, bench: null, benching: false, traceIdx: 0, whatIf: [], peek: '', toast: '', v: 0, anim: 0
     };
     this.model = null; this.caret = null;
@@ -583,14 +492,51 @@ class Component extends DCLogic {
       if (!window.initSqlJs || !window.SQLViz || !window.VizDatasets || !window.VizModel || !window.VizHelpers) { this._t = setTimeout(go, 120); return; }
       window.initSqlJs().then(SQL => {
         this.SQL = SQL; this.fresh();
+        if (this.openLink()) return;
         let h = null; try { h = JSON.parse(window.localStorage.getItem('svs-handoff') || 'null'); window.localStorage.removeItem('svs-handoff'); } catch (e) {}
-        if (h && h.sql) { this.setState({ ready: true, sql: h.sql, ds: h.ds || this.state.ds, from: h.from || '', welcome: false, whatIf: [] }); this.run({ sql: h.sql, whatIf: [] }); }
-        else this.setState({ ready: true });
+        if (h && h.sql) { this.setState({ ready: true, sql: h.sql, ds: h.ds || this.state.ds, from: h.from || '', welcome: false, whatIf: [] }); this.run({ sql: h.sql, whatIf: [] }); return; }
+        this.setState({ ready: true });
+        // Show the steps straight away. A query that froze the page last time (svs-busy is still set) waits for a click.
+        let busy = false; try { busy = window.localStorage.getItem('svs-busy') === '1'; } catch (e) {}
+        if (!busy) this.run();
       });
     };
     go();
+    this._away = e => { if (this.state.menu && !(e.target.closest && e.target.closest('.ui-pop'))) this.setState({ menu: '' }); };
+    this._esc = e => {
+      if (e.key !== 'Escape') return;
+      const s = this.state;
+      if (s.menu) { const b = document.querySelector('.pg-Main [data-menu="' + s.menu + '"]'); this.setState({ menu: '' }); if (b) b.focus(); }
+      else if (s.pal || s.glos) this.setState({ pal: false, glos: false });
+    };
+    document.addEventListener('click', this._away); document.addEventListener('keydown', this._esc);
   }
-  componentWillUnmount() { clearTimeout(this._t); clearInterval(this._play); clearTimeout(this._toast); }
+  componentWillUnmount() { clearTimeout(this._t); clearInterval(this._play); clearTimeout(this._toast); clearTimeout(this._tv); document.removeEventListener('click', this._away); document.removeEventListener('keydown', this._esc); }
+
+  /* ---------- share links: #/visualize?ds=<database>&q=<query, base64url> ----------
+     The query sits after the #, so it is never sent to the server. Tables from "Your data" are not in the link. */
+  static encodeQ(t) { let b = ''; new TextEncoder().encode(t).forEach(x => { b += String.fromCharCode(x); }); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  static decodeQ(t) { const b = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(b, c => c.charCodeAt(0))); }
+  // Opens the query in the address, if there is one. app.js also calls this when a link is opened while this screen is showing.
+  openLink() {
+    const m = /^#\/?\w*\?(.*)$/.exec(window.location.hash || ''); if (!m || !this.SQL) return false;
+    const par = new URLSearchParams(m[1]), q = par.get('q'); if (!q) return false;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/visualize');
+    let sql = ''; try { sql = Component.decodeQ(q); } catch (e) {}
+    if (!sql.trim()) { this.setState({ ready: true }); this.say('This link is damaged, so the query could not be opened.'); return false; }
+    const D = window.VizDatasets, ds = D.DATASETS[par.get('ds')] ? par.get('ds') : this.state.ds;
+    this.setState({ ready: true, sql, ds, from: 'a shared link', welcome: false, whatIf: [], mode: 'run', tour: 0 });
+    this.run({ sql, ds, mode: 'run', whatIf: [] });
+    return true;
+  }
+  copyLink() {
+    const s = this.state, url = (window.location.protocol === 'file:' ? window.location.href.split('#')[0] : window.location.origin + '/') + '#/visualize?ds=' + encodeURIComponent(s.ds) + '&q=' + Component.encodeQ(s.sql);
+    if (url.length > 8000) { this.say('This query is too long for a link. Copy the SQL text instead.'); return; }
+    const own = s.ds === 'custom' || this.userTables().some(t => new RegExp('\\b' + t.name + '\\b', 'i').test(s.sql));
+    const ok = () => this.say(own ? 'Link copied. It holds the query only, not your own tables.' : 'Link copied. It opens this query and database.');
+    const old = () => { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select(); let done = false; try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else this.say('Your browser blocked copying the link.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, old); else old();
+  }
   fresh() {
     this.E = window.SQLViz.makeEngine(this.SQL);
     this.E.exec(window.VizDatasets.seedFor(window.VizDatasets.ORDER));
@@ -661,17 +607,42 @@ class Component extends DCLogic {
     if (autoReset && this.base) this.E.replace(this.base);
     const eff = this.effective(sql, whatIf);
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    try { this.model = this.analyzeText(eff, mode, this.E); } catch (e) { this.model = { timeline: [], graph: { nodes: [], edges: [] }, findings: [], errors: [{ title: 'Could not visualize this query', detail: String(e.message || e) }], usedClauses: new Set(), ORDER_CLAUSES: [], finalResult: null, notes: [] }; }
+    try { window.localStorage.setItem('svs-busy', '1'); } catch (e) {}
+    this.missing = false;
+    try {
+      this.model = this.analyzeText(eff, mode, this.E);
+      // a table that is not loaded here: explain the steps without rows instead of stopping at an error
+      const e0 = this.model.errors && this.model.errors[0];
+      if (mode === 'run' && e0 && /no such table|table \S+ does not exist/i.test((e0.title || '') + ' ' + (e0.detail || ''))) {
+        let m2 = null; try { m2 = this.analyzeText(eff, 'structure', this.E); } catch (e) {}
+        if (m2 && m2.timeline.length && !(m2.errors && m2.errors.length)) { this.model = m2; this.missing = true; }
+      }
+    } catch (e) { this.model = { timeline: [], graph: { nodes: [], edges: [] }, findings: [], errors: [{ title: 'Could not visualize this query', detail: String(e.message || e) }], usedClauses: new Set(), ORDER_CLAUSES: [], finalResult: null, notes: [] }; }
+    try { window.localStorage.removeItem('svs-busy'); } catch (e) {}
     this.ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     this.effSql = eff; this.perfCache = null; this.traceCache = null;
     const total = this.model.finalResult ? this.model.finalResult.total : null;
     if (!whatIf.length) this.baseCount = total;
     try { window.localStorage.setItem('svs-last', JSON.stringify({ sql, ds: o.ds || s.ds })); } catch (e) {}
-    this.setState({ view: 'run', step: 0, showAll: false, quizAns: {}, bench: null, traceIdx: 0, v: s.v + 1, anim: s.anim + 1 });
+    // open on the first step that changes the number of rows, not on "12 to 12"
+    const T = this.model.timeline, first = T.findIndex(x => x.rowsIn != null && x.rowsOut != null && x.rowsIn !== x.rowsOut);
+    this.setState({ step: Math.max(0, first), pane: 0, showAll: false, quizAns: {}, bench: null, traceIdx: 0, menu: '', v: s.v + 1, anim: s.anim + 1 });
+    this.showStep();
   }
   onGlobalKey(e) { if (!this.model || !this.model.timeline || !this.model.timeline.length) return false; if (e.key === 'ArrowRight') { this.stopPlay(); this.go(this.state.step + 1); return true; } if (e.key === 'ArrowLeft') { this.stopPlay(); this.go(this.state.step - 1); return true; } if (e.key === 'Escape' && this.state.playing) { this.stopPlay(); return true; } return false; }
   stopPlay() { clearInterval(this._play); this._play = null; if (this.state.playing) this.setState({ playing: false }); }
-  go(i) { const n = this.model ? this.model.timeline.length : 0; if (!n) return; this.setState({ step: Math.max(0, Math.min(n - 1, i)), anim: this.state.anim + 1, showAll: false }); }
+  go(i) { const n = this.model ? this.model.timeline.length : 0; if (!n) return; this.setState({ step: Math.max(0, Math.min(n - 1, i)), pane: 0, anim: this.state.anim + 1, showAll: false }); this.showStep(); }
+  // keep the current step button in view inside its strip (without moving the page)
+  showStep() { setTimeout(() => { const b = document.querySelector('.pg-Main .ex-step[aria-current]'), box = b && b.parentElement; if (box) box.scrollLeft = b.offsetLeft - box.offsetLeft - 90; }, 0); }
+  openMenu(id) {
+    if (this.state.menu === id) { this.setState({ menu: '' }); return; }
+    this.setState({ menu: id, menuDown: false }, () => { const m = document.querySelector('.pg-Main .ui-menu'); if (m && m.getBoundingClientRect().top < 8) this.setState({ menuDown: true }); });
+  }
+  openTool(id) {
+    if (id === 'glossary') { this.setState({ menu: '', glos: true, glosQ: '' }); return; }
+    this.setState({ tab: id, menu: '' });
+    setTimeout(() => { const el = document.getElementById('deep'), hd = document.getElementById('deep-h'); if (!el) return; el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); if (hd) hd.focus({ preventScroll: true }); }, 30);
+  }
   jumpTo(stepId) { const i = this.model.timeline.findIndex(x => x.id === stepId); if (i >= 0) this.go(i); }
   loadExample(ex) {
     const ds = (ex.ds && ex.ds[0]) || this.state.ds;
@@ -689,35 +660,44 @@ class Component extends DCLogic {
   applySql(sql, msg) { this.setState({ sql, whatIf: [] }); this.run({ sql, whatIf: [] }); if (msg) this.say(msg); }
 
   /* ---------- step views ---------- */
+  static cell(v, cls) { return v == null ? { t: 'NULL', cls: 'null' } : { t: typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 1e4) / 1e4) : String(v), cls: cls || '' }; }
   pane(title, d, o) {
     o = o || {};
     const cap = this.state.showAll ? 1000 : (o.cap || 40);
     const cols = d.cols || [], rows = d.rows || [];
     const keepIdx = cols.indexOf('__keep');
-    const idx = []; const head = [];
-    if (keepIdx >= 0) head.push({ label: 'result', fg: '#fbbf24' });
-    if (o.extraHead) head.push(o.extraHead);
+    const vis = [];
     cols.forEach((c, j) => {
       const m = o.colMap ? o.colMap(c, j) : null;
-      if (m === false) return;
       if (!m && (/^#/.test(c) || /^__/.test(c))) return;
-      idx.push({ j, hl: m && m.hl });
-      head.push({ label: m ? m.label : c, fg: m && m.fg ? m.fg : '#94a0c0' });
+      vis.push({ j, label: m ? m.label : c.replace(/^group key: /, ''), cls: (m && m.cls) || '' });
     });
+    // every column from the same table: "employees.name" reads better as "name"
+    const own = vis.filter(x => /^(used)?$/.test(x.cls)), pre = new Set(own.map(x => (/^(\w+)\.\w/.exec(x.label) || [])[1]));
+    if (own.length > 1 && pre.size === 1 && !pre.has(undefined)) own.forEach(x => { x.label = x.label.replace(/^\w+\./, ''); });
+    // columns named in the clause come first, so nobody has to scroll sideways to see why a row was dropped
+    if (o.clause) {
+      const txt = String(o.clause).replace(/'(?:[^']|'')*'/g, ' ').replace(/\(\s*SELECT[\s\S]*\)/i, ' ').replace(/\b\w+\./g, '');
+      vis.forEach(x => { const n = x.label.split('.').pop().replace(/[^\w ]/g, ''); if (!x.cls && n && new RegExp('(^|\\W)' + n + '(\\W|$)', 'i').test(txt)) x.cls = 'used'; });
+      vis.sort((a, b) => (b.cls === 'used' ? 1 : 0) - (a.cls === 'used' ? 1 : 0));
+    }
+    const head = [];
+    if (keepIdx >= 0) head.push({ label: 'passes?', cls: '' });
+    if (o.extraHead) head.push({ label: o.extraHead, cls: '' });
+    vis.forEach(x => head.push({ label: x.label, cls: x.cls }));
     const out = rows.slice(0, cap).map((r, i) => {
-      let drop = false, kc = null;
-      if (keepIdx >= 0) { const k = r[keepIdx]; drop = k !== 1; kc = k === 1 ? Component.cellOf('TRUE', { fg: '#6ee7b7', fw: '700' }) : k == null ? Component.cellOf('UNKNOWN', { fg: '#fbbf24', fw: '700' }) : Component.cellOf('FALSE', { fg: '#fca5a5', fw: '700' }); }
-      if (o.dropRow && o.dropRow(r, i)) drop = true;
+      let drop = false;
       const cells = [];
-      if (kc) cells.push(kc);
+      if (keepIdx >= 0) { const k = r[keepIdx]; drop = k !== 1; cells.push(k === 1 ? { t: 'TRUE', cls: 'new why' } : k == null ? { t: 'UNKNOWN', cls: 'maybe why' } : { t: 'FALSE', cls: 'no why' }); }
+      if (o.dropRow && o.dropRow(r, i)) drop = true;
       if (o.extraCell) cells.push(o.extraCell(r, i));
-      idx.forEach(x => { const c = Component.cellOf(r[x.j]); if (x.hl) { c.fg = r[x.j] == null ? '#6b7599' : x.hl; c.fw = '700'; } if (drop) { c.deco = 'line-through'; c.fg = '#f19999'; } cells.push(c); });
-      const bg = drop ? 'rgba(248,113,113,.07)' : (o.rowBg ? o.rowBg(r, i) : 'transparent');
-      return { cells, bg };
+      vis.forEach(x => cells.push(Component.cell(r[x.j], x.cls)));
+      if (o.dot && cells.length) cells[0].dot = o.dot(r);
+      return { cells, cls: drop ? 'drop' : o.alone && o.alone(r, i) ? 'in alone' : 'in' };
     });
     const total = d.total != null ? d.total : rows.length;
     const more = rows.length > cap ? 'Show all ' + rows.length + ' rows' : (this.state.showAll && rows.length > (o.cap || 40) ? 'Show fewer rows' : '');
-    return { title, sub: o.sub || (total + (total === 1 ? ' row' : ' rows') + (d.truncated ? ' (first ' + rows.length + ' shown)' : '')), op: o.op || '', tfg: o.tfg || '#e6e9f5', cols: head, rows: out, more, maxH: o.maxH || '380px' };
+    return { title, tab: o.tab || title, sub: total + (total === 1 ? ' row' : ' rows') + (d.truncated ? ' (first ' + rows.length + ' shown)' : ''), cols: head, rows: out, more, empty: !out.length };
   }
   keyColor(map, key) { if (!(key in map)) map[key] = Component.GROUP_COLORS[Object.keys(map).length % Component.GROUP_COLORS.length]; return map[key]; }
   stepPanes(step) {
@@ -727,67 +707,63 @@ class Component extends DCLogic {
     if (t === 'join') {
       const L = v.left || { cols: [], rows: [] }, R = v.right || { cols: [], rows: [] };
       const lm = v.leftMatches || [], rm = v.rightMatches || [], tag = v.resultTag || [];
-      const mc = n => Component.cellOf(n == null ? '–' : n + '×', { fg: n === 0 ? '#fca5a5' : '#6ee7b7', fw: '700' });
-      const st = v.stats || {};
+      const mc = n => ({ t: n == null ? '–' : n + '×', cls: n === 0 ? 'no' : 'new' });
+      const st = v.stats || {}, nm = (X, f) => (X.cols.find(c => /^#/.test(c)) || f).slice(1);
       return {
         panes: [
-          this.pane('Left: ' + (L.cols.find(c => /^#/.test(c)) || '#left').slice(1), L, { extraHead: { label: 'matches', fg: '#fb923c' }, extraCell: (r, i) => mc(lm[i]), cap: 20, maxH: '240px', tfg: '#a5b4fc' }),
-          this.pane('Right: ' + (R.cols.find(c => /^#/.test(c)) || '#right').slice(1), R, { extraHead: { label: 'matches', fg: '#fb923c' }, extraCell: (r, i) => mc(rm[i]), cap: 20, maxH: '240px', tfg: '#fdba74' }),
-          this.pane('Joined result', d, { rowBg: (r, i) => tag[i] === 'left-only' || tag[i] === 'right-only' ? 'rgba(251,191,36,.08)' : 'transparent', extraHead: { label: 'match', fg: '#fb923c' }, extraCell: (r, i) => Component.cellOf(tag[i] || 'match', { fg: tag[i] && tag[i] !== 'match' ? '#fbbf24' : '#6ee7b7', fw: '600' }) })
+          this.pane('Joined rows', d, { extraHead: 'match', alone: (r, i) => tag[i] === 'left-only' || tag[i] === 'right-only', extraCell: (r, i) => ({ t: tag[i] || 'match', cls: tag[i] && tag[i] !== 'match' ? 'maybe' : 'new' }) }),
+          this.pane('Left table: ' + nm(L, '#left'), L, { tab: 'Left: ' + nm(L, '#left'), extraHead: 'matches', extraCell: (r, i) => mc(lm[i]) }),
+          this.pane('Right table: ' + nm(R, '#right'), R, { tab: 'Right: ' + nm(R, '#right'), extraHead: 'matches', extraCell: (r, i) => mc(rm[i]) })
         ],
-        venn: true, joinType: v.joinType || 'INNER',
+        venn: true,
         vl: /LEFT|FULL|CROSS/.test(v.joinType) ? 'rgba(99,102,241,.45)' : 'rgba(99,102,241,.07)', vr: /RIGHT|FULL|CROSS/.test(v.joinType) ? 'rgba(251,146,60,.4)' : 'rgba(251,146,60,.07)',
         joinStats: (st.left != null ? st.left + ' left rows and ' + st.right + ' right rows give ' + st.out + ' joined rows. ' : '') + (st.lu ? st.lu + ' left row(s) found no match' + (/LEFT|FULL/.test(v.joinType) ? ' and were kept with NULLs. ' : ' and were dropped. ') : '') + (st.ru ? st.ru + ' right row(s) found no match' + (/RIGHT|FULL/.test(v.joinType) ? ' and were kept with NULLs.' : ' and are not in the result.') : '') + (st.maxFan > 1 ? ' One row matched up to ' + st.maxFan + ' partners, so rows multiplied.' : '')
       };
     }
     if (t === 'combine') {
-      const parts = (v.parts || []).map((p, i) => this.pane('Part ' + (i + 1), p, { op: i > 0 ? (v.ops || [])[i - 1] : '', cap: 20, maxH: '220px' }));
-      if (v.result) parts.push(this.pane('Combined result', v.result, { op: '=', tfg: '#f9a8d4' }));
+      const parts = (v.parts || []).map((p, i) => this.pane('Part ' + (i + 1), p, { tab: (i > 0 && (v.ops || [])[i - 1] ? v.ops[i - 1] + ' ' : '') + 'part ' + (i + 1) }));
+      if (v.result) parts.unshift(this.pane('Combined result', v.result, {}));
       return { panes: parts };
     }
     if (!d || !d.cols) return { panes: [] };
-    if (t === 'where' || t === 'having') return { panes: [this.pane(step.title, d, { sub: (step.rowsOut != null ? step.rowsOut + ' of ' + step.rowsIn + ' rows kept' : '') })] };
+    if (t === 'where' || t === 'having') return { panes: [this.pane('Rows checked by ' + step.clause, d, { clause: step.title })] };
     if (t === 'expr') {
       const labels = v.labels || [];
-      return { panes: [this.pane(step.title, d, { colMap: c => { const m = /^__a(\d+)$/.exec(c); if (m) return { label: labels[+m[1]] || c, fg: '#a5b4fc' }; if (c === '__res') return { label: '→ ' + (v.resultLabel || 'result'), fg: '#6ee7b7', hl: '#6ee7b7' }; return null; } })] };
+      return { panes: [this.pane('Rows', d, { colMap: c => { const m = /^__a(\d+)$/.exec(c); if (m) return { label: labels[+m[1]] || c, cls: 'used' }; if (c === '__res') return { label: '→ ' + (v.resultLabel || 'result'), cls: 'new' }; return null; } })] };
     }
     if (t === 'order') {
       const keyCols = {}; (v.keys || []).forEach(k => { keyCols[k.col] = k.dir; });
-      return { panes: [this.pane(step.title, d, { colMap: (c, j) => keyCols[j] ? { label: c + (keyCols[j] === 'DESC' ? ' ↓' : ' ↑'), fg: '#e0b388', hl: '#f5d0a9' } : null })] };
+      return { panes: [this.pane('Sorted rows', d, { colMap: (c, j) => keyCols[j] ? { label: c + (keyCols[j] === 'DESC' ? ' ↓' : ' ↑'), cls: 'sort' } : null })] };
     }
-    if (t === 'limit') {
+    if (t === 'limit') {   // the view holds every row that arrives; LIMIT / OFFSET keeps positions from..to
       const from = v.from || 0, to = v.to == null ? Infinity : v.to;
-      return { panes: [this.pane(step.title, d, { dropRow: (r, i) => i < from || i >= to, extraHead: { label: 'pos', fg: '#94a0c0' }, extraCell: (r, i) => Component.cellOf(i + 1, { fg: '#6b7599' }) })] };
+      return { panes: [this.pane('Rows checked by LIMIT', d, { dropRow: (r, i) => i < from || i >= to, extraHead: '#', extraCell: (r, i) => ({ t: String(i + 1), cls: 'dim' }) })] };
+    }
+    if (t === 'distinct') {   // the view holds every row that arrives; the first copy stays, repeats go
+      const show = d.cols.map((c, j) => j).filter(j => !/^(#|__)/.test(d.cols[j])), seen = new Set();
+      const again = d.rows.map(r => { const k = JSON.stringify(show.map(j => r[j])), was = seen.has(k); seen.add(k); return was; });
+      const sure = !d.truncated && seen.size === step.rowsOut;   // never mark rows the engine did not drop
+      return { panes: [this.pane('Rows checked for repeats', d, sure ? { dropRow: (r, i) => again[i] } : {})] };
     }
     if (t === 'group' || t === 'agg') {
-      const n = v.nKeys || 0, map = {};
-      const bd = v.breakdown;
+      const n = v.nKeys || 0, map = {}, bd = v.breakdown;
       const o = {
-        colMap: (c, j) => j < n ? { label: c.replace(/^group key: /, '') + ' (key)', fg: '#c084fc', hl: '#d8b4fe' } : (t === 'agg' && j >= n + 1 ? { label: c, fg: '#6ee7b7', hl: '#6ee7b7' } : null),
-        rowBg: r => Component.alpha(this.keyColor(map, JSON.stringify(r.slice(0, n))), 0.1)
+        colMap: (c, j) => j < n ? { label: c.replace(/^group key: /, ''), cls: 'key' } : (t === 'agg' && j >= n + 1 ? { label: c, cls: 'new' } : null),
+        dot: n ? r => this.keyColor(map, JSON.stringify(r.slice(0, n))) : null
       };
-      if (t === 'agg' && bd && bd.items && bd.rows) { o.extraHead = { label: 'values that were combined', fg: '#94a0c0' }; o.extraCell = (r, i) => Component.cellOf(Component.short((bd.rows[i] || []).map((x, k) => (bd.items[k] ? bd.items[k].fn + ': ' : '') + String(x).split(' ||| ').join(', ')).join('  ·  '), 70), { fg: '#94a0c0' }); }
-      return { panes: [this.pane(step.title, d, o)] };
+      const p = this.pane(t === 'agg' ? 'One row per group' : 'Rows with their group', d, o);
+      if (t === 'agg' && bd && bd.items && bd.rows) { p.cols.push({ label: 'made from', cls: '' }); p.rows.forEach((r, i) => r.cells.push({ t: Component.short((bd.rows[i] || []).map((x, k) => (bd.items[k] ? bd.items[k].fn + ': ' : '') + String(x).split(' ||| ').join(', ')).join('  ·  '), 70), cls: 'dim' })); }
+      return { panes: [p] };
     }
     if (t === 'window') {
       const P = v.partLabels || [], O = v.ordLabels || [], W = v.winLabels || [], map = {};
       const pIdx = d.cols.map((c, j) => /^__p\d+$/.test(c) ? j : -1).filter(j => j >= 0);
-      return { panes: [this.pane(step.title, d, {
-        colMap: c => { let m = /^__p(\d+)$/.exec(c); if (m) return { label: 'partition: ' + (P[+m[1]] || ''), fg: '#c084fc', hl: '#d8b4fe' }; m = /^__o(\d+)$/.exec(c); if (m) return { label: 'order: ' + (O[+m[1]] || ''), fg: '#e0b388' }; m = /^__w(\d+)$/.exec(c); if (m) return { label: '→ ' + Component.short(String(W[+m[1]] || 'window').split(' OVER')[0], 34), fg: '#6ee7b7', hl: '#6ee7b7' }; return null; },
-        rowBg: r => pIdx.length ? Component.alpha(this.keyColor(map, JSON.stringify(pIdx.map(j => r[j]))), 0.1) : 'transparent'
+      return { panes: [this.pane('Rows with the calculated value', d, {
+        colMap: c => { let m = /^__p(\d+)$/.exec(c); if (m) return { label: 'partition: ' + (P[+m[1]] || ''), cls: 'key' }; m = /^__o(\d+)$/.exec(c); if (m) return { label: 'order: ' + (O[+m[1]] || ''), cls: 'sort' }; m = /^__w(\d+)$/.exec(c); if (m) return { label: '→ ' + Component.short(String(W[+m[1]] || 'window').split(' OVER')[0], 34), cls: 'new' }; return null; },
+        dot: pIdx.length ? r => this.keyColor(map, JSON.stringify(pIdx.map(j => r[j]))) : null
       })] };
     }
-    return { panes: [this.pane(step.title, d, {})] };
-  }
-  dots(step, sfx) {
-    const v = step.view || {}, d = v.data, out = [];
-    const inN = step.rowsIn != null ? step.rowsIn : (step.rowsOut || 0), outN = step.rowsOut != null ? step.rowsOut : inN;
-    if (d && d.cols && d.cols.indexOf('__keep') >= 0) { const k = d.cols.indexOf('__keep'); d.rows.slice(0, 60).forEach(r => out.push(r[k] === 1 ? { c: '#34d399', cls: '' } : { c: '#f87171', cls: 'drop' + sfx })); return out; }
-    if (v.type === 'limit' && d) { const to = v.to == null ? Infinity : v.to, from = v.from || 0; d.rows.slice(0, 60).forEach((r, i) => out.push(i >= from && i < to ? { c: '#818cf8', cls: '' } : { c: '#f87171', cls: 'drop' + sfx })); return out; }
-    if (outN > inN) { const n = Math.min(60, outN); for (let i = 0; i < n; i++) out.push(i < Math.min(inN, n) ? { c: '#818cf8', cls: '' } : { c: '#fb923c', cls: 'pop' + sfx }); return out; }
-    const n = Math.min(60, inN), keep = inN ? Math.round(n * outN / inN) : 0;
-    for (let i = 0; i < n; i++) out.push(i < keep ? { c: '#818cf8', cls: '' } : { c: '#f87171', cls: 'drop' + sfx });
-    return out;
+    return { panes: [this.pane('Rows', d, {})] };
   }
   /* ---------- plan ---------- */
   planLayout() {
@@ -891,9 +867,10 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, m = this.model, H = window.VizHelpers || {}, VD = window.VizDatasets || { DATASETS: {}, ORDER: [] };
     const EX = (window.VizExamples && window.VizExamples.EXAMPLES) || [];
-    const running = s.view === 'run' && !!m;
+    const running = !!m;
     const sfx = s.anim % 2 ? '2' : '';
-    const tl = (m && m.timeline) || [];
+    let tl = (m && m.timeline) || [];
+    if (tl.every(x => x.stage === 'error')) tl = [];   // nothing ran: the message says it all
     const step = tl[Math.min(s.step, Math.max(0, tl.length - 1))] || null;
     const user = this.userTables();
     const self = this;
@@ -902,7 +879,7 @@ class Component extends DCLogic {
     const dsIds = VD.ORDER.concat(user.length ? ['custom'] : []);
     const dsChips = dsIds.map(id => {
       const on = s.ds === id, d = VD.DATASETS[id];
-      return { label: id === 'custom' ? 'Your data' : d.label, desc: id === 'custom' ? user.map(t => t.name).join(', ') : d.desc, bg: on ? 'rgba(79,70,229,.25)' : 'transparent', bd: on ? '#6366f1' : '#2e3858', fg: on ? '#e0e7ff' : '#b4bdd6',
+      return { id, on, label: id === 'custom' ? 'Your data' : d.label, desc: id === 'custom' ? user.map(t => t.name).join(', ') : d.desc, bg: on ? 'rgba(79,70,229,.25)' : 'transparent', bd: on ? '#6366f1' : '#2e3858', fg: on ? '#e0e7ff' : '#b4bdd6',
         pick: () => {
           if (id === s.ds) return;
           const tables = id === 'custom' ? user.map(t => t.name) : (d.tables || []);
@@ -912,7 +889,7 @@ class Component extends DCLogic {
           if (id === 'custom') sql = 'SELECT *\nFROM ' + tables[0] + '\nLIMIT 20;';
           else { const ex = EX.find(e => (e.ds || [])[0] === id); sql = ex ? ex.sql : 'SELECT *\nFROM ' + tables[0] + '\nLIMIT 10;'; }
           this.setState({ ds: id, sql, whatIf: [] });
-          if (s.view === 'run') this.run({ sql, ds: id, whatIf: [] });
+          this.run({ sql, ds: id, whatIf: [] });
           this.say('Switched to ' + (id === 'custom' ? 'your data' : d.label));
         } };
     });
@@ -921,16 +898,15 @@ class Component extends DCLogic {
     const dl = window.VizDialect ? window.VizDialect.detectDialect(s.sql) : 'Standard SQL';
     const std = !dl || dl === 'Standard SQL';
 
-    // banner
-    let banner = { show: false };
-    if (running && m.errors && m.errors.length) {
-      const e = m.errors[0];
-      banner = { show: true, bg: 'rgba(248,113,113,.1)', bd: '#f87171', fg: '#fecaca', tag: 'Error', title: e.title, detail: e.detail || '', canFix: false, canStruct: !m.structural && /no such table|table \S+ does not exist/i.test((e.title || '') + ' ' + (e.detail || '')), canSeeAll: false };
-    } else if (running && m.findings && m.findings.length) {
-      const f = m.findings.slice().sort((a, b) => (Component.SEV[a.sev] || Component.SEV.info).r - (Component.SEV[b.sev] || Component.SEV.info).r)[0], sv = Component.SEV[f.sev] || Component.SEV.info;
+    // the most serious possible mistake, under the editor. Errors go beside the steps.
+    let banner = { show: false }, err = { show: false };
+    const SEV = f => Component.SEV[f.sev] || Component.SEV.info;
+    if (running && m.errors && m.errors.length) err = { show: true, title: m.errors[0].title, detail: m.errors[0].detail || '' };
+    else if (running && m.findings && m.findings.length) {
+      const f = m.findings.slice().sort((a, b) => SEV(a).r - SEV(b).r)[0];
       if (f.sev !== 'info') {
         const fx = H.computeAutoFix ? H.computeAutoFix(f, s.sql) : null;
-        banner = { show: true, bg: sv.bg, bd: sv.c, fg: sv.fg, tag: sv.tag, title: f.title, detail: f.detail + (f.fix ? ' Fix: ' + f.fix : ''), canFix: !!fx, fix: () => fx && this.applySql(fx.sql, 'Applied fix: ' + f.title), canStruct: false, canSeeAll: m.findings.length > 1 };
+        banner = { show: true, cls: f.sev === 'error' ? 'err' : 'warn', tag: SEV(f).tag, title: f.title, canFix: !!fx, fix: () => fx && this.applySql(fx.sql, 'Applied fix: ' + f.title), see: m.findings.length > 1 ? 'Why? See all ' + m.findings.length : 'Why?' };
       }
     }
 
@@ -939,39 +915,51 @@ class Component extends DCLogic {
     tl.forEach(x => { counts[x.clause] = (counts[x.clause] || 0) + 1; (x.findings || []).forEach(f => { if (!flawSev[x.clause] || rank[f.sev] > rank[flawSev[x.clause]]) flawSev[x.clause] = f.sev; }); });
     const firstFor = k => tl.findIndex(x => x.clause === k || (k === 'SET OP' && x.stage === 'combine'));
     const orderBar = ((m && m.ORDER_CLAUSES) || []).map((c, i) => {
-      const used = !!counts[c.k], col = Component.CLAUSE_COLOR[c.k] || '#818cf8', act = step && step.clause === c.k;
-      return { n: i + 1, label: c.label, desc: c.desc, count: counts[c.k] > 1 ? counts[c.k] : '', flaw: flawSev[c.k] ? (Component.SEV[flawSev[c.k]] || Component.SEV.info).c : '', bg: act ? Component.alpha(col, 0.32) : used ? Component.alpha(col, 0.13) : 'transparent', bd: act ? col : used ? Component.alpha(col, 0.55) : '#232b45', fg: used ? '#f1f4fb' : '#5d6788', op: used ? '1' : '.75', pick: () => { const j = firstFor(c.k); if (j >= 0) this.go(j); } };
+      const used = !!counts[c.k];
+      return { n: i + 1, label: c.label, desc: c.desc, note: used ? (counts[c.k] > 1 ? counts[c.k] + ' steps' : 'in your query') : 'not used', flaw: flawSev[c.k] && flawSev[c.k] !== 'info', op: used ? '1' : '.75', bs: used ? 'solid' : 'dashed', off: !used, pick: () => { const j = firstFor(c.k); if (j >= 0) this.go(j); } };
     });
     const usedKeys = ((m && m.ORDER_CLAUSES) || []).map(c => c.k).filter(k => counts[k]);
-    const stepList = tl.map((x, i) => { const c = Component.STAGE_COLOR[x.stage] || '#818cf8', on = i === s.step; return { n: i + 1, clause: x.clause, title: x.title, color: c, cbg: Component.alpha(c, 0.16), block: x.blockKind === 'cte' ? (x.blockTitle || '').replace(/^Temporary table /, '') : '', io: x.rowsIn != null && x.rowsOut != null ? x.rowsIn + ' → ' + x.rowsOut : (x.rowsOut != null ? x.rowsOut + ' rows' : ''), bg: on ? 'rgba(79,70,229,.22)' : 'transparent', bd: on ? '#6366f1' : 'transparent', pick: () => this.go(i) }; });
+    const isQuiz = x => s.quiz && Component.QUIZ_STAGES[x.stage] && x.rowsOut != null && !(x.view && x.view.type === 'structure');
+    const rowsTxt = n => n.toLocaleString() + (n === 1 ? ' row' : ' rows');
+    const stepList = tl.map((x, i) => {
+      const hide = isQuiz(x) && !s.quizAns[x.id], sub = [x.rowsOut != null ? (hide ? '? rows' : rowsTxt(x.rowsOut)) : '', x.blockKind && x.blockKind !== 'main' ? (x.blockTitle || '').replace(/^Temporary table /, '') : ''].filter(Boolean).join(' · ');
+      return { n: i + 1, clause: x.clause || x.stage, title: x.title, sub, cls: i < s.step ? 'done' : '', cur: i === s.step ? 'step' : undefined, flaw: (x.findings || []).some(f => f.sev !== 'info'), pick: () => { this.stopPlay(); this.go(i); } };
+    });
 
     // current step
-    let st = {}, panes = [], noPanes = '', quizOpen = false, quizChoices = [], quizResult = '', quizResBg = '', quizResBd = '';
+    let st = {}, panes = [], paneTabs = null, noPanes = '', quizOpen = false, quizChoices = [], quizResult = '', quizCls = '';
     if (step) {
-      const c = Component.STAGE_COLOR[step.stage] || '#818cf8';
-      const pv = this.stepPanes(step);
-      const flaws = (step.findings || []).map(f => { const sv = Component.SEV[f.sev] || Component.SEV.info; return { tag: sv.tag, title: f.title, fix: f.fix || f.detail, bg: sv.bg, bd: sv.c, fg: sv.fg }; });
-      st = Object.assign({ block: step.blockKind && step.blockKind !== 'main' ? step.blockTitle : '', clause: step.clause, color: c, cbg: Component.alpha(c, 0.18), stageName: Component.STAGE_NAME[step.stage] || step.stage, title: step.title, caption: step.caption, detail: step.detail || [], rowsIn: step.rowsIn != null ? step.rowsIn : '–', rowsOut: step.rowsOut != null ? step.rowsOut : '–', outFg: step.rowsOut != null && step.rowsIn != null && step.rowsOut < step.rowsIn ? '#fca5a5' : step.rowsOut > step.rowsIn ? '#fdba74' : '#a5b4fc', dots: this.dots(step, sfx), flaws }, pv);
-      panes = pv.panes || [];
-      if (!panes.length && !pv.structure) noPanes = step.stage === 'error' ? (step.caption || 'The query stopped here.') : 'This step has no rows to show.';
-      const canQuiz = s.quiz && Component.QUIZ_STAGES[step.stage] && step.rowsOut != null && !(step.view && step.view.type === 'structure');
+      const pv = this.stepPanes(step), vt = (step.view || {}).type, a = step.rowsIn, b = step.rowsOut;
+      const flaws = (step.findings || []).map(f => ({ tag: SEV(f).tag, title: f.title, fix: f.fix || f.detail, cls: f.sev === 'error' ? 'err' : f.sev === 'warn' ? 'warn' : '' }));
       const ans = s.quizAns[step.id];
-      if (canQuiz && !ans) {
-        quizOpen = true;
-        const a = step.rowsOut, set = new Set([a]);
-        [a === 0 ? 1 : 0, Math.max(0, a - 2), Math.max(0, a - 1), a + 1, a + 2, a + 4, a * 2 + 1].forEach(x => { if (set.size < 4) set.add(x); });
-        quizChoices = Array.from(set).sort((x, y) => x - y).map(ch => ({ label: ch + (ch === 1 ? ' row' : ' rows'), pick: () => { const ok = ch === a; this.setState({ quizAns: Object.assign({}, s.quizAns, { [step.id]: { picked: ch, ok } }), quizC: s.quizC + (ok ? 1 : 0), quizT: s.quizT + 1 }); } }));
-      } else if (canQuiz && ans) {
-        quizResult = ans.ok ? 'Correct! ' + step.rowsOut + ' row(s) come out of ' + step.clause + '.' : 'Not quite: you said ' + ans.picked + ', and ' + step.rowsOut + ' row(s) come out. Look at which rows are crossed out below.';
-        quizResBg = ans.ok ? 'rgba(52,211,153,.12)' : 'rgba(248,113,113,.12)'; quizResBd = ans.ok ? '#34d399' : '#f87171';
+      quizOpen = !!(isQuiz(step) && !ans);
+      const note = vt === 'agg' ? 'one row per group' : vt === 'combine' ? 'rows' : a != null && b < a ? (a - b).toLocaleString() + ' dropped' : a != null && b > a ? (b - a).toLocaleString() + ' added' : b === 1 ? 'row' : 'rows';
+      st = Object.assign({
+        plain: (step.blockKind && step.blockKind !== 'main' && step.blockTitle ? step.blockTitle + ': ' : '') + (vt === 'agg' ? 'Make one row per group' : Component.PLAIN[step.clause] || Component.STAGE_NAME[step.stage] || step.clause || ''), title: step.title, caption: quizOpen ? '' : step.caption, rowsIn: a != null ? a : '–',
+        count: b == null || quizOpen ? '' : (a != null && a !== b ? a.toLocaleString() + ' → ' : '') + b.toLocaleString(), countNote: note, countFg: 'var(--text)',
+        detail: quizOpen ? [] : [].concat(pv.joinStats && pv.joinStats !== step.caption ? [pv.joinStats] : [], step.detail || []), flaws
+      }, pv);
+      if (step.stage === 'error') st.plain = 'The query stopped here';
+      const all = pv.panes || [], at = Math.min(s.pane, Math.max(0, all.length - 1));
+      panes = all.length ? [all[at]] : [];
+      if (all.length > 1) paneTabs = all.map((x, i) => ({ label: x.tab, on: i === at, pick: () => this.setState({ pane: i, showAll: false }) }));
+      if (!panes.length && !pv.structure) noPanes = step.stage === 'error' ? (step.caption || 'The query stopped here.') : 'This step has no rows to show.';
+      if (quizOpen) {
+        const set = new Set([b]);
+        [b === 0 ? 1 : 0, Math.max(0, b - 2), Math.max(0, b - 1), b + 1, b + 2, b + 4, b * 2 + 1].forEach(x => { if (set.size < 4) set.add(x); });
+        quizChoices = Array.from(set).sort((x, y) => x - y).map(ch => ({ label: rowsTxt(ch), pick: () => { this.stopPlay(); const ok = ch === b; this.setState({ quizAns: Object.assign({}, s.quizAns, { [step.id]: { picked: ch, ok } }), quizC: s.quizC + (ok ? 1 : 0), quizT: s.quizT + 1 }); } }));
+      } else if (isQuiz(step) && ans) {
+        quizResult = ans.ok ? 'Correct! ' + rowsTxt(b) + (b === 1 ? ' comes' : ' come') + ' out.' : 'Not quite. You said ' + ans.picked + ', and ' + rowsTxt(b) + (b === 1 ? ' comes' : ' come') + ' out. Look at which rows are crossed out below.';
+        quizCls = ans.ok ? 'good' : 'err';
       }
     }
 
     // tabs
     const findings = (m && m.findings) || [];
     const fr = m && m.finalResult;
-    const tabDefs = [['plan', 'Query plan'], ['flaws', 'Flaws', findings.length, findings.some(f => f.sev === 'error') ? '#f87171' : '#fb923c'], ['tables', 'Tables & ER'], ['result', 'Result', fr ? fr.total : '', '#a5b4fc'], ['compare', 'Compare A/B'], ['perf', 'Performance'], ['story', 'Story'], ['trace', 'Row tracer'], ['whatif', 'What-if', s.whatIf.length ? s.whatIf.length + ' off' : '', '#fbbf24']];
-    const tabs = tabDefs.map(t => ({ label: t[1], badge: t[2] === 0 ? '' : (t[2] == null ? '' : String(t[2])), bbg: t[3] || '#94a0c0', on: s.tab === t[0], bg: s.tab === t[0] ? '#4f46e5' : 'transparent', fg: s.tab === t[0] ? '#fff' : '#b4bdd6', pick: () => this.setState({ tab: t[0] }) }));
+    const bad = findings.filter(f => f.sev !== 'info').length, badge = { flaws: findings.length ? String(findings.length) : '', whatif: s.whatIf.length ? s.whatIf.length + ' off' : '' };
+    const tools = Component.TOOLS.concat([['glossary', 'SQL glossary', 'Every SQL word, explained']]).map(t => ({ label: t[1], desc: t[2], badge: badge[t[0]] || '', on: s.tab === t[0] ? 'true' : undefined, pick: () => this.openTool(t[0]) }));
+    const tool = Component.TOOLS.find(t => t[0] === s.tab);
 
     const plan = running && s.tab === 'plan' ? this.planLayout() : { nodes: [], edges: [], W: 300, H: 200 };
     const planV = Object.assign({}, plan, {
@@ -1005,7 +993,7 @@ class Component extends DCLogic {
       if (fr && fr.cols) {
         const csv = [fr.cols.join(',')].concat(fr.rows.map(r => r.map(v => v == null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v)).join(','))).join('\n');
         result = { ok: true, count: fr.total + (fr.total === 1 ? ' row' : ' rows'), cols: fr.cols, rows: fr.rows.slice(0, 200).map(r => r.map(v => Component.cellOf(v))), csv: 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv) };
-      } else result = { ok: false, msg: m.structural ? 'Structure only mode reads no rows, so there is no output table. Switch to Run on data, or fill sample rows.' : (m.errors && m.errors.length ? 'No result: ' + m.errors[0].title : 'This statement changes data (INSERT / UPDATE / DELETE / CREATE) and returns no rows. Step through it above to see what changed.') };
+      } else result = { ok: false, msg: m.structural ? 'Structure only mode reads no rows, so there is no output table. Switch to Run on data, or fill sample rows.' : (m.errors && m.errors.length ? 'No result: ' + m.errors[0].title : 'This statement changes data (INSERT / UPDATE / DELETE / CREATE) and returns no rows. Step through it to see what changed.') };
     }
 
     // story / trace / what-if
@@ -1040,22 +1028,29 @@ class Component extends DCLogic {
 
     const tourOn = n => s.tour === n;
     return {
-      // the editor grows with the query (up to 16 lines) instead of showing a scrollbar box inside it
-      idle: !running, running, qFlex: running ? '1 1 400px' : '0 1 880px', qMax: running ? '100%' : '880px', edRows: Math.min(16, Math.max(running ? 11 : 7, String(s.sql || '').split('\n').length + 1)),
+      h1: window.SVSPage === 'explainer' ? 'SQL Explainer' : 'Write a query. Watch every row move.',
+      sub: window.SVSPage === 'explainer' ? 'Paste a query. See what each part does, in the order it runs.' : 'A free SQL query visualizer. It runs in your browser.',
+      waiting: running ? '' : !s.ready ? 'Starting the SQL engine…' : 'Press “Explain query” to see the steps.', hasModel: running, hasSteps: tl.length > 0,
+      dsOpts: dsChips, dsNow: s.ds, pickDs: e => { const d = dsChips.find(x => x.id === e.target.value); if (d) d.pick(); },
+      optsOpen: s.menu === 'opts', deepOpen: s.menu === 'deep', menuCls: s.menuDown ? 'down' : '', toggleOpts: () => this.openMenu('opts'), toggleDeep: () => this.openMenu('deep'), copyLink: () => this.copyLink(),
+      toggleStruct: () => { const mode = s.mode === 'run' ? 'structure' : 'run'; this.setState({ mode }); this.run({ mode }); },
+      err, missing: this.missing, structNote: running && m.structural && tl.length ? (this.missing ? 'Your tables are not loaded here, so this shows the steps without rows.' : 'Steps only: no rows are read.') : '',
+      tools, deep: running && !!tool, deepTitle: tool ? tool[1] : '', deepDesc: tool ? tool[2] : '', closeDeep: () => { this.setState({ tab: '' }); const b = document.querySelector('.pg-Main [data-menu="deep"]'); if (b) b.focus(); }, hasFlaws: bad > 0,
+      paneTabs, animCls: 'ui-anim' + sfx, hasNotes: !!step && ((st.detail || []).length > 0 || (st.flaws || []).length > 0), atFirst: s.step <= 0, atLast: s.step >= tl.length - 1, tabOrder: s.tab === 'order',
+      running,
       fromLabel: s.from, clearFrom: () => this.setState({ from: '' }),
-      dsChips, dsLabel, sql: s.sql, dialect: dl || 'Standard SQL', dialectBg: std ? '#1b2340' : 'rgba(56,189,248,.15)', dialectFg: std ? '#b4bdd6' : '#7dd3fc', dialectBd: std ? '#2e3858' : '#38bdf8',
-      isRunMode: s.mode === 'run', isStructMode: s.mode === 'structure', runBg: s.mode === 'run' ? '#4f46e5' : 'transparent', runFg: s.mode === 'run' ? '#fff' : '#b4bdd6', stBg: s.mode === 'structure' ? '#7c3aed' : 'transparent', stFg: s.mode === 'structure' ? '#fff' : '#b4bdd6',
-      notes: running && m.notes && m.notes.length ? 'Translated (' + (m.dialect || 'SQL') + ') for SQLite: ' + m.notes.join(' · ') : '',
-      runLabel: !s.ready ? 'Starting engine…' : running ? 'Run again' : 'Watch it run',
-      autoReset: s.autoReset, resetTrack: s.autoReset ? '#4f46e5' : '#2e3858', resetKnob: s.autoReset ? '14px' : '2px',
-      quiz: s.quiz, quizTrack: s.quiz ? '#4f46e5' : '#2e3858', quizKnob: s.quiz ? '14px' : '2px', quizC: s.quizC, quizT: s.quizT,
+      dsLabel, sql: s.sql,
+      isStructMode: s.mode === 'structure',
+      notes: running && m.notes && m.notes.length ? 'Translated (' + (m.dialect || 'SQL') + ') for SQLite: ' + m.notes.join(' · ') : (std ? '' : 'Looks like ' + dl + '. It is translated for SQLite when you run it.'),
+      runLabel: s.ready ? 'Explain query' : 'Starting engine…',
+      autoReset: s.autoReset,
+      quiz: s.quiz, quizC: s.quizC, quizT: s.quizT,
       banner, flawCount: findings.length, structBanner: running && !!m.structural,
       whatIfOn: running && s.whatIf.length > 0, whatIfList: s.whatIf.join(', '), whatIfDelta: cnow != null && this.baseCount != null ? 'Result: ' + cnow + ' row(s), compared with ' + this.baseCount + ' with every clause on.' : '',
-      starters: EX.filter(e => e.g === 'Start here').slice(0, 4).map(e => ({ t: e.t, pick: () => this.loadExample(e) })),
-      orderBar, written: s.written, writtenLabel: s.written ? 'Hide written order' : 'Written vs run order', writtenOrder: Component.WRITTEN.filter(k => usedKeys.indexOf(k) >= 0).join(' → ') || '—', runOrder: usedKeys.join(' → ') || '—',
-      stepList, step: s.step, maxStep: Math.max(0, tl.length - 1), stepNo: tl.length ? s.step + 1 : 0, stepCount: tl.length, playLabel: s.playing ? 'Pause' : 'Play',
-      st, panes, noPanes, showPanes: !quizOpen, quizOpen, quizChoices, quizResult, quizResBg, quizResBd, riseCls: 'rise' + sfx,
-      tabs, tabPlan: s.tab === 'plan', tabFlaws: s.tab === 'flaws', tabTables: s.tab === 'tables', tabResult: s.tab === 'result', tabCompare: s.tab === 'compare', tabPerf: s.tab === 'perf', tabStory: s.tab === 'story', tabTrace: s.tab === 'trace', tabWhatIf: s.tab === 'whatif',
+      orderBar, writtenOrder: Component.WRITTEN.filter(k => usedKeys.indexOf(k) >= 0).join(' → ') || '—', runOrder: usedKeys.join(' → ') || '—',
+      stepList, stepNo: tl.length ? s.step + 1 : 0, stepCount: tl.length, playLabel: s.playing ? 'Pause' : 'Play',
+      st, panes, noPanes, showPanes: !quizOpen, quizOpen, quizChoices, quizResult, quizCls,
+      tabPlan: s.tab === 'plan', tabFlaws: s.tab === 'flaws', tabTables: s.tab === 'tables', tabResult: s.tab === 'result', tabCompare: s.tab === 'compare', tabPerf: s.tab === 'perf', tabStory: s.tab === 'story', tabTrace: s.tab === 'trace', tabWhatIf: s.tab === 'whatif',
       plan: planV, zoom: s.zoom, zoomPct: Math.round(s.zoom * 100) + '%', mdHref, svgHref,
       flaws: flawsV, noFlaws: running && !findings.length,
       erDs: isCustom ? 'custom' : s.ds, erExtra: isCustom ? user : null, erRels: isCustom ? this.inferRels(user) : null, erSel, erPick: (t, c) => this.insertAtCaret(c), tableChips, peek: s.tab === 'tables' ? this.peekRows(s.peek) : { show: false },
@@ -1074,24 +1069,21 @@ class Component extends DCLogic {
       caretAt: e => { this.caret = e.target.selectionStart; },
       edKey: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); this.caret = e.target.selectionStart; this.run({ sql: e.target.value }); this.setState({ sql: e.target.value }); } },
       runIt: () => { if (!s.ready) return; this.run(); if (window.SQLiey) window.SQLiey.event('run'); },
-      formatIt: () => { if (!H.formatSql) return; this.setState({ sql: H.formatSql(s.sql) }); this.say('Formatted'); },
+      formatIt: () => { if (!H.formatSql) return; this.setState({ sql: H.formatSql(s.sql), menu: '' }); this.say('Formatted'); },
       toBuilder: () => { try { window.localStorage.setItem('svs-to-build', JSON.stringify({ sql: s.sql, ds: s.ds })); } catch (e) {} },
-      modeRun: () => { this.setState({ mode: 'run' }); if (s.view === 'run') this.run({ mode: 'run' }); },
-      modeStruct: () => { this.setState({ mode: 'structure' }); if (s.view === 'run') this.run({ mode: 'structure' }); },
+      modeRun: () => { this.setState({ mode: 'run' }); this.run({ mode: 'run' }); },
       toggleReset: () => this.setState({ autoReset: !s.autoReset }),
-      toggleQuiz: () => this.setState({ quiz: !s.quiz, quizAns: {} }),
+      toggleQuiz: () => { this.stopPlay(); this.setState({ quiz: !s.quiz, quizAns: {} }); },
       fillSample: () => {
         const S = window.VizStructure; if (!S || !this.E) return;
         const schema = S.inferSchema(s.sql), names = Object.keys(schema);
         if (!names.length) { this.say('Could not find any table names in this query.'); return; }
         try { this.E.exec(S.synthesizeData(schema).sql); this.base = this.E.db.export(); this.setState({ mode: 'run' }); this.run({ mode: 'run' }); this.say('Created sample rows for ' + names.join(', ')); } catch (err) { this.say('Sample creation failed: ' + (err.message || err)); }
       },
-      openFlaws: () => this.setState({ tab: 'flaws' }),
+      openFlaws: () => this.openTool('flaws'),
       keepWhatIf: () => { const nx = this.effective(s.sql, s.whatIf); this.applySql(nx, 'Loaded the what-if version into the editor'); },
       clearWhatIf: () => { this.setState({ whatIf: [] }); this.run({ whatIf: [] }); },
-      toggleWritten: () => this.setState({ written: !s.written }),
       prevStep: () => { this.stopPlay(); this.go(s.step - 1); }, nextStep: () => { this.stopPlay(); this.go(s.step + 1); },
-      scrub: e => { this.stopPlay(); this.go(+e.target.value); },
       stepKey: e => { if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.state.step + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.state.step - 1); } },
       togglePlay: () => {
         if (s.playing) { this.stopPlay(); return; }
@@ -1116,8 +1108,8 @@ class Component extends DCLogic {
       runBench: () => { if (s.benching || !m || m.structural) return; this.setState({ benching: true }); setTimeout(() => { let r; try { r = H.runScaledBenchmark(this.SQL, this.E, this.effSql, 5000); } catch (e) { r = { error: String(e.message || e) }; } this.setState({ benching: false, bench: r || { error: 'Nothing to benchmark.' } }); }, 30); },
       openPal: () => this.setState({ pal: true, palQ: '' }), closePal: () => this.setState({ pal: false }), typePal: e => this.setState({ palQ: e.target.value }),
       openGlos: () => this.setState({ glos: true, glosQ: '' }), closeGlos: () => this.setState({ glos: false }), typeGlos: e => this.setState({ glosQ: e.target.value }),
-      startTour: () => { this.setState({ welcome: false, tour: 1, tipFloat: false, view: 'idle', pal: false, glos: false }); this.tourView(); },
-      tourRun: () => { this.run(); this.setState({ tour: 2, tipFloat: false }); this.tourView(); },
+      startTour: () => { this.setState({ welcome: false, tour: 1, tipFloat: false, menu: '', pal: false, glos: false }); this.tourView(); },
+      tourRun: () => { if (!this.E) { this.say('The SQL engine is still starting…'); return; } this.run(); this.setState({ tour: 2, tipFloat: false }); this.tourView(); },
       tourNext: () => { this.setState({ tour: s.tour + 1, tipFloat: false }); this.tourView(); },
       endTour: () => { try { window.localStorage.setItem('svs-tour-done', '1'); } catch (e) {} this.setState({ tour: 0, welcome: false }); }
     };

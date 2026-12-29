@@ -3,7 +3,7 @@
  *   node tools/build-guides.js
  * Reads tools/guides/content.js and tools/guides/pages.js, runs every SQL example on a real SQLite engine
  * (so the result tables shown on the pages are always the true output), and writes:
- *   guides/index.html, guides/<slug>.html, about.html, privacy.html, terms.html, contact.html, sitemap.xml
+ *   guides/index.html, guides/<slug>.html, about.html, privacy.html, terms.html, contact.html, sql-explainer.html, sitemap.xml
  * Needs Node 22+ (node:sqlite). Output uses extensionless URLs, which is how Cloudflare Pages serves .html files.
  */
 'use strict';
@@ -135,11 +135,11 @@ function shell({ url, title, desc, body, ld, ogType, noindex }) {
     '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">\n<link rel="apple-touch-icon" href="/favicon.png">\n' +
     '<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n' +
     '<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>\n' +
-    '<link rel="stylesheet" href="/css/article.css?v=2">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
+    '<link rel="stylesheet" href="/css/article.css?v=3">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
     (ld || []).map(o => '<script type="application/ld+json">' + JSON.stringify(o) + '</script>\n').join('') +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<div class="site">\n  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>\n' +
-    '  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a></nav>\n' +
+    '  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a><a href="/guides/"' + (/^\/guides\//.test(url) ? ' aria-current="page"' : '') + '>Guides</a></nav>\n' +
     '  <div class="site-tools"><button class="themebtn" type="button" data-sqliey-toggle aria-pressed="true" aria-label="SQLiey, the scroll robot" title="Hide SQLiey, the scroll robot">' + BOT_ICON + '</button>' +
     '<button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark">' + SUN + MOON + '</button></div>\n</div>\n' +
     '<div class="wrap">\n' + body + '\n' + footer() + '\n</div>\n' +
@@ -147,7 +147,7 @@ function shell({ url, title, desc, body, ld, ogType, noindex }) {
     '<script src="/js/ui/sqliey.js?v=1"></script>\n</body>\n</html>\n';
 }
 function footer() {
-  return '<footer class="foot">\n<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="' + REPO + '">GitHub</a></nav>\n' +
+  return '<footer class="foot">\n<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/sql-explainer">SQL Explainer</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="' + REPO + '">GitHub</a></nav>\n' +
     '<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>\n<p>&copy; 2026 ' + AUTHOR + '. Example data is made up.</p>\n</footer>';
 }
 function crumbs(items) {
@@ -161,7 +161,7 @@ const pubLd = { '@type': 'Organization', name: 'SQL Visual Studio', alternateNam
 function words(html) { return html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; }
 
 const report = [];
-const urls = [{ loc: '/', mod: '2026-12-17', pri: '1.0', freq: 'weekly' }, { loc: '/interview', mod: '2026-12-17', pri: '0.8', freq: 'monthly' }];
+const urls = [{ loc: '/', mod: '2026-12-29', pri: '1.0', freq: 'weekly' }, { loc: '/sql-explainer', mod: '2026-12-29', pri: '0.9', freq: 'monthly' }, { loc: '/interview', mod: '2026-12-29', pri: '0.8', freq: 'monthly' }];
 
 /* ---- guides ---- */
 for (const g of GUIDES) {
@@ -214,6 +214,24 @@ for (const p of PAGES) {
   fs.writeFileSync(path.join(ROOT, p.slug + '.html'), shell({ url, title: p.title, desc: p.desc, body, ld }));
   report.push([url, words(blocks), 0, p.title.length, p.desc.length]);
   urls.push({ loc: url, mod: p.updated || BUILT, pri: p.pri || '0.4', freq: 'yearly' });
+}
+
+/* ---- /sql-explainer: the Visualize tool with its own words around it ---- */
+{
+  const E = require('./guides/explainer.js');
+  let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const swap = (name, text) => {
+    const re = new RegExp('<!-- page:' + name + '\\b[^>]*-->[\\s\\S]*?<!-- /page:' + name + ' -->');
+    if (!re.test(html)) throw new Error('index.html has no page:' + name + ' block');
+    html = html.replace(re, () => text);
+  };
+  swap('head', E.head(SITE, esc));
+  swap('copy', E.copy(esc));
+  html = html.replace('<html lang="en" data-theme="dark">', '<html lang="en" data-theme="dark" data-page="explainer">');
+  if (!html.includes('data-page="explainer"')) throw new Error('could not mark the explainer page');
+  html = html.replace('<!doctype html>\n', '<!doctype html>\n<!-- Made from index.html by tools/build-guides.js. Do not edit this file. -->\n');
+  fs.writeFileSync(path.join(ROOT, 'sql-explainer.html'), html);
+  report.push(['/sql-explainer', words(E.copy(esc)), 0, E.title.length, E.desc.length]);
 }
 
 /* ---- sitemap ---- */

@@ -231,6 +231,8 @@
       else r.count = +parts[0].text;
     }
     if (offText && offText.trim()) r.offset = +offText.trim();
+    if (r.count < 0) r.count = null;     // SQLite: a negative LIMIT means no limit
+    if (r.offset < 0) r.offset = 0;
     r.text = (limText.trim() ? 'LIMIT ' + limText.trim() : '') + (offText && offText.trim() ? ' OFFSET ' + offText.trim() : '');
     return r;
   }
@@ -884,7 +886,7 @@
 
   function limitStep(lim, base, ordered) {
     const off = lim.offset || 0, cnt = lim.count;
-    const ex = ['LIMIT keeps only the first ' + cnt + ' row(s)' + (off ? ', after skipping ' + off + ' row(s) because of OFFSET' : '') + '. It runs last, after sorting.'];
+    const ex = [cnt == null ? 'OFFSET skips the first ' + off + ' row(s) and keeps the rest. It runs last, after sorting.' : 'LIMIT keeps only the first ' + cnt + ' row(s)' + (off ? ', after skipping ' + off + ' row(s) because of OFFSET' : '') + '. It runs last, after sorting.'];
     if (lim.mysqlComma) ex.push('MySQL form LIMIT ' + off + ', ' + cnt + ' means: skip ' + off + ', then take ' + cnt + '.');
     if (!ordered) ex.push('There is no ORDER BY, so which rows count as "first" is not guaranteed. The database may return a different set next time.');
     return { stage: 'limit', title: lim.text || 'LIMIT', explain: ex, view: { type: 'limit', data: base, from: off, to: cnt == null ? Infinity : off + cnt } };

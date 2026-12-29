@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- page:head -->
   <title>SQL Visual Studio · SQL Visual Explainer: See How SQL Runs</title>
-  <meta name="description" content="Free SQL practice in your browser. Watch a query run step by step, try 260 challenges and read 24 beginner guides. No sign-up needed.">
-  <meta name="keywords" content="SQL visualizer, SQL execution order, learn SQL interactive, SQL query explainer, SQL window functions visualizer, SQL CTE debugger, Crow's Foot ER diagram, SQL practice challenges, visual SQL query builder, SQLite WebAssembly">
+  <meta name="description" content="Free SQL query visualizer. Watch a query run step by step and see which rows each clause keeps. 260 challenges and 24 beginner guides. No sign-up.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0b0f19">
   <link rel="canonical" href="https://sqlvisualstudio.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlvisualstudio.com/">
   <meta property="og:site_name" content="SQL Visual Explainer">
-  <meta property="og:title" content="SQL Visual Explainer — Step-by-Step SQL Visualizer &amp; 260 Challenges">
-  <meta property="og:description" content="Interactive SQL execution studio in your browser: inspect every clause, trace rows, spot query flaws, explore Crow's Foot ER diagrams, and solve 260 live SQLite challenges.">
+  <meta property="og:title" content="SQL Visual Studio · SQL Visual Explainer: See How SQL Runs">
+  <meta property="og:description" content="Free SQL query visualizer. Watch a query run step by step and see which rows each clause keeps.">
   <meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SQL Visual Explainer — Step-by-Step SQL Visualizer &amp; 260 Challenges">
-  <meta name="twitter:description" content="Visualize SQL execution order, JOINs, CTEs, Window functions, and practice 260 graded SQL missions right in your browser.">
+  <meta name="twitter:title" content="SQL Visual Studio · SQL Visual Explainer: See How SQL Runs">
+  <meta name="twitter:description" content="Free SQL query visualizer. Watch a query run step by step and see which rows each clause keeps.">
   <meta name="twitter:image" content="https://sqlvisualstudio.com/og-preview.png">
+  <!-- /page:head -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
@@ -26,7 +27,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preload" href="vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=4">
+  <link rel="stylesheet" href="css/site.css?v=5">
+  <link rel="stylesheet" href="css/ui.css?v=2">
   <link rel="stylesheet" href="css/sqliey.css?v=1">
   <script type="application/ld+json">
   {
@@ -63,27 +65,34 @@
   <div id="app"></div>
 
   <!-- Shown until the app starts, and to crawlers and visitors without JavaScript. -->
+  <!-- page:copy (tools/build-guides.js puts different text here for /sql-explainer) -->
   <main id="seo" class="seo">
     <p class="seo-brand"><img src="favicon.svg" alt="" width="40" height="40"> <strong>SQL Visual Studio</strong> <span>the SQL Visual Explainer</span></p>
     <h1>Write a query. Watch every row move.</h1>
-    <p>SQL Visual Studio, also called SQL Visual Explainer, replays your SQL query in the order the database really runs it: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, QUALIFY, SELECT, DISTINCT, ORDER BY and LIMIT. It runs a real SQLite engine in your browser, so nothing is sent to a server.</p>
-    <ul>
-      <li><a href="#/visualize">Visualize</a>: 70 runnable examples, step-by-step playback, flaw detection with one-click fixes, query plans, a row tracer and performance checks.</li>
-      <li><a href="#/learn">Learn</a>: 51 SQL lessons with live examples, ER diagrams and flashcards.</li>
-      <li><a href="#/practice">Practice</a>: 260 graded SQL challenges and Bug Hunts across 5 realistic datasets.</li>
-      <li><a href="/interview">Interview</a>: 48 SQL interview questions with model answers, runnable examples, a mock interview room and feedback reports.</li>
-      <li><a href="#/build">Build</a>: a visual query builder for CTEs, JOINs, subqueries, window functions and set operations, with SQL import.</li>
-      <li><a href="#/data">Data</a>: sample databases with Crow's Foot ER diagrams, and import of your own CSV, SQL or SQLite files with automatic analysis.</li>
-      <li><a href="guides/">Guides</a>: 24 plain-English SQL guides for beginners, from what SQL is and SELECT, JOINs and GROUP BY to window functions, CTEs, changing data, keys, indexes, top N per group, a cheat sheet and which database to learn first.</li>
-    </ul>
-    <p><a href="about">About</a> · <a href="contact">Contact</a> · <a href="privacy">Privacy policy</a> · <a href="terms">Terms of use</a></p>
+    <p>A free SQL query visualizer. It runs in your browser.</p>
     <noscript><p class="seo-note">Please turn on JavaScript to use the interactive studio.</p></noscript>
   </main>
+  <!-- Stays under the tool on the Visualize screen. -->
+  <section id="svs-copy" class="svs-copy" aria-label="About SQL Visual Studio">
+    <h2>A SQL visualizer for people learning SQL</h2>
+    <p>SQL Visual Studio, also called SQL Visual Explainer, replays your SQL query in the order the database really runs it: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY and LIMIT. At every step you see the rows, and which ones are dropped. It uses a real SQLite database inside your browser, so your query is not sent to a server.</p>
+    <h2>What else is here</h2>
+    <ul>
+      <li><a href="#/learn">Learn</a>: 51 short SQL lessons with live examples, ER diagrams and flashcards.</li>
+      <li><a href="#/practice">Practice</a>: 260 graded SQL challenges and Bug Hunts on 5 sample databases.</li>
+      <li><a href="/interview">Interview</a>: 48 SQL interview questions with model answers and a mock interview room.</li>
+      <li><a href="#/build">Build</a>: a visual query builder for JOINs, CTEs, subqueries and window functions.</li>
+      <li><a href="#/data">Data</a>: the sample databases, and a place to load your own CSV, SQL or SQLite file.</li>
+      <li><a href="/guides/">Guides</a>: 24 plain-English SQL guides for beginners, from SELECT and JOINs to window functions.</li>
+      <li><a href="/sql-explainer">SQL Explainer</a>: how to read a query you did not write, one step at a time.</li>
+    </ul>
+  </section>
+  <!-- /page:copy -->
   <div id="engine-error" class="engine-error" role="alert" hidden></div>
   <footer class="svs-foot" aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><span>SQL Visual Studio · SQL Visual Explainer</span></footer>
 
   <script src="vendor/sql-wasm.js"></script>
-  <script src="js/engine/viz-core.js?v=3"></script>
+  <script src="js/engine/viz-core.js?v=4"></script>
   <script src="js/engine/dialect.js?v=3"></script>
   <script src="js/engine/structure.js?v=3"></script>
   <script src="js/engine/model.js?v=3"></script>
@@ -96,8 +105,8 @@
   <script src="js/ui/helpers.js?v=3"></script>
   <script src="vendor/preact.min.js"></script>
   <script src="js/ui/sqliey.js?v=1"></script>
-  <script src="js/pages.js?v=4"></script>
+  <script src="js/pages.js?v=8"></script>
   <script src="js/runtime.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

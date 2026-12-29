@@ -124,19 +124,38 @@
     Build: 'SQL Query Builder · SQL Visual Studio · SQL Visual Explainer',
     Data: 'Sample SQL Databases · SQL Visual Studio · SQL Visual Explainer'
   };
+  // <html data-page="explainer"> is /sql-explainer: the Visualize screen with its own heading and text.
+  const PAGE = root.SVSPage = document.documentElement.getAttribute('data-page') || '';
   let current = null;
   const appEl = () => document.getElementById('app');
   function route() {
     const key = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || '').toLowerCase();
+    if (PAGE && key) { location.replace('./' + location.hash); return; }   // the menu on /sql-explainer leads to the main app
     const name = ROUTES[key] || 'Main';
-    if (name === current) return;
+    if (name === current) { const L = SVS.activeLogic(); if (L && typeof L.openLink === 'function') L.openLink(); return; }
     const first = current === null;
     current = name;
-    document.title = TITLES[name];
+    if (!PAGE) document.title = TITLES[name];
     const seo = document.getElementById('seo');
     if (seo) seo.remove();
+    const copy = document.getElementById('svs-copy');   // the text under the tool stays, but only under Visualize
+    if (copy) copy.hidden = name !== 'Main';
     SVS.mount(name, appEl());
     window.scrollTo(0, 0);   // every screen opens at its top, the first one too
+  }
+  // Tips on Learn, Practice, Build and Data: when a new one opens out of view, scroll to it (Visualize does this itself).
+  let tipText = '';
+  function showTip() {
+    const tip = current === 'Main' ? null : appEl().querySelector('.tour-tip'), text = tip ? tip.textContent : '';
+    if (text === tipText) return;
+    tipText = text;
+    if (tip) requestAnimationFrame(() => {
+      const r = tip.getBoundingClientRect(), panel = tip.closest('.tour-on');
+      if (getComputedStyle(tip).position === 'fixed') {   // phones: the tip sits at the bottom, so bring its panel to the top
+        const p = panel && panel.getBoundingClientRect();
+        if (p && (p.top < 0 || p.top > r.top - 120)) window.scrollBy(0, p.top - 12);
+      } else if (r.top < 8 || r.bottom > window.innerHeight - 8) tip.scrollIntoView({ block: 'center' });
+    });
   }
   // Do not let the browser put a reloaded page back where it was: it would land mid-page,
   // because the screens are drawn after load and are a different height at first.
@@ -162,6 +181,7 @@
     migrate();
     window.addEventListener('hashchange', route);
     route();
+    new MutationObserver(showTip).observe(appEl(), { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(typeof window !== 'undefined' ? window : this);
