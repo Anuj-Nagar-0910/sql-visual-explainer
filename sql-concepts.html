@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Concepts in Plain English · SQL Visual Studio</title>
+<meta name="description" content="Short explanations of 51 SQL ideas, from SELECT and NULL to joins and window functions. Each has a common mistake, an example and its result.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/sql-concepts">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sqlvisualstudio.com/sql-concepts">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Concepts in Plain English · SQL Visual Studio">
+<meta property="og:description" content="Short explanations of 51 SQL ideas, from SELECT and NULL to joins and window functions. Each has a common mistake, an example and its result.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=5">
+<link rel="stylesheet" href="/css/sqliey.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["CollectionPage","LearningResource"],"name":"51 SQL concepts in plain English","description":"Short explanations of 51 SQL ideas, from SELECT and NULL to joins and window functions. Each has a common mistake, an example and its result.","url":"https://sqlvisualstudio.com/sql-concepts","inLanguage":"en","dateModified":"2026-12-29","learningResourceType":"Reference","educationalLevel":"Beginner","isAccessibleForFree":true,"author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"SQL concepts","item":"https://sqlvisualstudio.com/sql-concepts"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a><a href="/guides/">Guides</a></nav>
+  <div class="site-tools"><button class="themebtn" type="button" data-sqliey-toggle aria-pressed="true" aria-label="SQLiey, the scroll robot" title="Hide SQLiey, the scroll robot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sq-face"><path d="M12 3.6V6.5"/><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"/><rect x="4.5" y="6.5" width="15" height="12" rx="3.5"/><circle cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M9.6 15.4h4.8M2.5 11v3M21.5 11v3"/></g><path class="sq-slash" d="M3 3l18 18"/></svg></button><button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">SQL concepts</span></nav>
+<article id="main">
+<header class="page-head"><h1>51 SQL concepts in plain English</h1>
+<p class="lede">One idea at a time: what it does, the mistake most people make, and a small query with its real result. Use it to look something up, or read it from top to bottom.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-29</span></p></header>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#foundations">Foundations</a></li><li><a href="#filtering">Filtering &amp; NULLs</a></li><li><a href="#joins">Joins</a></li><li><a href="#grouping">Grouping &amp; HAVING</a></li><li><a href="#windows">Window Functions</a></li><li><a href="#ctes">CTEs &amp; Subqueries</a></li><li><a href="#expressions">Expressions &amp; Types</a></li><li><a href="#datetime">Date &amp; Time</a></li><li><a href="#setops">Set Ops &amp; DML</a></li><li><a href="#performance">Performance &amp; Plans</a></li></ol></nav>
+<h2 id="foundations">Foundations</h2>
+<p>Pick columns, sort the result, and learn the order SQL runs in.</p>
+<section class="idea" id="exec-order"><h3>The order SQL really runs</h3>
+<p>You write SELECT first, but the database starts with FROM. It finds the rows, filters them, makes groups, and only then picks the columns.</p>
+<p><strong>Watch out:</strong> In most databases, WHERE cannot use a name you made in SELECT with AS. When WHERE runs, that name does not exist yet.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, salary
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> salary &gt; <span class="n">80000</span>
+<span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">4</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td>Asha</td><td class="num">150000</td></tr><tr><td>Bala</td><td class="num">120000</td></tr><tr><td>Chitra</td><td class="num">120000</td></tr><tr><td>Lata</td><td class="num">110000</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIHNhbGFyeQpGUk9NIGVtcGxveWVlcwpXSEVSRSBzYWxhcnkgPiA4MDAwMApPUkRFUiBCWSBzYWxhcnkgREVTQwpMSU1JVCA0Ow">Watch this query run</a> <a href="/#/learn/exec-order">Open the lesson</a></p></section>
+<section class="idea" id="select-alias"><h3>SELECT and column names (AS)</h3>
+<p>SELECT picks the columns you want to see. It can also calculate new ones, and AS gives a column a friendlier name.</p>
+<p><strong>Watch out:</strong> SELECT * brings back every column, even the ones you do not need. In real work, name the columns you want.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, salary <span class="k">AS</span> monthly_ref, salary * <span class="n">1.1</span> <span class="k">AS</span> after_raise
+<span class="k">FROM</span> employees
+<span class="k">LIMIT</span> <span class="n">5</span>;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>name</th><th class="num">monthly_ref</th><th class="num">after_raise</th></tr></thead><tbody><tr><td>Asha</td><td class="num">150000</td><td class="num">165000</td></tr><tr><td>Bala</td><td class="num">120000</td><td class="num">132000</td></tr><tr><td>Chitra</td><td class="num">120000</td><td class="num">132000</td></tr><tr><td>Dev</td><td class="num">90000</td><td class="num">99000.00000000001</td></tr><tr><td>Esha</td><td class="num">85000</td><td class="num">93500.00000000001</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIHNhbGFyeSBBUyBtb250aGx5X3JlZiwgc2FsYXJ5ICogMS4xIEFTIGFmdGVyX3JhaXNlCkZST00gZW1wbG95ZWVzCkxJTUlUIDU7">Watch this query run</a> <a href="/#/learn/select-alias">Open the lesson</a></p></section>
+<section class="idea" id="distinct-dedup"><h3>SELECT DISTINCT</h3>
+<p>DISTINCT removes repeated rows from the result, so each different row appears once. Two empty values (NULL) count as the same here.</p>
+<p><strong>Watch out:</strong> If a join gives you repeated rows, DISTINCT only hides the problem. Look at the join first.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> <span class="k">DISTINCT</span> country
+<span class="k">FROM</span> customers
+<span class="k">ORDER</span> <span class="k">BY</span> country;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th>country</th></tr></thead><tbody><tr><td>China</td></tr><tr><td>India</td></tr><tr><td>UAE</td></tr><tr><td>UK</td></tr><tr><td>USA</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIERJU1RJTkNUIGNvdW50cnkKRlJPTSBjdXN0b21lcnMKT1JERVIgQlkgY291bnRyeTs">Watch this query run</a> <a href="/#/learn/distinct-dedup">Open the lesson</a></p></section>
+<section class="idea" id="order-by-sort"><h3>ORDER BY: sort the result</h3>
+<p>ORDER BY sorts the result. ASC puts the smallest first and DESC puts the largest first. Add a second column to decide what happens when the first one is equal.</p>
+<p><strong>Watch out:</strong> Without ORDER BY, the rows can come back in any order, even if they looked sorted yesterday.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, dept_id, salary
+<span class="k">FROM</span> employees
+<span class="k">ORDER</span> <span class="k">BY</span> dept_id <span class="k">ASC</span>, salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 12 rows</div><table><thead><tr><th>name</th><th class="num">dept_id</th><th class="num">salary</th></tr></thead><tbody><tr><td>Jay</td><td class="nul">NULL</td><td class="num">55000</td></tr><tr><td>Asha</td><td class="num">1</td><td class="num">150000</td></tr><tr><td>Bala</td><td class="num">1</td><td class="num">120000</td></tr><tr><td>Chitra</td><td class="num">1</td><td class="num">120000</td></tr><tr><td>Lata</td><td class="num">1</td><td class="num">110000</td></tr></tbody></table><div class="more">7 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIGRlcHRfaWQsIHNhbGFyeQpGUk9NIGVtcGxveWVlcwpPUkRFUiBCWSBkZXB0X2lkIEFTQywgc2FsYXJ5IERFU0M7">Watch this query run</a> <a href="/#/learn/order-by-sort">Open the lesson</a></p></section>
+<section class="idea" id="limit-offset"><h3>LIMIT and OFFSET</h3>
+<p>LIMIT keeps only the first few rows. OFFSET skips some rows before it starts counting. Together they make pages, like page 2 of search results.</p>
+<p><strong>Watch out:</strong> Use ORDER BY with LIMIT. Without it, &quot;the first 5 rows&quot; could be any 5 rows.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, customer_id, amount
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+<span class="k">ORDER</span> <span class="k">BY</span> amount <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">4</span> <span class="k">OFFSET</span> <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">customer_id</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">109</td><td class="num">7</td><td class="num">450</td></tr><tr><td class="num">116</td><td class="num">7</td><td class="num">450</td></tr><tr><td class="num">106</td><td class="num">1</td><td class="num">310</td></tr><tr><td class="num">114</td><td class="num">3</td><td class="num">300</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBjdXN0b21lcl9pZCwgYW1vdW50CkZST00gb3JkZXJzCldIRVJFIGFtb3VudCBJUyBOT1QgTlVMTApPUkRFUiBCWSBhbW91bnQgREVTQwpMSU1JVCA0IE9GRlNFVCAyOw">Watch this query run</a> <a href="/#/learn/limit-offset">Open the lesson</a></p></section>
+<h2 id="filtering">Filtering &amp; NULLs</h2>
+<p>Keep the rows you want, and handle missing values (NULL).</p>
+<section class="idea" id="where-filter"><h3>WHERE: choose the rows</h3>
+<p>WHERE checks every row, one at a time, and keeps only the rows where your condition is true.</p>
+<p><strong>Watch out:</strong> You cannot use COUNT(*) or SUM() in WHERE, because the groups do not exist yet. Use HAVING for that.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, order_date, amount, status
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'delivered'</span> <span class="k">AND</span> amount &gt;= <span class="n">200</span>;</code></pre><div class="res"><div class="rl">Result: 9 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th><th class="num">amount</th><th>status</th></tr></thead><tbody><tr><td class="num">101</td><td>2024-01-05</td><td class="num">250</td><td>delivered</td></tr><tr><td class="num">104</td><td>2024-02-20</td><td class="num">560</td><td>delivered</td></tr><tr><td class="num">106</td><td>2024-03-29</td><td class="num">310</td><td>delivered</td></tr><tr><td class="num">109</td><td>2024-05-23</td><td class="num">450</td><td>delivered</td></tr><tr><td class="num">111</td><td>2024-07-14</td><td class="num">220</td><td>delivered</td></tr></tbody></table><div class="more">4 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBvcmRlcl9kYXRlLCBhbW91bnQsIHN0YXR1cwpGUk9NIG9yZGVycwpXSEVSRSBzdGF0dXMgPSAnZGVsaXZlcmVkJyBBTkQgYW1vdW50ID49IDIwMDs">Watch this query run</a> <a href="/#/learn/where-filter">Open the lesson</a></p></section>
+<section class="idea" id="null-three-valued"><h3>NULL: the value is not known</h3>
+<p>NULL means &quot;we do not know&quot;. Comparing anything with NULL gives another &quot;do not know&quot;, and WHERE keeps only rows that are clearly true.</p>
+<p><strong>Watch out:</strong> WHERE dept_id = NULL never finds anything. Write WHERE dept_id IS NULL.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, dept_id, email
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> email <span class="k">IS</span> <span class="k">NULL</span> <span class="k">OR</span> dept_id <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th class="num">dept_id</th><th>email</th></tr></thead><tbody><tr><td>Chitra</td><td class="num">1</td><td class="nul">NULL</td></tr><tr><td>Jay</td><td class="nul">NULL</td><td>jay@corp.com</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIGRlcHRfaWQsIGVtYWlsCkZST00gZW1wbG95ZWVzCldIRVJFIGVtYWlsIElTIE5VTEwgT1IgZGVwdF9pZCBJUyBOVUxMOw">Watch this query run</a> <a href="/#/learn/null-three-valued">Open the lesson</a></p></section>
+<section class="idea" id="in-list-vs-not-in"><h3>IN, and why NOT IN can return nothing</h3>
+<p>IN checks whether a value is in a list. NOT IN checks that it is not. But if the list contains a NULL, NOT IN returns no rows at all.</p>
+<p><strong>Watch out:</strong> SQL cannot be sure that a value is different from an unknown one, so it never says yes. NOT EXISTS does not have this problem.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name
+<span class="k">FROM</span> employees e
+<span class="k">WHERE</span> <span class="k">NOT</span> <span class="f">EXISTS</span> (
+  <span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> employees m <span class="k">WHERE</span> m.manager_id = e.emp_id
+);</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Chitra</td></tr><tr><td>Esha</td></tr><tr><td>Farhan</td></tr><tr><td>Hari</td></tr><tr><td>Isha</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUKRlJPTSBlbXBsb3llZXMgZQpXSEVSRSBOT1QgRVhJU1RTICgKICBTRUxFQ1QgMSBGUk9NIGVtcGxveWVlcyBtIFdIRVJFIG0ubWFuYWdlcl9pZCA9IGUuZW1wX2lkCik7">Watch this query run</a> <a href="/#/learn/in-list-vs-not-in">Open the lesson</a></p></section>
+<section class="idea" id="between-inclusive"><h3>BETWEEN includes both ends</h3>
+<p>BETWEEN 100 AND 350 means 100 or more, and 350 or less. Both ends are included.</p>
+<p><strong>Watch out:</strong> Be careful with dates that also have a time. BETWEEN stops at midnight, at the very start of the last day, so most of that day is missed.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, order_date, amount
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount <span class="k">BETWEEN</span> <span class="n">100</span> <span class="k">AND</span> <span class="n">350</span>
+<span class="k">ORDER</span> <span class="k">BY</span> amount;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">102</td><td>2024-01-17</td><td class="num">120.5</td></tr><tr><td class="num">110</td><td>2024-06-09</td><td class="num">130</td></tr><tr><td class="num">117</td><td>2025-01-08</td><td class="num">175</td></tr><tr><td class="num">119</td><td>2025-03-03</td><td class="num">210</td></tr><tr><td class="num">111</td><td>2024-07-14</td><td class="num">220</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBvcmRlcl9kYXRlLCBhbW91bnQKRlJPTSBvcmRlcnMKV0hFUkUgYW1vdW50IEJFVFdFRU4gMTAwIEFORCAzNTAKT1JERVIgQlkgYW1vdW50Ow">Watch this query run</a> <a href="/#/learn/between-inclusive">Open the lesson</a></p></section>
+<section class="idea" id="like-patterns"><h3>LIKE: match part of a text</h3>
+<p>LIKE looks for a pattern. % stands for any number of characters, and _ stands for exactly one.</p>
+<p><strong>Watch out:</strong> A pattern that starts with %, like '%corp.com', makes the database read every row. That is slow on a big table.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, email
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> name <span class="k">LIKE</span> <span class="s">'_a%'</span> <span class="k">OR</span> email <span class="k">LIKE</span> <span class="s">'%corp.com'</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th>email</th></tr></thead><tbody><tr><td>Asha</td><td>asha@corp.com</td></tr><tr><td>Bala</td><td>bala@corp.com</td></tr><tr><td>Dev</td><td>dev@corp.com</td></tr><tr><td>Esha</td><td>esha@corp.com</td></tr><tr><td>Farhan</td><td>farhan@corp.com</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIGVtYWlsCkZST00gZW1wbG95ZWVzCldIRVJFIG5hbWUgTElLRSAnX2ElJyBPUiBlbWFpbCBMSUtFICclY29ycC5jb20nOw">Watch this query run</a> <a href="/#/learn/like-patterns">Open the lesson</a></p></section>
+<h2 id="joins">Joins</h2>
+<p>Bring two tables together, and keep or drop the rows without a match.</p>
+<section class="idea" id="inner-join"><h3>INNER JOIN: only the matches</h3>
+<p>INNER JOIN puts two tables side by side and keeps only the rows that have a match in both.</p>
+<p><strong>Watch out:</strong> An employee with no department disappears from the result. If you want to keep them, use LEFT JOIN.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> e.name, d.dept_name
+<span class="k">FROM</span> employees e
+<span class="k">INNER</span> <span class="k">JOIN</span> departments d <span class="k">ON</span> d.dept_id = e.dept_id;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th>dept_name</th></tr></thead><tbody><tr><td>Asha</td><td>Engineering</td></tr><tr><td>Bala</td><td>Engineering</td></tr><tr><td>Chitra</td><td>Engineering</td></tr><tr><td>Dev</td><td>Sales</td></tr><tr><td>Esha</td><td>Sales</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGUubmFtZSwgZC5kZXB0X25hbWUKRlJPTSBlbXBsb3llZXMgZQpJTk5FUiBKT0lOIGRlcGFydG1lbnRzIGQgT04gZC5kZXB0X2lkID0gZS5kZXB0X2lkOw">Watch this query run</a> <a href="/#/learn/inner-join">Open the lesson</a></p></section>
+<section class="idea" id="left-join"><h3>LEFT JOIN: keep every row on the left</h3>
+<p>LEFT JOIN keeps every row from the first table. If there is no match in the second table, its columns are filled with NULL.</p>
+<p><strong>Watch out:</strong> If you filter the second table in WHERE, the rows without a match are lost again. Put that condition in ON.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> c.name, o.order_id, o.status
+<span class="k">FROM</span> customers c
+<span class="k">LEFT</span> <span class="k">JOIN</span> orders o
+  <span class="k">ON</span> o.customer_id = c.customer_id
+  <span class="k">AND</span> o.status = <span class="s">'delivered'</span>;</code></pre><div class="res"><div class="rl">Result: 16 rows</div><table><thead><tr><th>name</th><th class="num">order_id</th><th>status</th></tr></thead><tbody><tr><td>Aarav</td><td class="num">101</td><td>delivered</td></tr><tr><td>Aarav</td><td class="num">106</td><td>delivered</td></tr><tr><td>Aarav</td><td class="num">111</td><td>delivered</td></tr><tr><td>Aarav</td><td class="num">117</td><td>delivered</td></tr><tr><td>Bella</td><td class="num">102</td><td>delivered</td></tr></tbody></table><div class="more">11 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGMubmFtZSwgby5vcmRlcl9pZCwgby5zdGF0dXMKRlJPTSBjdXN0b21lcnMgYwpMRUZUIEpPSU4gb3JkZXJzIG8KICBPTiBvLmN1c3RvbWVyX2lkID0gYy5jdXN0b21lcl9pZAogIEFORCBvLnN0YXR1cyA9ICdkZWxpdmVyZWQnOw">Watch this query run</a> <a href="/#/learn/left-join">Open the lesson</a></p></section>
+<section class="idea" id="right-full-join"><h3>RIGHT JOIN and FULL JOIN</h3>
+<p>RIGHT JOIN keeps every row from the second table. FULL JOIN keeps every row from both tables, whether it has a match or not.</p>
+<p><strong>Watch out:</strong> Rows without a match have NULL on one side. Use COALESCE to show something more useful there.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> e.name, d.dept_name
+<span class="k">FROM</span> employees e
+<span class="k">FULL</span> <span class="k">JOIN</span> departments d <span class="k">ON</span> d.dept_id = e.dept_id;</code></pre><div class="res"><div class="rl">Result: 13 rows</div><table><thead><tr><th>name</th><th>dept_name</th></tr></thead><tbody><tr><td>Asha</td><td>Engineering</td></tr><tr><td>Bala</td><td>Engineering</td></tr><tr><td>Chitra</td><td>Engineering</td></tr><tr><td>Dev</td><td>Sales</td></tr><tr><td>Esha</td><td>Sales</td></tr></tbody></table><div class="more">8 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGUubmFtZSwgZC5kZXB0X25hbWUKRlJPTSBlbXBsb3llZXMgZQpGVUxMIEpPSU4gZGVwYXJ0bWVudHMgZCBPTiBkLmRlcHRfaWQgPSBlLmRlcHRfaWQ7">Watch this query run</a> <a href="/#/learn/right-full-join">Open the lesson</a></p></section>
+<section class="idea" id="cross-join"><h3>CROSS JOIN: every pair</h3>
+<p>CROSS JOIN pairs every row on the left with every row on the right. 3 sizes and 4 colours give 12 pairs.</p>
+<p><strong>Watch out:</strong> If you forget the ON condition, you can get this by accident. 1,000 rows and 1,000 rows make 1,000,000.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> e.name, d.dept_name
+<span class="k">FROM</span> employees e
+<span class="k">CROSS</span> <span class="k">JOIN</span> departments d
+<span class="k">LIMIT</span> <span class="n">10</span>;</code></pre><div class="res"><div class="rl">Result: 10 rows</div><table><thead><tr><th>name</th><th>dept_name</th></tr></thead><tbody><tr><td>Asha</td><td>Engineering</td></tr><tr><td>Asha</td><td>Sales</td></tr><tr><td>Asha</td><td>Marketing</td></tr><tr><td>Asha</td><td>HR</td></tr><tr><td>Asha</td><td>Finance</td></tr></tbody></table><div class="more">5 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGUubmFtZSwgZC5kZXB0X25hbWUKRlJPTSBlbXBsb3llZXMgZQpDUk9TUyBKT0lOIGRlcGFydG1lbnRzIGQKTElNSVQgMTA7">Watch this query run</a> <a href="/#/learn/cross-join">Open the lesson</a></p></section>
+<section class="idea" id="self-join"><h3>Self join: a table joined to itself</h3>
+<p>Sometimes the answer is in another row of the same table. A manager is also an employee, so you join employees to employees.</p>
+<p><strong>Watch out:</strong> Give each copy its own short name, like e and mgr. Otherwise the database cannot tell which one you mean.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> e.name <span class="k">AS</span> employee, mgr.name <span class="k">AS</span> manager
+<span class="k">FROM</span> employees e
+<span class="k">LEFT</span> <span class="k">JOIN</span> employees mgr <span class="k">ON</span> mgr.emp_id = e.manager_id;</code></pre><div class="res"><div class="rl">Result: 12 rows</div><table><thead><tr><th>employee</th><th>manager</th></tr></thead><tbody><tr><td>Asha</td><td class="nul">NULL</td></tr><tr><td>Bala</td><td>Asha</td></tr><tr><td>Chitra</td><td>Asha</td></tr><tr><td>Dev</td><td>Asha</td></tr><tr><td>Esha</td><td>Dev</td></tr></tbody></table><div class="more">7 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGUubmFtZSBBUyBlbXBsb3llZSwgbWdyLm5hbWUgQVMgbWFuYWdlcgpGUk9NIGVtcGxveWVlcyBlCkxFRlQgSk9JTiBlbXBsb3llZXMgbWdyIE9OIG1nci5lbXBfaWQgPSBlLm1hbmFnZXJfaWQ7">Watch this query run</a> <a href="/#/learn/self-join">Open the lesson</a></p></section>
+<section class="idea" id="join-fanout"><h3>When a join doubles your totals</h3>
+<p>One customer can have many orders. After the join, that customer appears once for each order, so a SUM or COUNT can come out too big.</p>
+<p><strong>Watch out:</strong> Do not add up a customer or order amount after joining a table that repeats it. Work out the total first, in a CTE, and then join.</p>
+<div class="sqlbox"><pre><code><span class="k">WITH</span> order_totals <span class="f">AS</span> (
+  <span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> total_spent
+  <span class="k">FROM</span> orders <span class="k">GROUP</span> <span class="k">BY</span> customer_id
+)
+<span class="k">SELECT</span> c.name, <span class="f">COALESCE</span>(ot.total_spent, <span class="n">0</span>) <span class="k">AS</span> total_spent
+<span class="k">FROM</span> customers c
+<span class="k">LEFT</span> <span class="k">JOIN</span> order_totals ot <span class="k">ON</span> ot.customer_id = c.customer_id;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th>name</th><th class="num">total_spent</th></tr></thead><tbody><tr><td>Aarav</td><td class="num">1035</td></tr><tr><td>Bella</td><td class="num">515.49</td></tr><tr><td>Chen</td><td class="num">860</td></tr><tr><td>Diya</td><td class="num">300.25</td></tr><tr><td>Ethan</td><td class="num">60</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=V0lUSCBvcmRlcl90b3RhbHMgQVMgKAogIFNFTEVDVCBjdXN0b21lcl9pZCwgU1VNKGFtb3VudCkgQVMgdG90YWxfc3BlbnQKICBGUk9NIG9yZGVycyBHUk9VUCBCWSBjdXN0b21lcl9pZAopClNFTEVDVCBjLm5hbWUsIENPQUxFU0NFKG90LnRvdGFsX3NwZW50LCAwKSBBUyB0b3RhbF9zcGVudApGUk9NIGN1c3RvbWVycyBjCkxFRlQgSk9JTiBvcmRlcl90b3RhbHMgb3QgT04gb3QuY3VzdG9tZXJfaWQgPSBjLmN1c3RvbWVyX2lkOw">Watch this query run</a> <a href="/#/learn/join-fanout">Open the lesson</a></p></section>
+<h2 id="grouping">Grouping &amp; HAVING</h2>
+<p>Count, add up and average, one row per group.</p>
+<section class="idea" id="group-by-buckets"><h3>GROUP BY: one row per group</h3>
+<p>GROUP BY puts rows with the same value into a pile, then turns each pile into one row.</p>
+<p><strong>Watch out:</strong> You can show only the column you grouped by, or a calculation such as COUNT or AVG. A single name makes no sense for a whole pile.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> dept_id, <span class="f">COUNT</span>(*) <span class="k">AS</span> headcount, <span class="f">ROUND</span>(<span class="f">AVG</span>(salary), <span class="n">0</span>) <span class="k">AS</span> avg_sal
+<span class="k">FROM</span> employees
+<span class="k">GROUP</span> <span class="k">BY</span> dept_id;</code></pre><div class="res"><div class="rl">Result: 5 rows</div><table><thead><tr><th class="num">dept_id</th><th class="num">headcount</th><th class="num">avg_sal</th></tr></thead><tbody><tr><td class="nul">NULL</td><td class="num">1</td><td class="num">55000</td></tr><tr><td class="num">1</td><td class="num">4</td><td class="num">125000</td></tr><tr><td class="num">2</td><td class="num">4</td><td class="num">88750</td></tr><tr><td class="num">3</td><td class="num">2</td><td class="num">70000</td></tr><tr><td class="num">4</td><td class="num">1</td><td class="num">60000</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGRlcHRfaWQsIENPVU5UKCopIEFTIGhlYWRjb3VudCwgUk9VTkQoQVZHKHNhbGFyeSksIDApIEFTIGF2Z19zYWwKRlJPTSBlbXBsb3llZXMKR1JPVVAgQlkgZGVwdF9pZDs">Watch this query run</a> <a href="/#/learn/group-by-buckets">Open the lesson</a></p></section>
+<section class="idea" id="count-star-vs-col"><h3>COUNT(*) or COUNT(column)?</h3>
+<p>COUNT(*) counts every row. COUNT(email) counts only the rows that have an email. COUNT(DISTINCT dept_id) counts how many different departments there are.</p>
+<p><strong>Watch out:</strong> If you count people with COUNT(email), everyone without an email is left out.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">AS</span> total_staff, <span class="f">COUNT</span>(email) <span class="k">AS</span> with_email, <span class="f">COUNT</span>(<span class="k">DISTINCT</span> dept_id) <span class="k">AS</span> depts
+<span class="k">FROM</span> employees;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">total_staff</th><th class="num">with_email</th><th class="num">depts</th></tr></thead><tbody><tr><td class="num">12</td><td class="num">11</td><td class="num">4</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIENPVU5UKCopIEFTIHRvdGFsX3N0YWZmLCBDT1VOVChlbWFpbCkgQVMgd2l0aF9lbWFpbCwgQ09VTlQoRElTVElOQ1QgZGVwdF9pZCkgQVMgZGVwdHMKRlJPTSBlbXBsb3llZXM7">Watch this query run</a> <a href="/#/learn/count-star-vs-col">Open the lesson</a></p></section>
+<section class="idea" id="having-vs-where"><h3>HAVING or WHERE?</h3>
+<p>WHERE filters rows before they are grouped. HAVING filters the groups afterwards, so it can use COUNT and SUM.</p>
+<p><strong>Watch out:</strong> A simple condition like country = 'India' belongs in WHERE. Then fewer rows have to be grouped.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> customer_id, <span class="f">COUNT</span>(*) <span class="k">AS</span> order_cnt, <span class="f">SUM</span>(amount) <span class="k">AS</span> total
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id
+<span class="k">HAVING</span> <span class="f">COUNT</span>(*) &gt;= <span class="n">2</span>;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">customer_id</th><th class="num">order_cnt</th><th class="num">total</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">5</td><td class="num">1035</td></tr><tr><td class="num">2</td><td class="num">4</td><td class="num">515.49</td></tr><tr><td class="num">3</td><td class="num">2</td><td class="num">860</td></tr><tr><td class="num">4</td><td class="num">3</td><td class="num">300.25</td></tr><tr><td class="num">5</td><td class="num">2</td><td class="num">60</td></tr></tbody></table><div class="more">1 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGN1c3RvbWVyX2lkLCBDT1VOVCgqKSBBUyBvcmRlcl9jbnQsIFNVTShhbW91bnQpIEFTIHRvdGFsCkZST00gb3JkZXJzCkdST1VQIEJZIGN1c3RvbWVyX2lkCkhBVklORyBDT1VOVCgqKSA-PSAyOw">Watch this query run</a> <a href="/#/learn/having-vs-where">Open the lesson</a></p></section>
+<section class="idea" id="conditional-agg"><h3>Count only some of the rows</h3>
+<p>Put CASE inside SUM to count or add up only the rows you care about. One query can then show total orders and delivered orders side by side.</p>
+<p><strong>Watch out:</strong> COUNT(CASE ... ELSE 0 END) counts every row, because 0 is still a value. Use SUM, or leave out the ELSE.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> customer_id,
+  <span class="f">COUNT</span>(*) <span class="k">AS</span> total_orders,
+  <span class="f">SUM</span>(<span class="k">CASE</span> <span class="k">WHEN</span> status = <span class="s">'delivered'</span> <span class="k">THEN</span> <span class="n">1</span> <span class="k">ELSE</span> <span class="n">0</span> <span class="k">END</span>) <span class="k">AS</span> delivered_cnt
+<span class="k">FROM</span> orders
+<span class="k">GROUP</span> <span class="k">BY</span> customer_id;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">customer_id</th><th class="num">total_orders</th><th class="num">delivered_cnt</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">5</td><td class="num">4</td></tr><tr><td class="num">2</td><td class="num">4</td><td class="num">4</td></tr><tr><td class="num">3</td><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">4</td><td class="num">3</td><td class="num">1</td></tr><tr><td class="num">5</td><td class="num">2</td><td class="num">1</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGN1c3RvbWVyX2lkLAogIENPVU5UKCopIEFTIHRvdGFsX29yZGVycywKICBTVU0oQ0FTRSBXSEVOIHN0YXR1cyA9ICdkZWxpdmVyZWQnIFRIRU4gMSBFTFNFIDAgRU5EKSBBUyBkZWxpdmVyZWRfY250CkZST00gb3JkZXJzCkdST1VQIEJZIGN1c3RvbWVyX2lkOw">Watch this query run</a> <a href="/#/learn/conditional-agg">Open the lesson</a></p></section>
+<section class="idea" id="rollup-cube"><h3>ROLLUP: add subtotals</h3>
+<p>ROLLUP adds extra rows to a GROUP BY: a subtotal for each group and a grand total at the end.</p>
+<p><strong>Watch out:</strong> The total rows show NULL where a name would be. That does not mean data is missing.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> c.country, o.status, <span class="f">COUNT</span>(*) <span class="k">AS</span> orders_cnt
+<span class="k">FROM</span> orders o
+<span class="k">JOIN</span> customers c <span class="k">ON</span> c.customer_id = o.customer_id
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="f">ROLLUP</span>(c.country, o.status);</code></pre><div class="res"><div class="rl">Result: 14 rows</div><table><thead><tr><th>country</th><th>status</th><th class="num">orders_cnt</th></tr></thead><tbody><tr><td>China</td><td>delivered</td><td class="num">2</td></tr><tr><td>India</td><td>cancelled</td><td class="num">2</td></tr><tr><td>India</td><td>delivered</td><td class="num">5</td></tr><tr><td>India</td><td>pending</td><td class="num">1</td></tr><tr><td>UAE</td><td>delivered</td><td class="num">1</td></tr></tbody></table><div class="more">9 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGMuY291bnRyeSwgby5zdGF0dXMsIENPVU5UKCopIEFTIG9yZGVyc19jbnQKRlJPTSBvcmRlcnMgbwpKT0lOIGN1c3RvbWVycyBjIE9OIGMuY3VzdG9tZXJfaWQgPSBvLmN1c3RvbWVyX2lkCkdST1VQIEJZIFJPTExVUChjLmNvdW50cnksIG8uc3RhdHVzKTs">Watch this query run</a> <a href="/#/learn/rollup-cube">Open the lesson</a></p></section>
+<h2 id="windows">Window Functions</h2>
+<p>Ranks, running totals and &quot;compared with last time&quot;.</p>
+<section class="idea" id="over-no-collapse"><h3>OVER(): a total beside every row</h3>
+<p>A window function calculates across a set of rows, like an average for the department, and writes the answer beside every row. No rows disappear.</p>
+<p><strong>Watch out:</strong> GROUP BY gives one row per department. PARTITION BY keeps every employee and adds the department average next to them.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, dept_id, salary, <span class="f">ROUND</span>(<span class="f">AVG</span>(salary) <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id), <span class="n">0</span>) <span class="k">AS</span> dept_avg
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> dept_id <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th class="num">dept_id</th><th class="num">salary</th><th class="num">dept_avg</th></tr></thead><tbody><tr><td>Asha</td><td class="num">1</td><td class="num">150000</td><td class="num">125000</td></tr><tr><td>Bala</td><td class="num">1</td><td class="num">120000</td><td class="num">125000</td></tr><tr><td>Chitra</td><td class="num">1</td><td class="num">120000</td><td class="num">125000</td></tr><tr><td>Lata</td><td class="num">1</td><td class="num">110000</td><td class="num">125000</td></tr><tr><td>Dev</td><td class="num">2</td><td class="num">90000</td><td class="num">88750</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIGRlcHRfaWQsIHNhbGFyeSwgUk9VTkQoQVZHKHNhbGFyeSkgT1ZFUiAoUEFSVElUSU9OIEJZIGRlcHRfaWQpLCAwKSBBUyBkZXB0X2F2ZwpGUk9NIGVtcGxveWVlcwpXSEVSRSBkZXB0X2lkIElTIE5PVCBOVUxMOw">Watch this query run</a> <a href="/#/learn/over-no-collapse">Open the lesson</a></p></section>
+<section class="idea" id="rank-comparison"><h3>ROW_NUMBER, RANK and DENSE_RANK</h3>
+<p>They differ only when two rows are equal. ROW_NUMBER still counts 1, 2, 3. RANK gives 1, 1, 3. DENSE_RANK gives 1, 1, 2.</p>
+<p><strong>Watch out:</strong> If two people share the top salary, ROW_NUMBER = 1 shows only one of them. Which one is not certain.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, dept_id, salary,
+  <span class="f">ROW_NUMBER</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> rn,
+  <span class="f">RANK</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> rnk,
+  <span class="f">DENSE_RANK</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> dept_id <span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> drnk
+<span class="k">FROM</span> employees <span class="k">WHERE</span> dept_id <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th class="num">dept_id</th><th class="num">salary</th><th class="num">rn</th><th class="num">rnk</th><th class="num">drnk</th></tr></thead><tbody><tr><td>Asha</td><td class="num">1</td><td class="num">150000</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td>Bala</td><td class="num">1</td><td class="num">120000</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr><tr><td>Chitra</td><td class="num">1</td><td class="num">120000</td><td class="num">3</td><td class="num">2</td><td class="num">2</td></tr><tr><td>Lata</td><td class="num">1</td><td class="num">110000</td><td class="num">4</td><td class="num">4</td><td class="num">3</td></tr><tr><td>Kiran</td><td class="num">2</td><td class="num">95000</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIGRlcHRfaWQsIHNhbGFyeSwKICBST1dfTlVNQkVSKCkgT1ZFUiAoUEFSVElUSU9OIEJZIGRlcHRfaWQgT1JERVIgQlkgc2FsYXJ5IERFU0MpIEFTIHJuLAogIFJBTksoKSBPVkVSIChQQVJUSVRJT04gQlkgZGVwdF9pZCBPUkRFUiBCWSBzYWxhcnkgREVTQykgQVMgcm5rLAogIERFTlNFX1JBTksoKSBPVkVSIChQQVJUSVRJT04gQlkgZGVwdF9pZCBPUkRFUiBCWSBzYWxhcnkgREVTQykgQVMgZHJuawpGUk9NIGVtcGxveWVlcyBXSEVSRSBkZXB0X2lkIElTIE5PVCBOVUxMOw">Watch this query run</a> <a href="/#/learn/rank-comparison">Open the lesson</a></p></section>
+<section class="idea" id="lag-lead"><h3>LAG and LEAD: look at the row before or after</h3>
+<p>LAG reads a value from the row before. LEAD reads it from the row after. Use them for questions like &quot;how much more than last time?&quot;</p>
+<p><strong>Watch out:</strong> The first row has nothing before it, so LAG gives NULL. Always put ORDER BY inside OVER(), or &quot;before&quot; has no meaning.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> customer_id, order_date, amount,
+  <span class="f">LAG</span>(amount) <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> customer_id <span class="k">ORDER</span> <span class="k">BY</span> order_date) <span class="k">AS</span> prev_order
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> customer_id <span class="f">IN</span> (<span class="n">1</span>, <span class="n">2</span>);</code></pre><div class="res"><div class="rl">Result: 9 rows</div><table><thead><tr><th class="num">customer_id</th><th>order_date</th><th class="num">amount</th><th class="num">prev_order</th></tr></thead><tbody><tr><td class="num">1</td><td>2024-01-05</td><td class="num">250</td><td class="nul">NULL</td></tr><tr><td class="num">1</td><td>2024-02-02</td><td class="num">80</td><td class="num">250</td></tr><tr><td class="num">1</td><td>2024-03-29</td><td class="num">310</td><td class="num">80</td></tr><tr><td class="num">1</td><td>2024-07-14</td><td class="num">220</td><td class="num">310</td></tr><tr><td class="num">1</td><td>2025-01-08</td><td class="num">175</td><td class="num">220</td></tr></tbody></table><div class="more">4 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGN1c3RvbWVyX2lkLCBvcmRlcl9kYXRlLCBhbW91bnQsCiAgTEFHKGFtb3VudCkgT1ZFUiAoUEFSVElUSU9OIEJZIGN1c3RvbWVyX2lkIE9SREVSIEJZIG9yZGVyX2RhdGUpIEFTIHByZXZfb3JkZXIKRlJPTSBvcmRlcnMKV0hFUkUgY3VzdG9tZXJfaWQgSU4gKDEsIDIpOw">Watch this query run</a> <a href="/#/learn/lag-lead">Open the lesson</a></p></section>
+<section class="idea" id="running-total-frame"><h3>Running totals</h3>
+<p>A running total adds up the rows so far. ROWS BETWEEN lets you choose which rows to add, for example this row and the two before it.</p>
+<p><strong>Watch out:</strong> If two rows have the same date, the usual setting adds both at once. Write ROWS BETWEEN to go one row at a time.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, order_date, amount,
+  <span class="f">SUM</span>(amount) <span class="f">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> order_date, order_id ROWS <span class="k">BETWEEN</span> <span class="n">2</span> PRECEDING <span class="k">AND</span> CURRENT ROW) <span class="k">AS</span> rolling_3
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> amount <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 19 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th><th class="num">amount</th><th class="num">rolling_3</th></tr></thead><tbody><tr><td class="num">101</td><td>2024-01-05</td><td class="num">250</td><td class="num">250</td></tr><tr><td class="num">102</td><td>2024-01-17</td><td class="num">120.5</td><td class="num">370.5</td></tr><tr><td class="num">103</td><td>2024-02-02</td><td class="num">80</td><td class="num">450.5</td></tr><tr><td class="num">104</td><td>2024-02-20</td><td class="num">560</td><td class="num">760.5</td></tr><tr><td class="num">105</td><td>2024-03-11</td><td class="num">75.25</td><td class="num">715.25</td></tr></tbody></table><div class="more">14 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBvcmRlcl9kYXRlLCBhbW91bnQsCiAgU1VNKGFtb3VudCkgT1ZFUiAoT1JERVIgQlkgb3JkZXJfZGF0ZSwgb3JkZXJfaWQgUk9XUyBCRVRXRUVOIDIgUFJFQ0VESU5HIEFORCBDVVJSRU5UIFJPVykgQVMgcm9sbGluZ18zCkZST00gb3JkZXJzCldIRVJFIGFtb3VudCBJUyBOT1QgTlVMTDs">Watch this query run</a> <a href="/#/learn/running-total-frame">Open the lesson</a></p></section>
+<section class="idea" id="ntile-buckets"><h3>NTILE: split rows into equal groups</h3>
+<p>NTILE(4) sorts the rows and splits them into four groups of about the same size, numbered 1 to 4.</p>
+<p><strong>Watch out:</strong> It splits by the number of rows, not by value. Two people with the same salary can land in different groups.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, salary, <span class="f">NTILE</span>(<span class="n">4</span>) <span class="f">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> salary <span class="k">DESC</span>) <span class="k">AS</span> quartile
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th class="num">salary</th><th class="num">quartile</th></tr></thead><tbody><tr><td>Asha</td><td class="num">150000</td><td class="num">1</td></tr><tr><td>Bala</td><td class="num">120000</td><td class="num">1</td></tr><tr><td>Chitra</td><td class="num">120000</td><td class="num">1</td></tr><tr><td>Lata</td><td class="num">110000</td><td class="num">2</td></tr><tr><td>Kiran</td><td class="num">95000</td><td class="num">2</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIHNhbGFyeSwgTlRJTEUoNCkgT1ZFUiAoT1JERVIgQlkgc2FsYXJ5IERFU0MpIEFTIHF1YXJ0aWxlCkZST00gZW1wbG95ZWVzCldIRVJFIHNhbGFyeSBJUyBOT1QgTlVMTDs">Watch this query run</a> <a href="/#/learn/ntile-buckets">Open the lesson</a></p></section>
+<section class="idea" id="qualify-filter"><h3>QUALIFY: filter a window result</h3>
+<p>QUALIFY filters rows after a window function has run. It saves you from wrapping the query in a CTE just to keep rank 1.</p>
+<p><strong>Watch out:</strong> Only some databases have it, such as Snowflake, BigQuery and DuckDB. Elsewhere, use a CTE and then WHERE.</p>
+<div class="sqlbox"><pre><code><span class="k">WITH</span> counts <span class="f">AS</span> (
+  <span class="k">SELECT</span> u.country, p.page_url, <span class="f">COUNT</span>(*) <span class="k">AS</span> cnt
+  <span class="k">FROM</span> page_views p <span class="k">JOIN</span> users u <span class="k">ON</span> u.user_id = p.user_id
+  <span class="k">GROUP</span> <span class="k">BY</span> u.country, p.page_url
+)
+<span class="k">SELECT</span> country, page_url, cnt, <span class="f">RANK</span>() <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> country <span class="k">ORDER</span> <span class="k">BY</span> cnt <span class="k">DESC</span>) <span class="k">AS</span> rnk
+<span class="k">FROM</span> counts QUALIFY rnk = <span class="n">1</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th>country</th><th>page_url</th><th class="num">cnt</th><th class="num">rnk</th></tr></thead><tbody><tr><td>Canada</td><td>/home</td><td class="num">3</td><td class="num">1</td></tr><tr><td>Canada</td><td>/product</td><td class="num">3</td><td class="num">1</td></tr><tr><td>France</td><td>/contact</td><td class="num">1</td><td class="num">1</td></tr><tr><td>France</td><td>/home</td><td class="num">1</td><td class="num">1</td></tr><tr><td>Germany</td><td>/home</td><td class="num">3</td><td class="num">1</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=web&amp;q=V0lUSCBjb3VudHMgQVMgKAogIFNFTEVDVCB1LmNvdW50cnksIHAucGFnZV91cmwsIENPVU5UKCopIEFTIGNudAogIEZST00gcGFnZV92aWV3cyBwIEpPSU4gdXNlcnMgdSBPTiB1LnVzZXJfaWQgPSBwLnVzZXJfaWQKICBHUk9VUCBCWSB1LmNvdW50cnksIHAucGFnZV91cmwKKQpTRUxFQ1QgY291bnRyeSwgcGFnZV91cmwsIGNudCwgUkFOSygpIE9WRVIgKFBBUlRJVElPTiBCWSBjb3VudHJ5IE9SREVSIEJZIGNudCBERVNDKSBBUyBybmsKRlJPTSBjb3VudHMgUVVBTElGWSBybmsgPSAxOw">Watch this query run</a> <a href="/#/learn/qualify-filter">Open the lesson</a></p></section>
+<h2 id="ctes">CTEs &amp; Subqueries</h2>
+<p>Break a big question into smaller steps.</p>
+<section class="idea" id="cte-with"><h3>CTE: name a step with WITH</h3>
+<p>A CTE is a small result with a name. You make it at the top of the query and then use it like a table, so a long query reads as a list of steps.</p>
+<p><strong>Watch out:</strong> Write WITH only once. Separate the steps with commas.</p>
+<div class="sqlbox"><pre><code><span class="k">WITH</span> delivered <span class="f">AS</span> (
+  <span class="k">SELECT</span> customer_id, <span class="f">SUM</span>(amount) <span class="k">AS</span> spent
+  <span class="k">FROM</span> orders <span class="k">WHERE</span> status = <span class="s">'delivered'</span> <span class="k">GROUP</span> <span class="k">BY</span> customer_id
+)
+<span class="k">SELECT</span> c.name, d.spent
+<span class="k">FROM</span> delivered d <span class="k">JOIN</span> customers c <span class="k">ON</span> c.customer_id = d.customer_id
+<span class="k">ORDER</span> <span class="k">BY</span> d.spent <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th>name</th><th class="num">spent</th></tr></thead><tbody><tr><td>Aarav</td><td class="num">955</td></tr><tr><td>Gabriel</td><td class="num">900</td></tr><tr><td>Chen</td><td class="num">860</td></tr><tr><td>Fatima</td><td class="num">640</td></tr><tr><td>Bella</td><td class="num">515.49</td></tr></tbody></table><div class="more">2 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=V0lUSCBkZWxpdmVyZWQgQVMgKAogIFNFTEVDVCBjdXN0b21lcl9pZCwgU1VNKGFtb3VudCkgQVMgc3BlbnQKICBGUk9NIG9yZGVycyBXSEVSRSBzdGF0dXMgPSAnZGVsaXZlcmVkJyBHUk9VUCBCWSBjdXN0b21lcl9pZAopClNFTEVDVCBjLm5hbWUsIGQuc3BlbnQKRlJPTSBkZWxpdmVyZWQgZCBKT0lOIGN1c3RvbWVycyBjIE9OIGMuY3VzdG9tZXJfaWQgPSBkLmN1c3RvbWVyX2lkCk9SREVSIEJZIGQuc3BlbnQgREVTQzs">Watch this query run</a> <a href="/#/learn/cte-with">Open the lesson</a></p></section>
+<section class="idea" id="from-subquery"><h3>A query inside FROM</h3>
+<p>You can put a whole query in brackets after FROM. It runs first, and the outer query uses its result like a table.</p>
+<p><strong>Watch out:</strong> Give it a name, such as AS t. MySQL and many other databases need one.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> t.dept_id, t.top_salary
+<span class="f">FROM</span> (
+  <span class="k">SELECT</span> dept_id, <span class="f">MAX</span>(salary) <span class="k">AS</span> top_salary
+  <span class="k">FROM</span> employees <span class="k">WHERE</span> dept_id <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">GROUP</span> <span class="k">BY</span> dept_id
+) <span class="k">AS</span> t
+<span class="k">ORDER</span> <span class="k">BY</span> t.top_salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th class="num">dept_id</th><th class="num">top_salary</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">150000</td></tr><tr><td class="num">2</td><td class="num">95000</td></tr><tr><td class="num">3</td><td class="num">70000</td></tr><tr><td class="num">4</td><td class="num">60000</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIHQuZGVwdF9pZCwgdC50b3Bfc2FsYXJ5CkZST00gKAogIFNFTEVDVCBkZXB0X2lkLCBNQVgoc2FsYXJ5KSBBUyB0b3Bfc2FsYXJ5CiAgRlJPTSBlbXBsb3llZXMgV0hFUkUgZGVwdF9pZCBJUyBOT1QgTlVMTCBHUk9VUCBCWSBkZXB0X2lkCikgQVMgdApPUkRFUiBCWSB0LnRvcF9zYWxhcnkgREVTQzs">Watch this query run</a> <a href="/#/learn/from-subquery">Open the lesson</a></p></section>
+<section class="idea" id="exists-semi-join"><h3>EXISTS: is there at least one?</h3>
+<p>EXISTS asks a yes or no question: is there at least one matching row? It never repeats the outer row, however many matches there are.</p>
+<p><strong>Watch out:</strong> If you only need to know whether a match exists, a JOIN can repeat the same customer many times.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> c.name, c.country
+<span class="k">FROM</span> customers c
+<span class="k">WHERE</span> <span class="f">EXISTS</span> (
+  <span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> orders o <span class="k">WHERE</span> o.customer_id = c.customer_id <span class="k">AND</span> o.amount &gt; <span class="n">400</span>
+);</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th>country</th></tr></thead><tbody><tr><td>Chen</td><td>China</td></tr><tr><td>Fatima</td><td>UAE</td></tr><tr><td>Gabriel</td><td>USA</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGMubmFtZSwgYy5jb3VudHJ5CkZST00gY3VzdG9tZXJzIGMKV0hFUkUgRVhJU1RTICgKICBTRUxFQ1QgMSBGUk9NIG9yZGVycyBvIFdIRVJFIG8uY3VzdG9tZXJfaWQgPSBjLmN1c3RvbWVyX2lkIEFORCBvLmFtb3VudCA-IDQwMAopOw">Watch this query run</a> <a href="/#/learn/exists-semi-join">Open the lesson</a></p></section>
+<section class="idea" id="correlated-subquery"><h3>A subquery that depends on the outer row</h3>
+<p>This subquery uses a value from the outer row, so think of it as running once for each row. It is how you ask &quot;who earns more than the average of their own department?&quot;</p>
+<p><strong>Watch out:</strong> On a very large table this can be slow. Working out all the averages first, in a CTE, is often faster.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> e.name, e.dept_id, e.salary
+<span class="k">FROM</span> employees e
+<span class="k">WHERE</span> e.salary &gt; (
+  <span class="k">SELECT</span> <span class="f">AVG</span>(e2.salary) <span class="k">FROM</span> employees e2 <span class="k">WHERE</span> e2.dept_id = e.dept_id
+);</code></pre><div class="res"><div class="rl">Result: 3 rows</div><table><thead><tr><th>name</th><th class="num">dept_id</th><th class="num">salary</th></tr></thead><tbody><tr><td>Asha</td><td class="num">1</td><td class="num">150000</td></tr><tr><td>Dev</td><td class="num">2</td><td class="num">90000</td></tr><tr><td>Kiran</td><td class="num">2</td><td class="num">95000</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGUubmFtZSwgZS5kZXB0X2lkLCBlLnNhbGFyeQpGUk9NIGVtcGxveWVlcyBlCldIRVJFIGUuc2FsYXJ5ID4gKAogIFNFTEVDVCBBVkcoZTIuc2FsYXJ5KSBGUk9NIGVtcGxveWVlcyBlMiBXSEVSRSBlMi5kZXB0X2lkID0gZS5kZXB0X2lkCik7">Watch this query run</a> <a href="/#/learn/correlated-subquery">Open the lesson</a></p></section>
+<section class="idea" id="recursive-cte"><h3>Recursive CTE: follow a chain</h3>
+<p>A recursive CTE starts with some rows, then uses them to find the next ones, again and again, until nothing new is found. It can walk down an org chart from the boss to everyone else.</p>
+<p><strong>Watch out:</strong> If the data goes round in a circle, the query may never stop. Add a limit on the number of levels.</p>
+<div class="sqlbox"><pre><code><span class="k">WITH</span> RECURSIVE org <span class="f">AS</span> (
+  <span class="k">SELECT</span> emp_id, name, manager_id, <span class="n">0</span> <span class="k">AS</span> lvl <span class="k">FROM</span> employees <span class="k">WHERE</span> manager_id <span class="k">IS</span> <span class="k">NULL</span>
+  <span class="k">UNION</span> <span class="k">ALL</span>
+  <span class="k">SELECT</span> e.emp_id, e.name, e.manager_id, o.lvl + <span class="n">1</span>
+  <span class="k">FROM</span> employees e <span class="k">JOIN</span> org o <span class="k">ON</span> e.manager_id = o.emp_id
+)
+<span class="k">SELECT</span> name, lvl <span class="k">FROM</span> org <span class="k">ORDER</span> <span class="k">BY</span> lvl, name;</code></pre><div class="res"><div class="rl">Result: 12 rows</div><table><thead><tr><th>name</th><th class="num">lvl</th></tr></thead><tbody><tr><td>Asha</td><td class="num">0</td></tr><tr><td>Bala</td><td class="num">1</td></tr><tr><td>Chitra</td><td class="num">1</td></tr><tr><td>Dev</td><td class="num">1</td></tr><tr><td>Gita</td><td class="num">1</td></tr></tbody></table><div class="more">7 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=V0lUSCBSRUNVUlNJVkUgb3JnIEFTICgKICBTRUxFQ1QgZW1wX2lkLCBuYW1lLCBtYW5hZ2VyX2lkLCAwIEFTIGx2bCBGUk9NIGVtcGxveWVlcyBXSEVSRSBtYW5hZ2VyX2lkIElTIE5VTEwKICBVTklPTiBBTEwKICBTRUxFQ1QgZS5lbXBfaWQsIGUubmFtZSwgZS5tYW5hZ2VyX2lkLCBvLmx2bCArIDEKICBGUk9NIGVtcGxveWVlcyBlIEpPSU4gb3JnIG8gT04gZS5tYW5hZ2VyX2lkID0gby5lbXBfaWQKKQpTRUxFQ1QgbmFtZSwgbHZsIEZST00gb3JnIE9SREVSIEJZIGx2bCwgbmFtZTs">Watch this query run</a> <a href="/#/learn/recursive-cte">Open the lesson</a></p></section>
+<h2 id="expressions">Expressions &amp; Types</h2>
+<p>If/else, missing values, safe division and text.</p>
+<section class="idea" id="case-ladder"><h3>CASE: if this, then that</h3>
+<p>CASE checks your conditions from top to bottom and uses the first one that is true. If none is true, it uses ELSE.</p>
+<p><strong>Watch out:</strong> Order matters. If &quot;more than 50000&quot; comes first, someone with 120000 stops there and never reaches &quot;more than 100000&quot;.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, salary,
+  <span class="k">CASE</span> <span class="k">WHEN</span> salary &gt;= <span class="n">120000</span> <span class="k">THEN</span> <span class="s">'High'</span> <span class="k">WHEN</span> salary &gt;= <span class="n">80000</span> <span class="k">THEN</span> <span class="s">'Mid'</span> <span class="k">ELSE</span> <span class="s">'Base'</span> <span class="k">END</span> <span class="k">AS</span> band
+<span class="k">FROM</span> employees <span class="k">WHERE</span> salary <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th class="num">salary</th><th>band</th></tr></thead><tbody><tr><td>Asha</td><td class="num">150000</td><td>High</td></tr><tr><td>Bala</td><td class="num">120000</td><td>High</td></tr><tr><td>Chitra</td><td class="num">120000</td><td>High</td></tr><tr><td>Dev</td><td class="num">90000</td><td>Mid</td></tr><tr><td>Esha</td><td class="num">85000</td><td>Mid</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIHNhbGFyeSwKICBDQVNFIFdIRU4gc2FsYXJ5ID49IDEyMDAwMCBUSEVOICdIaWdoJyBXSEVOIHNhbGFyeSA-PSA4MDAwMCBUSEVOICdNaWQnIEVMU0UgJ0Jhc2UnIEVORCBBUyBiYW5kCkZST00gZW1wbG95ZWVzIFdIRVJFIHNhbGFyeSBJUyBOT1QgTlVMTDs">Watch this query run</a> <a href="/#/learn/case-ladder">Open the lesson</a></p></section>
+<section class="idea" id="coalesce-chain"><h3>COALESCE: the first value that is not empty</h3>
+<p>COALESCE goes through a list from left to right and gives you the first value that is not NULL. It is handy for showing &quot;no email&quot; instead of a gap.</p>
+<p><strong>Watch out:</strong> An empty text ('') is not NULL, so COALESCE will happily return it.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, <span class="f">COALESCE</span>(email, name || <span class="s">'@pending.local'</span>) <span class="k">AS</span> contact
+<span class="k">FROM</span> employees;</code></pre><div class="res"><div class="rl">Result: 12 rows</div><table><thead><tr><th>name</th><th>contact</th></tr></thead><tbody><tr><td>Asha</td><td>asha@corp.com</td></tr><tr><td>Bala</td><td>bala@corp.com</td></tr><tr><td>Chitra</td><td>Chitra@pending.local</td></tr><tr><td>Dev</td><td>dev@corp.com</td></tr><tr><td>Esha</td><td>esha@corp.com</td></tr></tbody></table><div class="more">7 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIENPQUxFU0NFKGVtYWlsLCBuYW1lIHx8ICdAcGVuZGluZy5sb2NhbCcpIEFTIGNvbnRhY3QKRlJPTSBlbXBsb3llZXM7">Watch this query run</a> <a href="/#/learn/coalesce-chain">Open the lesson</a></p></section>
+<section class="idea" id="nullif-safe-div"><h3>NULLIF: avoid dividing by zero</h3>
+<p>NULLIF(a, b) gives NULL when the two values are equal. So total / NULLIF(count, 0) gives NULL instead of an error when the count is 0.</p>
+<p><strong>Watch out:</strong> In SQLite, PostgreSQL and SQL Server, 7 / 2 gives 3, because both numbers are whole. Multiply by 1.0 to get 3.5.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, amount, <span class="n">100.0</span> * amount / <span class="f">NULLIF</span>(amount, <span class="n">0</span>) <span class="k">AS</span> pct_check
+<span class="k">FROM</span> orders <span class="k">LIMIT</span> <span class="n">6</span>;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th class="num">pct_check</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">250</td><td class="num">100</td></tr><tr><td class="num">102</td><td class="num">120.5</td><td class="num">100</td></tr><tr><td class="num">103</td><td class="num">80</td><td class="num">100</td></tr><tr><td class="num">104</td><td class="num">560</td><td class="num">100</td></tr><tr><td class="num">105</td><td class="num">75.25</td><td class="num">100</td></tr></tbody></table><div class="more">1 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBhbW91bnQsIDEwMC4wICogYW1vdW50IC8gTlVMTElGKGFtb3VudCwgMCkgQVMgcGN0X2NoZWNrCkZST00gb3JkZXJzIExJTUlUIDY7">Watch this query run</a> <a href="/#/learn/nullif-safe-div">Open the lesson</a></p></section>
+<section class="idea" id="cast-types"><h3>CAST: change the type of a value</h3>
+<p>CAST turns a value into another type, such as a text into a number or a decimal into a whole number.</p>
+<p><strong>Watch out:</strong> Do not put quotes around numbers. salary &gt; '80000' compares with a text, which can give wrong results or a slow query.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, amount, <span class="f">CAST</span>(amount <span class="k">AS</span> INTEGER) <span class="k">AS</span> whole_dollars
+<span class="k">FROM</span> orders <span class="k">WHERE</span> amount <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">LIMIT</span> <span class="n">6</span>;</code></pre><div class="res"><div class="rl">Result: 6 rows</div><table><thead><tr><th class="num">order_id</th><th class="num">amount</th><th class="num">whole_dollars</th></tr></thead><tbody><tr><td class="num">101</td><td class="num">250</td><td class="num">250</td></tr><tr><td class="num">102</td><td class="num">120.5</td><td class="num">120</td></tr><tr><td class="num">103</td><td class="num">80</td><td class="num">80</td></tr><tr><td class="num">104</td><td class="num">560</td><td class="num">560</td></tr><tr><td class="num">105</td><td class="num">75.25</td><td class="num">75</td></tr></tbody></table><div class="more">1 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBhbW91bnQsIENBU1QoYW1vdW50IEFTIElOVEVHRVIpIEFTIHdob2xlX2RvbGxhcnMKRlJPTSBvcmRlcnMgV0hFUkUgYW1vdW50IElTIE5PVCBOVUxMIExJTUlUIDY7">Watch this query run</a> <a href="/#/learn/cast-types">Open the lesson</a></p></section>
+<section class="idea" id="select-alias-reuse"><h3>Why a new name does not work in the same SELECT</h3>
+<p>If you write price * 2 AS total, you cannot use total in the next column of the same SELECT. All the columns are worked out together.</p>
+<p><strong>Watch out:</strong> You will see an error like &quot;no such column: fees&quot;. Repeat the calculation, or make the name in a CTE first.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> d.doctor_id, d.full_name, d.consultation_fee <span class="k">AS</span> fees,
+  <span class="f">ROUND</span>(<span class="f">SUM</span>(a.total_bill) * <span class="n">1.0</span> / d.consultation_fee, <span class="n">2</span>) <span class="k">AS</span> bill_to_fee
+<span class="k">FROM</span> admissions a
+<span class="k">JOIN</span> doctors d <span class="k">ON</span> d.doctor_id = a.doctor_id
+<span class="k">GROUP</span> <span class="k">BY</span> d.doctor_id, d.full_name, d.consultation_fee
+<span class="k">ORDER</span> <span class="k">BY</span> fees <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">doctor_id</th><th>full_name</th><th class="num">fees</th><th class="num">bill_to_fee</th></tr></thead><tbody><tr><td class="num">4</td><td>Dr. Suresh Iyer</td><td class="num">2000</td><td class="num">49</td></tr><tr><td class="num">1</td><td>Dr. Kavita Sen</td><td class="num">1800</td><td class="num">94.44</td></tr><tr><td class="num">5</td><td>Dr. Pooja Deshmukh</td><td class="num">1400</td><td class="num">53.57</td></tr><tr><td class="num">3</td><td>Dr. Neha Kapoor</td><td class="num">1300</td><td class="num">15</td></tr><tr><td class="num">2</td><td>Dr. Arjun Mehta</td><td class="num">1200</td><td class="num">80</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hospital&amp;q=U0VMRUNUIGQuZG9jdG9yX2lkLCBkLmZ1bGxfbmFtZSwgZC5jb25zdWx0YXRpb25fZmVlIEFTIGZlZXMsCiAgUk9VTkQoU1VNKGEudG90YWxfYmlsbCkgKiAxLjAgLyBkLmNvbnN1bHRhdGlvbl9mZWUsIDIpIEFTIGJpbGxfdG9fZmVlCkZST00gYWRtaXNzaW9ucyBhCkpPSU4gZG9jdG9ycyBkIE9OIGQuZG9jdG9yX2lkID0gYS5kb2N0b3JfaWQKR1JPVVAgQlkgZC5kb2N0b3JfaWQsIGQuZnVsbF9uYW1lLCBkLmNvbnN1bHRhdGlvbl9mZWUKT1JERVIgQlkgZmVlcyBERVNDOw">Watch this query run</a> <a href="/#/learn/select-alias-reuse">Open the lesson</a></p></section>
+<section class="idea" id="math-ratios"><h3>Divide without losing the decimals</h3>
+<p>To get a ratio or a percentage, multiply by 1.0 before you divide, then use ROUND to keep two decimals.</p>
+<p><strong>Watch out:</strong> 1500 / 1000 gives 1, not 1.5, in SQLite, PostgreSQL and SQL Server when both numbers are whole.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> d.full_name, <span class="f">SUM</span>(a.total_bill) <span class="k">AS</span> billed, d.consultation_fee,
+  <span class="f">ROUND</span>(<span class="f">SUM</span>(a.total_bill) * <span class="n">1.0</span> / d.consultation_fee, <span class="n">2</span>) <span class="k">AS</span> bill_to_fee_ratio
+<span class="k">FROM</span> admissions a
+<span class="k">JOIN</span> doctors d <span class="k">ON</span> d.doctor_id = a.doctor_id
+<span class="k">GROUP</span> <span class="k">BY</span> d.doctor_id, d.full_name, d.consultation_fee
+<span class="k">ORDER</span> <span class="k">BY</span> bill_to_fee_ratio <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th>full_name</th><th class="num">billed</th><th class="num">consultation_fee</th><th class="num">bill_to_fee_ratio</th></tr></thead><tbody><tr><td>Dr. Kavita Sen</td><td class="num">170000</td><td class="num">1800</td><td class="num">94.44</td></tr><tr><td>Dr. Arjun Mehta</td><td class="num">96000</td><td class="num">1200</td><td class="num">80</td></tr><tr><td>Dr. Pooja Deshmukh</td><td class="num">75000</td><td class="num">1400</td><td class="num">53.57</td></tr><tr><td>Dr. Suresh Iyer</td><td class="num">98000</td><td class="num">2000</td><td class="num">49</td></tr><tr><td>Dr. Sameer Ali</td><td class="num">38500</td><td class="num">900</td><td class="num">42.78</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hospital&amp;q=U0VMRUNUIGQuZnVsbF9uYW1lLCBTVU0oYS50b3RhbF9iaWxsKSBBUyBiaWxsZWQsIGQuY29uc3VsdGF0aW9uX2ZlZSwKICBST1VORChTVU0oYS50b3RhbF9iaWxsKSAqIDEuMCAvIGQuY29uc3VsdGF0aW9uX2ZlZSwgMikgQVMgYmlsbF90b19mZWVfcmF0aW8KRlJPTSBhZG1pc3Npb25zIGEKSk9JTiBkb2N0b3JzIGQgT04gZC5kb2N0b3JfaWQgPSBhLmRvY3Rvcl9pZApHUk9VUCBCWSBkLmRvY3Rvcl9pZCwgZC5mdWxsX25hbWUsIGQuY29uc3VsdGF0aW9uX2ZlZQpPUkRFUiBCWSBiaWxsX3RvX2ZlZV9yYXRpbyBERVNDOw">Watch this query run</a> <a href="/#/learn/math-ratios">Open the lesson</a></p></section>
+<section class="idea" id="string-exprs"><h3>Work with text: UPPER, LOWER, SUBSTR</h3>
+<p>You can change capitals, cut out part of a text and join texts together. Many databases, including SQLite and PostgreSQL, use || to join them.</p>
+<p><strong>Watch out:</strong> SQL counts from 1, not 0. SUBSTR(name, 1, 3) gives the first three letters.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name,
+  <span class="f">UPPER</span>(<span class="f">SUBSTR</span>(name, <span class="n">1</span>, <span class="n">3</span>)) || <span class="s">'-'</span> || <span class="f">CAST</span>(emp_id <span class="k">AS</span> TEXT) <span class="k">AS</span> staff_code,
+  <span class="f">LOWER</span>(<span class="f">COALESCE</span>(email, name || <span class="s">'@corp.local'</span>)) <span class="k">AS</span> clean_email
+<span class="k">FROM</span> employees
+<span class="k">LIMIT</span> <span class="n">8</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th>name</th><th>staff_code</th><th>clean_email</th></tr></thead><tbody><tr><td>Asha</td><td>ASH-1</td><td>asha@corp.com</td></tr><tr><td>Bala</td><td>BAL-2</td><td>bala@corp.com</td></tr><tr><td>Chitra</td><td>CHI-3</td><td>chitra@corp.local</td></tr><tr><td>Dev</td><td>DEV-4</td><td>dev@corp.com</td></tr><tr><td>Esha</td><td>ESH-5</td><td>esha@corp.com</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsCiAgVVBQRVIoU1VCU1RSKG5hbWUsIDEsIDMpKSB8fCAnLScgfHwgQ0FTVChlbXBfaWQgQVMgVEVYVCkgQVMgc3RhZmZfY29kZSwKICBMT1dFUihDT0FMRVNDRShlbWFpbCwgbmFtZSB8fCAnQGNvcnAubG9jYWwnKSkgQVMgY2xlYW5fZW1haWwKRlJPTSBlbXBsb3llZXMKTElNSVQgODs">Watch this query run</a> <a href="/#/learn/string-exprs">Open the lesson</a></p></section>
+<h2 id="datetime">Date &amp; Time</h2>
+<p>Months, days between dates, and the last-day mistake.</p>
+<section class="idea" id="date-time-funcs"><h3>Take a date apart: year, month, weekday</h3>
+<p>These functions pull one part out of a date, such as the year or the name of the day. They are useful for grouping by month or by weekday.</p>
+<p><strong>Watch out:</strong> For a filter, WHERE order_date &gt;= '2025-01-01' is usually faster than WHERE YEAR(order_date) = 2025, because it can use an index.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> order_id, order_date,
+  <span class="f">YEAR</span>(order_date) <span class="k">AS</span> yr, <span class="f">QUARTER</span>(order_date) <span class="k">AS</span> qtr,
+  <span class="f">MONTHNAME</span>(order_date) <span class="k">AS</span> mon, <span class="f">DAYNAME</span>(order_date) <span class="k">AS</span> wkday
+<span class="k">FROM</span> orders
+<span class="k">ORDER</span> <span class="k">BY</span> order_date <span class="k">ASC</span>
+<span class="k">LIMIT</span> <span class="n">8</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">order_id</th><th>order_date</th><th class="num">yr</th><th class="num">qtr</th><th>mon</th><th>wkday</th></tr></thead><tbody><tr><td class="num">101</td><td>2024-01-05</td><td class="num">2024</td><td class="num">1</td><td>January</td><td>Friday</td></tr><tr><td class="num">102</td><td>2024-01-17</td><td class="num">2024</td><td class="num">1</td><td>January</td><td>Wednesday</td></tr><tr><td class="num">103</td><td>2024-02-02</td><td class="num">2024</td><td class="num">1</td><td>February</td><td>Friday</td></tr><tr><td class="num">104</td><td>2024-02-20</td><td class="num">2024</td><td class="num">1</td><td>February</td><td>Tuesday</td></tr><tr><td class="num">105</td><td>2024-03-11</td><td class="num">2024</td><td class="num">1</td><td>March</td><td>Monday</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIG9yZGVyX2lkLCBvcmRlcl9kYXRlLAogIFlFQVIob3JkZXJfZGF0ZSkgQVMgeXIsIFFVQVJURVIob3JkZXJfZGF0ZSkgQVMgcXRyLAogIE1PTlRITkFNRShvcmRlcl9kYXRlKSBBUyBtb24sIERBWU5BTUUob3JkZXJfZGF0ZSkgQVMgd2tkYXkKRlJPTSBvcmRlcnMKT1JERVIgQlkgb3JkZXJfZGF0ZSBBU0MKTElNSVQgODs">Watch this query run</a> <a href="/#/learn/date-time-funcs">Open the lesson</a></p></section>
+<section class="idea" id="dt-datediff"><h3>How many days between two dates?</h3>
+<p>DATEDIFF counts the days between two dates. It knows how long each month is and which years are leap years.</p>
+<p><strong>Watch out:</strong> In SQLite, dates are stored as text. Taking one from the other only subtracts the years, so the answer is wrong.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> admission_id, admit_date, discharge_date,
+  <span class="f">COALESCE</span>(<span class="f">DATEDIFF</span>(discharge_date, admit_date), <span class="n">0</span>) <span class="k">AS</span> stay_days
+<span class="k">FROM</span> admissions
+<span class="k">ORDER</span> <span class="k">BY</span> stay_days <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="n">8</span>;</code></pre><div class="res"><div class="rl">Result: 8 rows</div><table><thead><tr><th class="num">admission_id</th><th>admit_date</th><th>discharge_date</th><th class="num">stay_days</th></tr></thead><tbody><tr><td class="num">207</td><td>2025-01-11</td><td>2025-01-19</td><td class="num">8</td></tr><tr><td class="num">210</td><td>2025-01-16</td><td>2025-01-24</td><td class="num">8</td></tr><tr><td class="num">201</td><td>2025-01-03</td><td>2025-01-08</td><td class="num">5</td></tr><tr><td class="num">202</td><td>2025-01-22</td><td>2025-01-27</td><td class="num">5</td></tr><tr><td class="num">203</td><td>2025-01-05</td><td>2025-01-10</td><td class="num">5</td></tr></tbody></table><div class="more">3 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hospital&amp;q=U0VMRUNUIGFkbWlzc2lvbl9pZCwgYWRtaXRfZGF0ZSwgZGlzY2hhcmdlX2RhdGUsCiAgQ09BTEVTQ0UoREFURURJRkYoZGlzY2hhcmdlX2RhdGUsIGFkbWl0X2RhdGUpLCAwKSBBUyBzdGF5X2RheXMKRlJPTSBhZG1pc3Npb25zCk9SREVSIEJZIHN0YXlfZGF5cyBERVNDCkxJTUlUIDg7">Watch this query run</a> <a href="/#/learn/dt-datediff">Open the lesson</a></p></section>
+<section class="idea" id="dt-date-trunc"><h3>Group dates by month</h3>
+<p>DATE_TRUNC moves every date back to the first day of its month, so all the orders of one month land in the same group.</p>
+<p><strong>Watch out:</strong> If you group by the full date, you get one row per day, not one per month.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> <span class="f">DATE_TRUNC</span>(<span class="s">'month'</span>, order_date) <span class="k">AS</span> month_start,
+  <span class="f">COUNT</span>(*) <span class="k">AS</span> orders_cnt, <span class="f">ROUND</span>(<span class="f">SUM</span>(amount), <span class="n">2</span>) <span class="k">AS</span> revenue
+<span class="k">FROM</span> orders
+<span class="k">WHERE</span> status = <span class="s">'delivered'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="f">DATE_TRUNC</span>(<span class="s">'month'</span>, order_date)
+<span class="k">ORDER</span> <span class="k">BY</span> month_start <span class="k">ASC</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>month_start</th><th class="num">orders_cnt</th><th class="num">revenue</th></tr></thead><tbody><tr><td>2024-01-01</td><td class="num">2</td><td class="num">370.5</td></tr><tr><td>2024-02-01</td><td class="num">1</td><td class="num">560</td></tr><tr><td>2024-03-01</td><td class="num">2</td><td class="num">385.25</td></tr><tr><td>2024-05-01</td><td class="num">2</td><td class="num">549.99</td></tr><tr><td>2024-07-01</td><td class="num">1</td><td class="num">220</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIERBVEVfVFJVTkMoJ21vbnRoJywgb3JkZXJfZGF0ZSkgQVMgbW9udGhfc3RhcnQsCiAgQ09VTlQoKikgQVMgb3JkZXJzX2NudCwgUk9VTkQoU1VNKGFtb3VudCksIDIpIEFTIHJldmVudWUKRlJPTSBvcmRlcnMKV0hFUkUgc3RhdHVzID0gJ2RlbGl2ZXJlZCcKR1JPVVAgQlkgREFURV9UUlVOQygnbW9udGgnLCBvcmRlcl9kYXRlKQpPUkRFUiBCWSBtb250aF9zdGFydCBBU0M7">Watch this query run</a> <a href="/#/learn/dt-date-trunc">Open the lesson</a></p></section>
+<section class="idea" id="dt-date-add-sub"><h3>Add or take away days</h3>
+<p>DATE_ADD and DATE_SUB move a date forwards or backwards. Use them for questions like &quot;when is it due?&quot; or &quot;what happened in the last 30 days?&quot;</p>
+<p><strong>Watch out:</strong> Write dates as year-month-day, like '2025-02-15'. A date like '15/02/2025' gives NULL here.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> admission_id, admit_date,
+  <span class="f">DATE_ADD</span>(admit_date, INTERVAL <span class="n">14</span> DAY) <span class="k">AS</span> followup_due
+<span class="k">FROM</span> admissions
+<span class="k">WHERE</span> admit_date &gt;= <span class="f">DATE_SUB</span>(<span class="s">'2025-02-15'</span>, INTERVAL <span class="n">30</span> DAY)
+<span class="k">ORDER</span> <span class="k">BY</span> admit_date <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th class="num">admission_id</th><th>admit_date</th><th>followup_due</th></tr></thead><tbody><tr><td class="num">216</td><td>2025-02-11</td><td>2025-02-25</td></tr><tr><td class="num">215</td><td>2025-02-06</td><td>2025-02-20</td></tr><tr><td class="num">214</td><td>2025-02-03</td><td>2025-02-17</td></tr><tr><td class="num">204</td><td>2025-02-01</td><td>2025-02-15</td></tr><tr><td class="num">209</td><td>2025-01-29</td><td>2025-02-12</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hospital&amp;q=U0VMRUNUIGFkbWlzc2lvbl9pZCwgYWRtaXRfZGF0ZSwKICBEQVRFX0FERChhZG1pdF9kYXRlLCBJTlRFUlZBTCAxNCBEQVkpIEFTIGZvbGxvd3VwX2R1ZQpGUk9NIGFkbWlzc2lvbnMKV0hFUkUgYWRtaXRfZGF0ZSA-PSBEQVRFX1NVQignMjAyNS0wMi0xNScsIElOVEVSVkFMIDMwIERBWSkKT1JERVIgQlkgYWRtaXRfZGF0ZSBERVNDOw">Watch this query run</a> <a href="/#/learn/dt-date-add-sub">Open the lesson</a></p></section>
+<section class="idea" id="dt-timestamp-between"><h3>Do not lose the last day</h3>
+<p>When a column has a date and a time, ask for everything before the next day: tx_time &lt; '2025-01-11'. That includes all of 10 January.</p>
+<p><strong>Watch out:</strong> BETWEEN ... AND '2025-01-10' stops at midnight, as 10 January begins. A payment at 08:40 that day is missed.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> tx_id, tx_time, amount
+<span class="k">FROM</span> transactions
+<span class="k">WHERE</span> tx_time &gt;= <span class="s">'2025-01-04'</span> <span class="k">AND</span> tx_time &lt; <span class="s">'2025-01-11'</span>
+<span class="k">ORDER</span> <span class="k">BY</span> tx_time <span class="k">ASC</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th class="num">tx_id</th><th>tx_time</th><th class="num">amount</th></tr></thead><tbody><tr><td class="num">1003</td><td>2025-01-04 11:05:00</td><td class="num">15000</td></tr><tr><td class="num">1007</td><td>2025-01-04 11:06:00</td><td class="num">15000</td></tr><tr><td class="num">1004</td><td>2025-01-04 23:45:00</td><td class="num">92000</td></tr><tr><td class="num">1005</td><td>2025-01-05 10:00:00</td><td class="num">45000</td></tr><tr><td class="num">1006</td><td>2025-01-06 16:30:00</td><td class="num">4200</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=fintech&amp;q=U0VMRUNUIHR4X2lkLCB0eF90aW1lLCBhbW91bnQKRlJPTSB0cmFuc2FjdGlvbnMKV0hFUkUgdHhfdGltZSA-PSAnMjAyNS0wMS0wNCcgQU5EIHR4X3RpbWUgPCAnMjAyNS0wMS0xMScKT1JERVIgQlkgdHhfdGltZSBBU0M7">Watch this query run</a> <a href="/#/learn/dt-timestamp-between">Open the lesson</a></p></section>
+<section class="idea" id="dt-lag-gaps"><h3>Days since the last visit</h3>
+<p>LAG finds the previous visit of the same person, and DATEDIFF counts the days between the two.</p>
+<p><strong>Watch out:</strong> Without PARTITION BY patient_id, the first visit of one patient is compared with the last visit of another.</p>
+<div class="sqlbox"><pre><code><span class="k">WITH</span> seq <span class="f">AS</span> (
+  <span class="k">SELECT</span> patient_id, admission_id, admit_date,
+    <span class="f">LAG</span>(admit_date) <span class="f">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> patient_id <span class="k">ORDER</span> <span class="k">BY</span> admit_date <span class="k">ASC</span>, admission_id <span class="k">ASC</span>) <span class="k">AS</span> prev_admit
+  <span class="k">FROM</span> admissions
+)
+<span class="k">SELECT</span> patient_id, admission_id, prev_admit, admit_date,
+  <span class="f">DATEDIFF</span>(admit_date, prev_admit) <span class="k">AS</span> gap_days
+<span class="k">FROM</span> seq
+<span class="k">WHERE</span> prev_admit <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 7 rows</div><table><thead><tr><th class="num">patient_id</th><th class="num">admission_id</th><th>prev_admit</th><th>admit_date</th><th class="num">gap_days</th></tr></thead><tbody><tr><td class="num">1</td><td class="num">202</td><td>2025-01-03</td><td>2025-01-22</td><td class="num">19</td></tr><tr><td class="num">1</td><td class="num">216</td><td>2025-01-22</td><td>2025-02-11</td><td class="num">20</td></tr><tr><td class="num">2</td><td class="num">204</td><td>2025-01-05</td><td>2025-02-01</td><td class="num">27</td></tr><tr><td class="num">3</td><td class="num">206</td><td>2025-01-07</td><td>2025-01-18</td><td class="num">11</td></tr><tr><td class="num">4</td><td class="num">214</td><td>2025-01-11</td><td>2025-02-03</td><td class="num">23</td></tr></tbody></table><div class="more">2 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hospital&amp;q=V0lUSCBzZXEgQVMgKAogIFNFTEVDVCBwYXRpZW50X2lkLCBhZG1pc3Npb25faWQsIGFkbWl0X2RhdGUsCiAgICBMQUcoYWRtaXRfZGF0ZSkgT1ZFUiAoUEFSVElUSU9OIEJZIHBhdGllbnRfaWQgT1JERVIgQlkgYWRtaXRfZGF0ZSBBU0MsIGFkbWlzc2lvbl9pZCBBU0MpIEFTIHByZXZfYWRtaXQKICBGUk9NIGFkbWlzc2lvbnMKKQpTRUxFQ1QgcGF0aWVudF9pZCwgYWRtaXNzaW9uX2lkLCBwcmV2X2FkbWl0LCBhZG1pdF9kYXRlLAogIERBVEVESUZGKGFkbWl0X2RhdGUsIHByZXZfYWRtaXQpIEFTIGdhcF9kYXlzCkZST00gc2VxCldIRVJFIHByZXZfYWRtaXQgSVMgTk9UIE5VTEw7">Watch this query run</a> <a href="/#/learn/dt-lag-gaps">Open the lesson</a></p></section>
+<h2 id="setops">Set Ops &amp; DML</h2>
+<p>Stack two results, and change data safely.</p>
+<section class="idea" id="union-vs-all"><h3>UNION or UNION ALL?</h3>
+<p>Both put one result under another. UNION ALL keeps every row. UNION also removes the repeated ones, which takes extra work.</p>
+<p><strong>Watch out:</strong> If you know there are no repeats, or you want to keep them, use UNION ALL.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, <span class="s">'High'</span> <span class="k">AS</span> tier <span class="k">FROM</span> employees <span class="k">WHERE</span> salary &gt;= <span class="n">120000</span>
+<span class="k">UNION</span> <span class="k">ALL</span>
+<span class="k">SELECT</span> name, <span class="s">'No Dept'</span> <span class="k">AS</span> tier <span class="k">FROM</span> employees <span class="k">WHERE</span> dept_id <span class="k">IS</span> <span class="k">NULL</span>;</code></pre><div class="res"><div class="rl">Result: 4 rows</div><table><thead><tr><th>name</th><th>tier</th></tr></thead><tbody><tr><td>Asha</td><td>High</td></tr><tr><td>Bala</td><td>High</td></tr><tr><td>Chitra</td><td>High</td></tr><tr><td>Jay</td><td>No Dept</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsICdIaWdoJyBBUyB0aWVyIEZST00gZW1wbG95ZWVzIFdIRVJFIHNhbGFyeSA-PSAxMjAwMDAKVU5JT04gQUxMClNFTEVDVCBuYW1lLCAnTm8gRGVwdCcgQVMgdGllciBGUk9NIGVtcGxveWVlcyBXSEVSRSBkZXB0X2lkIElTIE5VTEw7">Watch this query run</a> <a href="/#/learn/union-vs-all">Open the lesson</a></p></section>
+<section class="idea" id="intersect-except"><h3>INTERSECT and EXCEPT</h3>
+<p>INTERSECT keeps the rows that are in both results. EXCEPT keeps the rows of the first result that are not in the second.</p>
+<p><strong>Watch out:</strong> Both queries need the same number of columns, in the same order.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> customer_id <span class="k">FROM</span> customers
+EXCEPT
+<span class="k">SELECT</span> customer_id <span class="k">FROM</span> orders;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">customer_id</th></tr></thead><tbody><tr><td class="num">8</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=shop&amp;q=U0VMRUNUIGN1c3RvbWVyX2lkIEZST00gY3VzdG9tZXJzCkVYQ0VQVApTRUxFQ1QgY3VzdG9tZXJfaWQgRlJPTSBvcmRlcnM7">Watch this query run</a> <a href="/#/learn/intersect-except">Open the lesson</a></p></section>
+<section class="idea" id="safe-dml"><h3>Change data safely: UPDATE and DELETE</h3>
+<p>Before you change anything, run a SELECT with the same WHERE. If it shows the right rows, change SELECT to UPDATE or DELETE.</p>
+<p><strong>Watch out:</strong> Without WHERE, UPDATE changes every row in the table, and DELETE removes them all.</p>
+<div class="sqlbox"><pre><code><span class="k">UPDATE</span> employees
+<span class="k">SET</span> salary = salary + <span class="n">5000</span>
+<span class="k">WHERE</span> dept_id = <span class="n">3</span>;</code></pre><div class="res"><div class="rl">Result: 12 rows</div><table><thead><tr><th class="num">emp_id</th><th>name</th><th class="num">dept_id</th><th class="num">manager_id</th><th class="num">salary</th><th>hire_date</th><th>email</th></tr></thead><tbody><tr><td class="num">1</td><td>Asha</td><td class="num">1</td><td class="nul">NULL</td><td class="num">150000</td><td>2018-03-12</td><td>asha@corp.com</td></tr><tr><td class="num">2</td><td>Bala</td><td class="num">1</td><td class="num">1</td><td class="num">120000</td><td>2019-07-01</td><td>bala@corp.com</td></tr><tr><td class="num">3</td><td>Chitra</td><td class="num">1</td><td class="num">1</td><td class="num">120000</td><td>2020-01-15</td><td class="nul">NULL</td></tr><tr><td class="num">4</td><td>Dev</td><td class="num">2</td><td class="num">1</td><td class="num">90000</td><td>2019-11-20</td><td>dev@corp.com</td></tr><tr><td class="num">5</td><td>Esha</td><td class="num">2</td><td class="num">4</td><td class="num">85000</td><td>2021-02-10</td><td>esha@corp.com</td></tr></tbody></table><div class="more">7 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=VVBEQVRFIGVtcGxveWVlcwpTRVQgc2FsYXJ5ID0gc2FsYXJ5ICsgNTAwMApXSEVSRSBkZXB0X2lkID0gMzs">Watch this query run</a> <a href="/#/learn/safe-dml">Open the lesson</a></p></section>
+<h2 id="performance">Performance &amp; Plans</h2>
+<p>Why a query is slow, and what an index does.</p>
+<section class="idea" id="scan-vs-search"><h3>Full table scan or index search?</h3>
+<p>SCAN reads every row and checks each one. SEARCH uses an index, a sorted list, to jump straight to the rows that match.</p>
+<p><strong>Watch out:</strong> emp_id is quick to find because it is the primary key, which always has an index. Filter on salary instead and all 12 rows are read. You will not notice on 12 rows, but you will on 12 million.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> emp_id, name, salary
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> emp_id = <span class="n">5</span>;</code></pre><div class="res"><div class="rl">Result: 1 row</div><table><thead><tr><th class="num">emp_id</th><th>name</th><th class="num">salary</th></tr></thead><tbody><tr><td class="num">5</td><td>Esha</td><td class="num">85000</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGVtcF9pZCwgbmFtZSwgc2FsYXJ5CkZST00gZW1wbG95ZWVzCldIRVJFIGVtcF9pZCA9IDU7">Watch this query run</a> <a href="/#/learn/scan-vs-search">Open the lesson</a></p></section>
+<section class="idea" id="sargable-where"><h3>Write filters that can use an index</h3>
+<p>An index is sorted by the column as it is stored. Put the column inside a function, such as LOWER(col), and that order no longer helps, so every row is read.</p>
+<p><strong>Watch out:</strong> WHERE SUBSTR(hire_date, 1, 4) = '2022' reads every row. Asking for dates from 1 January 2022 up to 1 January 2023 can use the index.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> name, hire_date
+<span class="k">FROM</span> employees
+<span class="k">WHERE</span> hire_date &gt;= <span class="s">'2022-01-01'</span> <span class="k">AND</span> hire_date &lt; <span class="s">'2023-01-01'</span>;</code></pre><div class="res"><div class="rl">Result: 2 rows</div><table><thead><tr><th>name</th><th>hire_date</th></tr></thead><tbody><tr><td>Farhan</td><td>2022-06-05</td></tr><tr><td>Lata</td><td>2022-12-12</td></tr></tbody></table></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIG5hbWUsIGhpcmVfZGF0ZQpGUk9NIGVtcGxveWVlcwpXSEVSRSBoaXJlX2RhdGUgPj0gJzIwMjItMDEtMDEnIEFORCBoaXJlX2RhdGUgPCAnMjAyMy0wMS0wMSc7">Watch this query run</a> <a href="/#/learn/sargable-where">Open the lesson</a></p></section>
+<section class="idea" id="or-in-join-perf"><h3>Joins and sorting on big tables</h3>
+<p>A join is quick when the database can look up one matching column. An OR in the ON condition makes that harder. Sorting by a column without an index takes an extra step too.</p>
+<p><strong>Watch out:</strong> If a join with OR is slow, try writing two simple joins and putting them together with UNION. UNION also removes a pair that matched both ways.</p>
+<div class="sqlbox"><pre><code><span class="k">SELECT</span> e.name, d.dept_name
+<span class="k">FROM</span> employees e
+<span class="k">JOIN</span> departments d <span class="k">ON</span> e.dept_id = d.dept_id
+<span class="k">ORDER</span> <span class="k">BY</span> e.salary <span class="k">DESC</span>;</code></pre><div class="res"><div class="rl">Result: 11 rows</div><table><thead><tr><th>name</th><th>dept_name</th></tr></thead><tbody><tr><td>Asha</td><td>Engineering</td></tr><tr><td>Bala</td><td>Engineering</td></tr><tr><td>Chitra</td><td>Engineering</td></tr><tr><td>Lata</td><td>Engineering</td></tr><tr><td>Kiran</td><td>Sales</td></tr></tbody></table><div class="more">6 more rows not shown</div></div></div>
+<p class="go"><a href="/#/visualize?ds=hr&amp;q=U0VMRUNUIGUubmFtZSwgZC5kZXB0X25hbWUKRlJPTSBlbXBsb3llZXMgZQpKT0lOIGRlcGFydG1lbnRzIGQgT04gZS5kZXB0X2lkID0gZC5kZXB0X2lkCk9SREVSIEJZIGUuc2FsYXJ5IERFU0M7">Watch this query run</a> <a href="/#/learn/or-in-join-perf">Open the lesson</a></p></section>
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/sql-explainer">SQL Explainer</a><a href="/sql-concepts">SQL concepts</a><a href="/sql-practice-problems">Practice problems</a><a href="/sql-game">SQL game</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+<script src="/js/ui/sqliey.js?v=1"></script>
+</body>
+</html>

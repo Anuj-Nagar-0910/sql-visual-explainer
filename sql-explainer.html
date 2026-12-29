@@ -49,15 +49,17 @@
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any",
     "isAccessibleForFree": true,
-    "description": "Interactive step-by-step SQL query execution visualizer, flaw detector, Crow's Foot ER diagram explorer, visual SQL query builder, 51-concept atlas, and 260 live-graded SQL challenges running 100% client-side in WebAssembly.",
+    "description": "Free website for learning SQL. Paste a query and see, step by step, which rows each part keeps or drops. Also has 51 short lessons, 260 graded problems, interview questions and beginner guides. It runs in the browser and needs no sign-up.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+    "sameAs": "https://github.com/Anuj-Nagar-0910/sql-visual-explainer",
     "featureList": [
-      "Step-by-step SQL execution order visualization (FROM, JOIN, WHERE, GROUP BY, HAVING, WINDOW, QUALIFY, SELECT, DISTINCT, ORDER BY, LIMIT)",
-      "CTE, subquery, window function, and set operation execution graph",
-      "Automatic SQL flaw detection with one-click fixes and multi-dialect translation",
-      "51 interactive SQL concepts with flashcard study mode",
-      "260 live-graded SQL challenges and Bug Hunts across 5 realistic datasets",
-      "Pipeline Visual Query Builder with bidirectional SQL import",
-      "Interactive Crow's Foot ER diagrams with click-to-insert columns"
+      "Shows the rows after every step of a query, in the order SQL runs it",
+      "Points out common mistakes in a query",
+      "51 short SQL lessons with examples",
+      "260 SQL problems with instant feedback",
+      "A query builder that writes the SQL for you",
+      "Load your own CSV, SQL or SQLite file; it stays in your browser"
     ]
   }
   </script>
@@ -115,17 +117,17 @@ ORDER BY people DESC;</code></pre>
   <script src="js/engine/viz-core.js?v=5"></script>
   <script src="js/engine/dialect.js?v=3"></script>
   <script src="js/engine/structure.js?v=3"></script>
-  <script src="js/engine/model.js?v=4"></script>
+  <script src="js/engine/model.js?v=5"></script>
   <script src="js/data/datasets.js?v=3"></script>
   <script src="js/data/examples.js?v=4"></script>
-  <script src="js/data/concepts.js?v=4"></script>
+  <script src="js/data/concepts.js?v=5"></script>
   <script src="js/data/challenges-pack.js?v=3"></script>
-  <script src="js/data/challenges.js?v=3"></script>
+  <script src="js/data/challenges.js?v=4"></script>
   <script src="js/ui/builder.js?v=3"></script>
   <script src="js/ui/helpers.js?v=4"></script>
   <script src="vendor/preact.min.js"></script>
   <script src="js/ui/sqliey.js?v=1"></script>
-  <script src="js/pages.js?v=9"></script>
+  <script src="js/pages.js?v=11"></script>
   <script src="js/runtime.js?v=4"></script>
   <script src="js/app.js?v=6"></script>
 </body>

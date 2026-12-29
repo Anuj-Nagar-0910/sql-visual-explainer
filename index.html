@@ -48,15 +48,17 @@
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any",
     "isAccessibleForFree": true,
-    "description": "Interactive step-by-step SQL query execution visualizer, flaw detector, Crow's Foot ER diagram explorer, visual SQL query builder, 51-concept atlas, and 260 live-graded SQL challenges running 100% client-side in WebAssembly.",
+    "description": "Free website for learning SQL. Paste a query and see, step by step, which rows each part keeps or drops. Also has 51 short lessons, 260 graded problems, interview questions and beginner guides. It runs in the browser and needs no sign-up.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+    "sameAs": "https://github.com/Anuj-Nagar-0910/sql-visual-explainer",
     "featureList": [
-      "Step-by-step SQL execution order visualization (FROM, JOIN, WHERE, GROUP BY, HAVING, WINDOW, QUALIFY, SELECT, DISTINCT, ORDER BY, LIMIT)",
-      "CTE, subquery, window function, and set operation execution graph",
-      "Automatic SQL flaw detection with one-click fixes and multi-dialect translation",
-      "51 interactive SQL concepts with flashcard study mode",
-      "260 live-graded SQL challenges and Bug Hunts across 5 realistic datasets",
-      "Pipeline Visual Query Builder with bidirectional SQL import",
-      "Interactive Crow's Foot ER diagrams with click-to-insert columns"
+      "Shows the rows after every step of a query, in the order SQL runs it",
+      "Points out common mistakes in a query",
+      "51 short SQL lessons with examples",
+      "260 SQL problems with instant feedback",
+      "A query builder that writes the SQL for you",
+      "Load your own CSV, SQL or SQLite file; it stays in your browser"
     ]
   }
   </script>
@@ -78,8 +80,9 @@
     <p>SQL Visual Studio, also called SQL Visual Explainer, replays your SQL query in the order the database really runs it: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY and LIMIT. At every step you see the rows, and which ones are dropped. It uses a real SQLite database inside your browser, so your query is not sent to a server.</p>
     <h2>What else is here</h2>
     <ul>
-      <li><a href="#/learn">Learn</a>: 51 short SQL lessons with live examples, ER diagrams and flashcards.</li>
-      <li><a href="#/practice">Practice</a>: 260 graded SQL challenges and Bug Hunts on 5 sample databases.</li>
+      <li><a href="#/learn">Learn</a>: 51 short SQL lessons with live examples, ER diagrams and flashcards. Or read <a href="/sql-concepts">all of them on one page</a>.</li>
+      <li><a href="#/practice">Practice</a>: 260 graded SQL challenges and Bug Hunts on 5 sample databases. Or see <a href="/sql-practice-problems">the list with answers</a>.</li>
+      <li><a href="/sql-game">The Query Spellbook</a>: a short SQL game. Climb a magic tower and write one real query in each of its six rooms.</li>
       <li><a href="/interview">Interview</a>: 48 SQL interview questions with model answers and a mock interview room.</li>
       <li><a href="#/build">Build</a>: a visual query builder for JOINs, CTEs, subqueries and window functions.</li>
       <li><a href="#/data">Data</a>: the sample databases, and a place to load your own CSV, SQL or SQLite file.</li>
@@ -95,17 +98,17 @@
   <script src="js/engine/viz-core.js?v=5"></script>
   <script src="js/engine/dialect.js?v=3"></script>
   <script src="js/engine/structure.js?v=3"></script>
-  <script src="js/engine/model.js?v=4"></script>
+  <script src="js/engine/model.js?v=5"></script>
   <script src="js/data/datasets.js?v=3"></script>
   <script src="js/data/examples.js?v=4"></script>
-  <script src="js/data/concepts.js?v=4"></script>
+  <script src="js/data/concepts.js?v=5"></script>
   <script src="js/data/challenges-pack.js?v=3"></script>
-  <script src="js/data/challenges.js?v=3"></script>
+  <script src="js/data/challenges.js?v=4"></script>
   <script src="js/ui/builder.js?v=3"></script>
   <script src="js/ui/helpers.js?v=4"></script>
   <script src="vendor/preact.min.js"></script>
   <script src="js/ui/sqliey.js?v=1"></script>
-  <script src="js/pages.js?v=9"></script>
+  <script src="js/pages.js?v=11"></script>
   <script src="js/runtime.js?v=4"></script>
   <script src="js/app.js?v=6"></script>
 </body>

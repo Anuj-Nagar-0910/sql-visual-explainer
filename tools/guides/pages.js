@@ -9,7 +9,7 @@ const PRIVACY_UPDATED = '2026-12-29';
 
 const PAGES = [
 {
-  slug: 'about', short: 'About', pri: '0.5', ldType: 'AboutPage', updated: UPDATED,
+  slug: 'about', short: 'About', pri: '0.5', ldType: 'AboutPage', updated: '2026-12-29',
   title: 'About SQL Visual Studio (SQL Visual Explainer)',
   h1: 'About SQL Visual Studio',
   desc: 'SQL Visual Studio (SQL Visual Explainer) is a free tool that shows how SQL queries run, with lessons, 260 challenges and interview questions.',
@@ -24,10 +24,21 @@ const PAGES = [
       '**[Visualize](/#/visualize):** replay a query step by step, see the rows after every clause, find common mistakes and compare versions of a query.',
       '**[Learn](/#/learn):** 51 short SQL lessons with live examples.',
       '**[Practice](/#/practice):** 260 graded challenges and "bug hunts" across five sample databases.',
+      '**[The Query Spellbook](/sql-game):** a short SQL game. Climb a magic tower and write one real query in each of its six rooms.',
       '**[Interview](/interview):** 48 common SQL interview questions with model answers, a mock interview room and feedback reports.',
       '**[Build](/#/build):** build a query by clicking, and see the SQL it writes.',
       '**[Data](/#/data):** look at the sample databases as diagrams, or load your own CSV file and ask questions of it.',
       '**[Guides](/guides/):** plain-English written guides that explain the core ideas.'
+    ] },
+
+    { t: 'h2', x: 'Is this site right for you?' },
+    { t: 'table', head: ['You want to', 'Is this the right place?'], rows: [
+      ['Understand a query you did not write', 'Yes. Paste it into the [SQL Explainer](/sql-explainer) and go through it step by step.'],
+      ['Learn SQL from the beginning', 'Yes. Start with [What is SQL?](/guides/what-is-sql) and follow the guides in order.'],
+      ['Practise before an exam or an interview', 'Yes. There are [260 problems](/sql-practice-problems) and [48 interview questions](/interview).'],
+      ['Ask questions of a CSV file', 'Yes. Load it on the [Data](/#/data) screen. It stays in your browser.'],
+      ['Connect to your company database', 'No. The site cannot connect to MySQL, PostgreSQL or SQL Server. Use a tool made for that database.'],
+      ['Get a query written for you by AI', 'No. This site helps you understand SQL, so that you can write it yourself.']
     ] },
 
     { t: 'h2', x: 'How it works, and why your data stays with you' },

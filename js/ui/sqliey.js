@@ -93,6 +93,9 @@
       data: 'Data: peek inside the 5 practice databases.',
       guides: 'Pick a guide. Each one is short and friendly, with real examples.',
       guide: "A guide! Read at your own pace. I'll keep your place on the rope.",
+      game: "A magic tower! I'll wait on my rope while you cast.",
+      concepts: '51 ideas on one page. I\'ll keep your place on the rope.',
+      problems: '260 problems with answers. Try first, then peek!',
       about: 'This page is about the site. Nice to meet you!',
       contact: 'Found a bug or have an idea? This page says how to tell us.',
       privacy: 'Privacy, in plain English.',
@@ -138,6 +141,8 @@
     if (/\/interview$/.test(p)) return 'interview';
     if (/\/guides\/?$/.test(p)) return 'guides';
     if (/\/guides\/[^/]+$/.test(p)) return 'guide';
+    const own = { 'sql-game': 'game', 'sql-concepts': 'concepts', 'sql-practice-problems': 'problems' }[p.split('/').pop()];
+    if (own) return own;
     const m = /\/(about|contact|privacy|terms)$/.exec(p);
     if (m) return m[1];
     return APP_KEYS[(location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || '').toLowerCase()] || 'visualize';

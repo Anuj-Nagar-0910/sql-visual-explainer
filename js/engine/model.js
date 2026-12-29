@@ -163,34 +163,34 @@
       case 'from':
         return step.view
           ? 'Reads all ' + counts.rowsOut + ' row(s) from the table. Nothing is dropped yet.'
-          : 'No table read; builds a single row directly from the expressions.';
+          : 'There is no table here, so this makes one row from the values you typed.';
       case 'join':
         if (v.joinType === 'CROSS' || v.joinType === 'COMMA') {
-          return 'Pairs every left row (' + (counts.rowsIn ?? '?') + ') with every right row (' + (counts.rightRows ?? '?') + ') → ' + counts.rowsOut + ' combinations.';
+          return 'Pairs each of the ' + (counts.rowsIn ?? '?') + ' left row(s) with each of the ' + (counts.rightRows ?? '?') + ' right row(s). That makes ' + counts.rowsOut + '.';
         }
-        return v.joinType + ' JOIN matches ' + (counts.rowsIn ?? '?') + ' left row(s) with ' + (counts.rightRows ?? '?') + ' right row(s) → ' + counts.rowsOut + ' row(s).';
+        return 'Compares ' + (counts.rowsIn ?? '?') + ' left row(s) with ' + (counts.rightRows ?? '?') + ' right row(s). Each match makes a row. ' + ({ LEFT: 'Left rows without a match stay, with NULL on the right.', RIGHT: 'Right rows without a match stay, with NULL on the left.', FULL: 'Rows without a match stay, with NULL on the other side.' }[v.joinType] || 'Rows without a match are dropped.');
       case 'where':
-        return 'Checks each of the ' + counts.rowsIn + ' rows one by one: ' + counts.rowsOut + ' stay (TRUE), ' + (counts.rowsIn - counts.rowsOut) + ' drop (FALSE / NULL).';
+        return 'Checks the ' + counts.rowsIn + ' row(s) one by one. ' + (counts.rowsOut === counts.rowsIn ? 'All of them pass.' : counts.rowsOut ? counts.rowsOut + ' pass and stay, ' + (counts.rowsIn - counts.rowsOut) + ' do not and are dropped.' : 'None of them pass.');
       case 'group':
-        return 'Sorts ' + counts.rowsIn + ' rows into color-coded buckets by group key. Nothing is collapsed yet.';
+        return 'Puts the ' + counts.rowsIn + ' row(s) into piles, one colour for each group. Every row is still here.';
       case 'agg':
-        return 'Collapses ' + (counts.rowsIn ?? '?') + ' row(s) into ' + counts.rowsOut + ' summary row(s), computing aggregates per group.';
+        return counts.rowsOut === 1 ? 'Works out one answer from ' + (counts.rowsIn ?? '?') + ' row(s).' : 'Turns each pile into one row: ' + (counts.rowsIn ?? '?') + ' row(s) in, ' + counts.rowsOut + ' out.';
       case 'having':
-        return 'Filters the ' + counts.rowsIn + ' grouped row(s) using aggregates: ' + counts.rowsOut + ' group(s) pass.';
+        return 'Checks each group. ' + counts.rowsOut + ' of ' + counts.rowsIn + ' stay.';
       case 'qualify':
-        return 'Filters the ' + counts.rowsIn + ' windowed row(s) after OVER(): ' + counts.rowsOut + ' row(s) pass.';
+        return 'Checks the window result of each row. ' + counts.rowsOut + ' of ' + counts.rowsIn + ' stay.';
       case 'window':
-        return 'Computes window values across ' + counts.rowsOut + ' row(s) without collapsing any rows.';
+        return 'Works out a value beside each of the ' + counts.rowsOut + ' row(s). No rows are dropped.';
       case 'select':
-        return 'Picks the final columns and creates SELECT aliases across ' + counts.rowsOut + ' row(s).';
+        return 'Picks the columns to show, for ' + counts.rowsOut + ' row(s).';
       case 'expr':
-        return 'Evaluates expression "' + (v.resultLabel || '') + '" row by row from its input pieces.';
+        return 'Works out "' + (v.resultLabel || '') + '" for each row, one piece at a time.';
       case 'distinct':
-        return 'Removes exact duplicate rows: ' + counts.rowsIn + ' row(s) → ' + counts.rowsOut + ' unique row(s).';
+        return counts.rowsIn === counts.rowsOut ? 'Looks for repeated rows. There are none, so all ' + counts.rowsOut + ' stay.' : 'Removes repeated rows: ' + counts.rowsIn + ' in, ' + counts.rowsOut + ' out.';
       case 'combine':
-        return 'Combines ' + (v.parts ? v.parts.length : 2) + ' query parts (' + (v.ops || ['UNION']).join(', ') + '): ' + counts.rowsIn + ' → ' + counts.rowsOut + ' row(s).';
+        return 'Puts ' + (v.parts ? v.parts.length : 2) + ' results together with ' + (v.ops || ['UNION']).join(', ') + ': ' + counts.rowsIn + ' row(s) in, ' + counts.rowsOut + ' out.';
       case 'order':
-        return 'Sorts ' + counts.rowsOut + ' row(s) by the ORDER BY key(s).';
+        return 'Sorts the ' + counts.rowsOut + ' row(s). Nothing is dropped.';
       case 'limit':
         return 'Keeps ' + counts.rowsOut + ' of ' + counts.rowsIn + ' row(s)' + (v.from ? ' (after skipping ' + v.from + ' with OFFSET)' : '') + '.';
       case 'result':

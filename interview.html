@@ -294,7 +294,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
   .modes small{display:none}
   main{padding-bottom:110px}
 }
-.pre p{margin:12px 0;max-width:72ch;line-height:1.6}.pre h2{margin:20px 0 6px;font-size:1.15rem}.pre ul{padding-left:20px;line-height:1.7}.pre a{color:var(--accent)}
+.pre p{margin:12px 0;max-width:72ch;line-height:1.6}.pre h2{margin:20px 0 6px;font-size:1.15rem}.pre ul{padding-left:20px;line-height:1.7}.pre a{color:var(--accent)}.pre h3{margin:22px 0 4px;font-size:1rem}.pre pre{overflow-x:auto;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -341,26 +341,461 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
 <div class="pre">
 <div class="hero"><h1>SQL interview questions, answered as notes.</h1></div>
 <p>SQL Visual Studio, also called SQL Visual Explainer, has 48 common SQL interview questions in 10 topics. Every answer starts with a one-line summary to say first, then the key points, example queries that were run on practice data, common traps and likely follow-up questions. The interview room asks you questions, scores your answers against the model answer and gives you a feedback report. Everything runs in your browser, and nothing is sent to a server.</p>
+<!-- answers:start (written by tools/build-guides.js) -->
 <h2>Foundations</h2>
-<ul><li>What is SQL? Why is it important for data analysis?</li><li>What are the types of databases?</li><li>Explain the difference between CHAR and VARCHAR</li><li>Write a basic SELECT statement</li></ul>
+<h3>What is SQL? Why is it important for data analysis?</h3>
+<p>SQL is the standard declarative language for querying and changing data in relational databases; analysts use it because business data lives there and the database filters and aggregates it far faster than exporting raw rows.</p>
+<ul><li><b>Definition:</b> SQL (Structured Query Language) is the standard language to define, query and modify data in relational databases.</li><li><b>Declarative:</b> It is declarative: you describe the result you want and the optimizer chooses how to get it.</li><li><b>Why for analysis:</b> Most business data (transactions, customers, products) sits in relational databases, so SQL is the shortest path from question to data.</li><li><b>Compute near the data:</b> Filtering and aggregating inside the database moves less data and uses indexes and parallelism, so it is faster and more scalable than pulling raw rows into Excel or pandas.</li><li><b>Reproducible:</b> A query is text: it can be reviewed, version-controlled, scheduled and re-run, so the analysis is repeatable.</li></ul>
+<pre><code>SELECT country,
+       COUNT(*)              AS orders,
+       ROUND(SUM(amount), 2) AS revenue
+FROM orders
+WHERE order_date &gt;= '2025-01-01'
+GROUP BY country
+ORDER BY revenue DESC;</code></pre>
+<h3>What are the types of databases?</h3>
+<p>Choose the database by data shape and access pattern: relational for structured data with joins and transactions; document, key-value, wide-column, graph and time-series stores for specialised needs. OLTP vs OLAP describes the workload.</p>
+<ul><li><b>Relational:</b> Relational databases store data in tables with a fixed schema, enforce integrity with keys and constraints, and support joins and ACID transactions (PostgreSQL, MySQL, SQL Server).</li><li><b>Non-relational families:</b> Document (MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j) and time-series (InfluxDB) stores each optimise one access pattern.</li><li><b>Choose by access pattern:</b> The choice depends on data relationships, access patterns, consistency needs, scale and operations, not on one being 'better'.</li><li><b>OLTP vs OLAP:</b> OLTP handles many small transactional reads and writes on current, normalised data; OLAP (data warehouses) runs heavy analytical scans over history, usually columnar and denormalised (star schema).</li><li><b>ACID:</b> ACID = Atomicity, Consistency, Isolation, Durability: the guarantees of a reliable transaction.</li></ul>
+<pre><code>SELECT d.department_name, COUNT(e.employee_id) AS headcount
+FROM departments d
+LEFT JOIN employees e ON e.department_id = d.department_id
+GROUP BY d.department_name
+ORDER BY headcount DESC, d.department_name;</code></pre>
+<h3>Explain the difference between CHAR and VARCHAR</h3>
+<p>CHAR(n) is fixed-length and padded to n; VARCHAR(n) is variable-length up to n. Use CHAR only for truly fixed-width values such as country codes.</p>
+<ul><li><b>Fixed vs variable:</b> CHAR(n) always stores n characters, padding shorter values with spaces; VARCHAR(n) stores only the characters supplied (plus a small length prefix) up to n.</li><li><b>When each:</b> Use CHAR for genuinely fixed-width values (ISO country codes, currency codes, flags) and VARCHAR for most text such as names and emails.</li><li><b>Padding pitfalls:</b> Trailing-space handling differs by engine: comparisons, concatenation and LEN/LENGTH can behave differently, so TRIM when joining CHAR to VARCHAR.</li><li><b>Known max is not enough:</b> Knowing a maximum length is not a reason to pick CHAR; only a fixed length is.</li></ul>
+<pre><code>CREATE TABLE users (
+  country_code CHAR(2),
+  name         VARCHAR(100)
+);</code></pre>
+<h3>Write a basic SELECT statement</h3>
+<p>SELECT column1, column2 FROM table; name the columns you need, alias with AS, and avoid SELECT * in production.</p>
+<ul><li><b>Two mandatory parts:</b> A basic SELECT needs a select list (what to return) and a FROM clause (where from): SELECT col1, col2 FROM table;</li><li><b>Avoid star:</b> SELECT * returns every column: fine for exploring, but in production it wastes I/O, breaks when columns are added and exposes columns you do not need.</li><li><b>Alias and limit:</b> Alias columns with AS for readable output and restrict rows with WHERE or LIMIT / TOP / FETCH FIRST.</li><li><b>Execution order:</b> Logical order: FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. That is why a SELECT alias cannot be used in WHERE.</li></ul>
+<pre><code>SELECT employee_name AS name, salary
+FROM employees
+ORDER BY employee_id
+LIMIT 5;</code></pre>
 <h2>Keys &amp; Schema</h2>
-<ul><li>What is a schema in context to DBMS?</li><li>What is a primary key of a table?</li><li>Can multiple tables have the same primary key?</li><li>Primary key vs Composite key</li><li>What is a surrogate key?</li><li>What is a Slowly Changing Dimension?</li></ul>
+<h3>What is a schema in context to DBMS?</h3>
+<p>A schema is the blueprint of a database: tables, columns, data types, keys, relationships and constraints. It describes how data is organised, not the data itself.</p>
+<ul><li><b>Blueprint:</b> A database schema is the logical definition of its objects: tables, columns, data types, constraints, relationships and views. It describes structure, not the data values.</li><li><b>Not a table:</b> A schema is not the same as a table; it contains many tables and their relationships.</li><li><b>Constraints belong in it:</b> Primary keys, foreign keys, UNIQUE, CHECK and NOT NULL are part of the schema, so integrity is enforced by the database instead of assumed by each application.</li><li><b>Namespace meaning:</b> In PostgreSQL and SQL Server 'schema' is also a namespace inside a database (sales.orders, hr.employees) used to group objects and manage permissions.</li></ul>
+<pre><code>CREATE TABLE region (
+  region_id   INTEGER PRIMARY KEY,
+  region_name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE store (
+  store_id  INTEGER PRIMARY KEY,
+  region_id INTEGER NOT NULL REFERENCES region(region_id),
+  opened_on DATE    NOT NULL,
+  sq_ft     INTEGER CHECK (sq_ft &gt; 0)
+);</code></pre>
+<h3>What is a primary key of a table?</h3>
+<p>A primary key uniquely identifies each row: unique, never NULL, one per table (possibly multi-column), automatically indexed, and the target of foreign keys.</p>
+<ul><li><b>Unique and NOT NULL:</b> A primary key uniquely identifies each row; its values must be unique and can never be NULL.</li><li><b>One per table:</b> A table has exactly one primary-key constraint, though it may span several columns (composite).</li><li><b>Indexed automatically:</b> Databases back it with a unique index (clustered by default in SQL Server and InnoDB), which makes lookups by key fast.</li><li><b>Foreign key target:</b> Other tables reference the primary key through foreign keys; these form the backbone of relationships and joins.</li><li><b>PK vs UNIQUE:</b> A table can have many UNIQUE constraints but only one PK; UNIQUE columns may allow NULL (database-specific), a PK never does.</li></ul>
+<pre><code>SELECT employee_id, COUNT(*) AS copies
+FROM employees
+GROUP BY employee_id
+HAVING COUNT(*) &gt; 1;</code></pre>
+<h3>Can multiple tables have the same primary key?</h3>
+<p>Yes: primary-key uniqueness is per table, so many tables can use the same key values (classic in 1:1 relationships). What one table cannot have is two primary keys.</p>
+<ul><li><b>Scope is per table:</b> A primary-key constraint is enforced inside one table, so customers can have id 1 and orders can have id 1 without conflict.</li><li><b>One PK per table:</b> A single table cannot have two PRIMARY KEY constraints; use UNIQUE constraints for other candidate keys.</li><li><b>Shared-PK 1:1:</b> In a one-to-one relationship the child's primary key can also be a foreign key to the parent, so the child row cannot exist without the parent.</li><li><b>Composite is one key:</b> A key made of several columns (order_id, product_id) is one composite primary key, not several.</li></ul>
+<pre><code>CREATE TABLE employee_profile (
+  employee_id INTEGER PRIMARY KEY REFERENCES employees(employee_id),
+  bio         TEXT
+);
+INSERT INTO employee_profile VALUES (1, 'Platform lead');
+SELECT e.employee_id, e.employee_name, p.bio
+FROM employees e
+JOIN employee_profile p ON p.employee_id = e.employee_id;</code></pre>
+<h3>Primary key vs Composite key</h3>
+<p>A composite key is a primary key made of two or more columns whose combination is unique, typical for junction tables like order_items(order_id, product_id).</p>
+<ul><li><b>Definition:</b> A primary key uniquely identifies a row; a composite primary key uses several columns together because no single column is unique.</li><li><b>Where used:</b> Composite keys are common in relationship (junction) tables, e.g. student_id + course_id or order_id + product_id.</li><li><b>No part NULL:</b> Every column in a composite primary key is NOT NULL; only the combination has to be unique.</li><li><b>Trade-offs:</b> Foreign keys referencing a composite key must carry all its columns, so joins are wordier. Many teams add a surrogate PK and a UNIQUE constraint on the pair.</li></ul>
+<pre><code>SELECT order_id, product_id, quantity
+FROM order_items
+WHERE order_id IN (1, 2)
+ORDER BY order_id, product_id;</code></pre>
+<h3>What is a surrogate key?</h3>
+<p>A surrogate key is an artificial, meaningless identifier (auto-increment integer or UUID) used as the primary key instead of a business attribute, so it never has to change.</p>
+<ul><li><b>Definition:</b> A surrogate key is an artificial identifier, such as an auto-increment integer or UUID, used as a table's primary key rather than a business attribute.</li><li><b>Vs natural key:</b> A natural key is real-world data (email, passport number) that can change, be reused or be composite; a surrogate key avoids those problems.</li><li><b>Compact joins:</b> Small integer surrogates make joins and foreign keys cheap and narrow.</li><li><b>Still UNIQUE on natural key:</b> Add a UNIQUE constraint on the natural key so duplicate real-world entities are still prevented.</li></ul>
+<pre><code>SELECT customer_sk, customer_id AS natural_key, city, is_current
+FROM dim_customer
+ORDER BY customer_sk;</code></pre>
+<h3>What is a Slowly Changing Dimension?</h3>
+<p>A Slowly Changing Dimension handles dimension attributes that change over time: Type 1 overwrites (no history), Type 2 adds a new versioned row (full history), Type 3 keeps the previous value in an extra column.</p>
+<ul><li><b>What it is:</b> In data warehousing, an SCD models changes to dimension attributes (customer city, product category) over time.</li><li><b>Type 1:</b> Type 1 overwrites the old value: simple, but history is lost.</li><li><b>Type 2:</b> Type 2 inserts a new row for each change, with valid_from / valid_to (or is_current) and a new surrogate key, so full history is preserved.</li><li><b>Facts point to the right version:</b> Fact rows store the surrogate key of the dimension version that was current when the event happened, so reports show history correctly; an as-of join uses the validity date range.</li><li><b>Type 3:</b> Type 3 keeps limited history in extra columns (current_city, previous_city): good for one prior value, not full history.</li></ul>
+<pre><code>SELECT o.order_id, o.order_date, d.city
+FROM orders o
+JOIN dim_customer d
+  ON d.customer_id = o.customer_id
+ AND o.order_date &gt;= d.valid_from
+ AND (d.valid_to IS NULL OR o.order_date &lt;= d.valid_to)
+WHERE o.customer_id = 4
+ORDER BY o.order_date
+LIMIT 6;</code></pre>
 <h2>Filtering &amp; Patterns</h2>
-<ul><li>How do you filter data with WHERE?</li><li>Select orders where amount BETWEEN 100 and 500 inclusive</li><li>Return customers whose names start with 'A' and end with 'n'</li><li>Select users whose email domain is 'example.com'</li><li>How do you order results?</li><li>Write a query to split full_name into first_name and last_name</li><li>Write a CASE expression to bucket ages: &lt;18, 18-35, 36-60, &gt;60</li></ul>
+<h3>How do you filter data with WHERE?</h3>
+<p>WHERE keeps only rows whose condition is TRUE, evaluated before grouping. NULL/UNKNOWN rows are dropped, so use IS NULL, and watch AND/OR precedence.</p>
+<ul><li><b>Row filter:</b> WHERE filters individual rows before grouping or aggregation, e.g. WHERE amount &gt; 100.</li><li><b>Operators:</b> Operators: =, &lt;&gt;, &lt;, &gt;, BETWEEN, IN, LIKE, IS NULL, combined with AND / OR / NOT.</li><li><b>NULL logic:</b> Comparing with NULL gives UNKNOWN and the row is dropped: use IS NULL / IS NOT NULL, never = NULL.</li><li><b>Precedence:</b> AND binds tighter than OR; use parentheses for mixed conditions.</li></ul>
+<pre><code>SELECT customer_id, name, age
+FROM customers
+WHERE country IN ('IN', 'US')
+  AND (age &gt;= 30 OR age IS NULL)
+ORDER BY customer_id;</code></pre>
+<h3>Select orders where amount BETWEEN 100 and 500 inclusive</h3>
+<p>WHERE amount BETWEEN 100 AND 500 is inclusive of both ends: it equals amount &gt;= 100 AND amount &lt;= 500.</p>
+<ul><li><b>Query:</b> WHERE amount BETWEEN 100 AND 500 returns rows from 100 up to and including 500.</li><li><b>Inclusive:</b> BETWEEN includes both boundary values; it is shorthand for &gt;= low AND &lt;= high.</li><li><b>Order matters:</b> The low value must come first; BETWEEN 500 AND 100 returns nothing.</li><li><b>Dates with time:</b> For timestamps use a half-open range (&gt;= start AND &lt; next_start); BETWEEN '2026-10-01' AND '2026-10-31' misses most of Oct 31 when there is a time part.</li></ul>
+<pre><code>SELECT order_id, amount
+FROM orders
+WHERE amount BETWEEN 100 AND 500
+ORDER BY amount DESC, order_id
+LIMIT 6;</code></pre>
+<h3>Return customers whose names start with 'A' and end with 'n'</h3>
+<p>WHERE name LIKE 'A%n': % matches any run of characters (including none), _ matches exactly one, and case sensitivity follows the database collation.</p>
+<ul><li><b>Pattern:</b> name LIKE 'A%n' matches names that start with A and end with n.</li><li><b>Wildcards:</b> % matches zero or more characters; _ matches exactly one. 'A%n' also matches 'An'; use 'A_%n' to require at least one character between.</li><li><b>Case:</b> Case sensitivity depends on collation: MySQL and SQL Server default to insensitive, PostgreSQL LIKE is case-sensitive (use ILIKE or LOWER()).</li><li><b>Performance:</b> A fixed prefix ('A%') can use a B-tree index; a leading wildcard ('%n') cannot, so use full-text or trigram search for 'contains' on big tables.</li></ul>
+<pre><code>SELECT customer_id, name
+FROM customers
+WHERE name LIKE 'A%n'
+ORDER BY customer_id;</code></pre>
+<h3>Select users whose email domain is 'example.com'</h3>
+<p>WHERE email LIKE '%@example.com'. Include the @ so 'notexample.com' is not matched, and think about subdomains and case.</p>
+<ul><li><b>Query:</b> SELECT * FROM users WHERE email LIKE '%@example.com'; (select only the columns needed).</li><li><b>Include the @:</b> Anchor on '@example.com': LIKE '%example.com' would also match notexample.com.</li><li><b>Case and NULL:</b> Normalise case (LOWER(email)) if the collation is case-sensitive; NULL emails never match.</li><li><b>Subdomains:</b> ivan@sub.example.com ends with .example.com, not @example.com: decide whether subdomains count.</li></ul>
+<pre><code>SELECT customer_id, email
+FROM customers
+WHERE LOWER(email) LIKE '%@example.com'
+ORDER BY customer_id;</code></pre>
+<h3>How do you order results?</h3>
+<p>ORDER BY col [ASC|DESC]. Without it row order is not guaranteed; add a unique tie-breaker when ties are possible.</p>
+<ul><li><b>Syntax:</b> ORDER BY price DESC sorts the result; the default direction is ASC.</li><li><b>No guarantee without it:</b> Tables are unordered sets: without ORDER BY the engine may return rows in any order, so state it whenever order matters.</li><li><b>Multiple keys:</b> Several keys break ties left to right: ORDER BY dept_id ASC, salary DESC, emp_id.</li><li><b>Top-N and paging:</b> Combine with LIMIT/TOP for top-N; add a unique column so pagination does not repeat or skip rows when values tie.</li></ul>
+<pre><code>SELECT employee_name, department_id, salary
+FROM employees
+ORDER BY department_id ASC, salary DESC, employee_id
+LIMIT 6;</code></pre>
+<h3>Write a query to split full_name into first_name and last_name</h3>
+<p>Find the first space and cut: first_name is the text before it, last_name the text after the last space. It is SUBSTRING_INDEX in MySQL, SPLIT_PART in PostgreSQL, CHARINDEX/SUBSTRING in SQL Server, and single or multiple names need handling.</p>
+<ul><li><b>Idea:</b> Locate the delimiter (a space) and take the text before it as first_name and the text after as last_name.</li><li><b>MySQL:</b> MySQL: SUBSTRING_INDEX(full_name,' ',1) for the first name and SUBSTRING_INDEX(full_name,' ',-1) for the last name.</li><li><b>Other dialects:</b> PostgreSQL: SPLIT_PART(full_name,' ',1) and SPLIT_PART(..., ' ', 2); SQL Server: LEFT/CHARINDEX/SUBSTRING (or STRING_SPLIT); SQLite: INSTR + SUBSTR.</li><li><b>Edge cases:</b> Single names (no space), middle names, extra spaces and NULLs must be handled: TRIM first and decide what last_name is when there is no space.</li></ul>
+<pre><code>SELECT SUBSTRING_INDEX(full_name, ' ', 1)  AS first_name,
+       SUBSTRING_INDEX(full_name, ' ', -1) AS last_name
+FROM users;</code></pre>
+<h3>Write a CASE expression to bucket ages: &lt;18, 18-35, 36-60, &gt;60</h3>
+<p>A searched CASE evaluates the WHEN conditions top to bottom and returns the first match: order the ranges sensibly and use ELSE for the rest.</p>
+<ul><li><b>Searched CASE:</b> CASE WHEN age &lt; 18 THEN '&lt;18' WHEN age &lt;= 35 THEN '18-35' WHEN age &lt;= 60 THEN '36-60' ELSE '&gt;60' END AS age_bucket.</li><li><b>Top-down:</b> Conditions are checked in order and the first true one wins, so each WHEN can rely on the earlier ones having failed (age &lt;= 35 implies age &gt;= 18 here).</li><li><b>NULL and ELSE:</b> NULL ages fail every comparison and fall into ELSE: that would label unknown ages '&gt;60'. Handle NULL with an early WHEN age IS NULL THEN 'Unknown'.</li><li><b>Use:</b> CASE turns raw values into business buckets before GROUP BY, filtering or dashboards; it works in SELECT, ORDER BY, GROUP BY and inside aggregates.</li></ul>
+<pre><code>SELECT name, age,
+       CASE
+         WHEN age IS NULL THEN 'Unknown'
+         WHEN age &lt; 18    THEN '&lt;18'
+         WHEN age &lt;= 35   THEN '18-35'
+         WHEN age &lt;= 60   THEN '36-60'
+         ELSE '&gt;60'
+       END AS age_bucket
+FROM customers
+ORDER BY age;</code></pre>
 <h2>Dates &amp; Time</h2>
-<ul><li>How to find orders from the last 30 days?</li><li>How to find customers/orders in two consecutive months?</li></ul>
+<h3>How to find orders from the last 30 days?</h3>
+<p>Filter on the date column with a sargable lower bound: WHERE order_date &gt;= CURRENT_DATE - INTERVAL '30 days'. The syntax varies by database.</p>
+<ul><li><b>Filter:</b> WHERE order_date &gt;= CURRENT_DATE - INTERVAL '30 days' (PostgreSQL); the bare column on the left lets an index be used.</li><li><b>Dialects:</b> MySQL: CURDATE() - INTERVAL 30 DAY (or DATE_SUB); SQL Server: DATEADD(day,-30,CAST(GETDATE() AS date)); SQLite: date('now','-30 day').</li><li><b>Boundaries:</b> Decide inclusive or exclusive: '&gt;= today - 30' includes the day exactly 30 days ago; add '&lt;= today' (or &lt; tomorrow) to exclude future-dated rows.</li><li><b>Timestamps:</b> If order_date has a time part, compare against dates carefully: &gt;= start of the day 30 days ago and &lt; start of tomorrow.</li></ul>
+<pre><code>SELECT * FROM orders
+WHERE order_date &gt;= CURRENT_DATE - INTERVAL '30 days'
+  AND order_date &lt;= CURRENT_DATE;</code></pre>
+<h3>How to find customers/orders in two consecutive months?</h3>
+<p>Reduce orders to distinct (customer, month) rows, then use LAG() (or a self-join) to test whether a customer's previous active month is exactly one month earlier.</p>
+<ul><li><b>Reduce to months:</b> First collapse to one row per customer per month (DISTINCT / GROUP BY on month), so several orders in one month count once.</li><li><b>LAG:</b> Use LAG(month) OVER (PARTITION BY customer_id ORDER BY month) and keep rows where the previous month is exactly one month before.</li><li><b>Month arithmetic:</b> Compare month numbers as year*12 + month (so December to January works), or use date functions like DATE_TRUNC or PERIOD_DIFF; never compare month numbers alone.</li><li><b>Self-join alternative:</b> Self-join the monthly table to itself on customer_id and month + 1.</li></ul>
+<pre><code>WITH monthly AS (
+  SELECT DISTINCT customer_id,
+         CAST(strftime('%Y', order_date) AS INT) * 12
+         + CAST(strftime('%m', order_date) AS INT) AS m
+  FROM orders
+),
+flagged AS (
+  SELECT customer_id, m,
+         LAG(m) OVER (PARTITION BY customer_id ORDER BY m) AS prev_m
+  FROM monthly
+)
+SELECT DISTINCT customer_id
+FROM flagged
+WHERE m - prev_m = 1
+ORDER BY customer_id;</code></pre>
 <h2>Aggregation</h2>
-<ul><li>How do you group data and apply aggregates (SUM, COUNT)?</li><li>Explain the difference between WHERE and HAVING with an example</li><li>Return orders with item counts per order_id</li><li>How to find the top 3 customers by number of orders?</li><li>How to find the top 3 countries by number of orders?</li></ul>
+<h3>How do you group data and apply aggregates (SUM, COUNT)?</h3>
+<p>GROUP BY collapses rows that share the same value(s) into one row per group, so aggregates (SUM, COUNT, AVG, MIN, MAX) are computed per group.</p>
+<ul><li><b>Group and aggregate:</b> GROUP BY turns row-level data into one summary row per group; aggregate functions (SUM, COUNT, AVG, MIN, MAX) calculate over each group.</li><li><b>The rule:</b> Every selected non-aggregated column must appear in GROUP BY (strict engines enforce this).</li><li><b>Where it sits:</b> WHERE filters rows before grouping; HAVING filters groups after; GROUP BY sits between them.</li><li><b>Granularity:</b> GROUP BY defines the granularity of the result: grouping by the wrong column changes every aggregate.</li><li><b>COUNT variants:</b> COUNT(*) counts rows; COUNT(col) skips NULLs; COUNT(DISTINCT col) counts unique non-NULL values.</li></ul>
+<pre><code>SELECT department_id,
+       COUNT(*)    AS employee_count,
+       SUM(salary) AS total_salary,
+       AVG(salary) AS avg_salary,
+       MIN(salary) AS lowest,
+       MAX(salary) AS highest
+FROM employees
+GROUP BY department_id
+ORDER BY department_id;</code></pre>
+<h3>Explain the difference between WHERE and HAVING with an example</h3>
+<p>WHERE filters individual rows before grouping; HAVING filters whole groups after aggregation, so conditions on aggregates go in HAVING.</p>
+<ul><li><b>Definition:</b> WHERE filters rows before GROUP BY; HAVING filters groups after GROUP BY / aggregation.</li><li><b>Aggregate rule:</b> Aggregate functions cannot appear in WHERE (they are not computed yet); use HAVING for AVG(salary) &gt; 80000.</li><li><b>Performance:</b> Filter rows early with WHERE to reduce what is grouped; keep HAVING for conditions that really need the aggregate.</li><li><b>Execution order:</b> FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.</li></ul>
+<pre><code>SELECT department_id, AVG(salary) AS avg_salary
+FROM employees
+WHERE status = 'ACTIVE'          -- row filter, before grouping
+GROUP BY department_id
+HAVING AVG(salary) &gt; 80000       -- group filter, after aggregation
+ORDER BY department_id;</code></pre>
+<h3>Return orders with item counts per order_id</h3>
+<p>GROUP BY order_id with COUNT(*) on order_items. Join from orders with a LEFT JOIN if orders without items must appear with 0.</p>
+<ul><li><b>Query:</b> SELECT order_id, COUNT(*) AS item_count FROM order_items GROUP BY order_id;</li><li><b>One row per order:</b> GROUP BY order_id gives one row per order; COUNT(*) counts its line items.</li><li><b>Lines vs units:</b> COUNT(*) counts lines; SUM(quantity) counts units: clarify which one is wanted.</li><li><b>Orders with zero items:</b> Orders without line items do not appear in order_items; LEFT JOIN from orders and COUNT(oi.product_id) to show 0.</li></ul>
+<pre><code>SELECT order_id,
+       COUNT(*)      AS item_count,
+       SUM(quantity) AS units
+FROM order_items
+GROUP BY order_id
+ORDER BY order_id
+LIMIT 6;</code></pre>
+<h3>How to find the top 3 customers by number of orders?</h3>
+<p>GROUP BY customer_id, COUNT(*), ORDER BY the count DESC, LIMIT 3. Then decide how to treat ties at the cut-off: RANK/DENSE_RANK keep them, LIMIT does not.</p>
+<ul><li><b>Group, count, sort, limit:</b> SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id ORDER BY order_count DESC LIMIT 3.</li><li><b>Why this order:</b> Group to get one row per customer, count orders, sort descending, then cut to 3 rows.</li><li><b>Ties:</b> LIMIT 3 cuts arbitrarily if several customers tie for 3rd place; add a tie-breaker (customer_id) or use RANK()/DENSE_RANK() &lt;= 3 to keep all ties.</li><li><b>Join for names:</b> Join customers to show names, grouping by the key (customer_id) as well as the name.</li></ul>
+<pre><code>SELECT customer_id, COUNT(*) AS order_count
+FROM orders
+GROUP BY customer_id
+ORDER BY order_count DESC, customer_id
+LIMIT 3;</code></pre>
+<h3>How to find the top 3 countries by number of orders?</h3>
+<p>GROUP BY country, COUNT(*), ORDER BY the count DESC, LIMIT 3. Same pattern as top customers: mind the ties at third place.</p>
+<ul><li><b>Query:</b> SELECT country, COUNT(*) AS order_count FROM orders GROUP BY country ORDER BY order_count DESC LIMIT 3;</li><li><b>One row per country:</b> Group by country to get one row per country, count orders, sort descending, take the first 3.</li><li><b>Ties:</b> If two countries tie for third, LIMIT 3 drops one arbitrarily; break ties with a second sort key or keep both with RANK()/DENSE_RANK().</li><li><b>NULL country:</b> Orders with a NULL country form their own group and could appear in the top 3 as NULL; filter them if they are not meaningful.</li></ul>
+<pre><code>SELECT country, COUNT(*) AS order_count
+FROM orders
+GROUP BY country
+ORDER BY order_count DESC, country
+LIMIT 3;</code></pre>
 <h2>Duplicates &amp; NULLs</h2>
-<ul><li>Explain differences between DISTINCT and GROUP BY for de-dup</li><li>What’s the use of the DISTINCT keyword?</li><li>When should we avoid DISTINCT?</li><li>How do you remove duplicate records using SQL?</li><li>Difference between duplicate and missing values</li></ul>
+<h3>Explain differences between DISTINCT and GROUP BY for de-dup</h3>
+<p>Both return unique combinations. DISTINCT says 'just de-duplicate'; GROUP BY says 'group so I can aggregate'. Optimizers often use the same plan, so choose by intent.</p>
+<ul><li><b>Same result for de-dup:</b> SELECT DISTINCT customer_id FROM orders and SELECT customer_id FROM orders GROUP BY customer_id return the same unique values.</li><li><b>Intent:</b> Use DISTINCT when you only need unique combinations; use GROUP BY when you also need aggregates (COUNT, SUM) per group.</li><li><b>Whole row:</b> DISTINCT applies to the entire select list (the combination of columns), not just the first column.</li><li><b>Performance:</b> Both may use sort or hash aggregation; modern optimizers often produce identical plans, so measure with EXPLAIN rather than assume one is faster.</li></ul>
+<pre><code>SELECT DISTINCT customer_id FROM orders ORDER BY customer_id;</code></pre>
+<h3>What’s the use of the DISTINCT keyword?</h3>
+<p>DISTINCT removes duplicate result rows across the selected columns: useful when uniqueness is the requirement, but it costs sort/hash work and can hide a bad join.</p>
+<ul><li><b>What it does:</b> DISTINCT returns each unique combination of the selected columns once.</li><li><b>Whole combination:</b> It applies to the full column combination: DISTINCT dept, status returns unique (dept, status) pairs.</li><li><b>NULL:</b> NULLs are treated as equal for DISTINCT, so all NULLs collapse into one row.</li><li><b>Cost:</b> It needs a sort or hash step, so it adds work on large results.</li></ul>
+<pre><code>SELECT DISTINCT department_id FROM employees ORDER BY department_id;</code></pre>
+<h3>When should we avoid DISTINCT?</h3>
+<p>Avoid DISTINCT when duplicates are meaningful or when it is masking a join that multiplies rows. Fix the join (or use EXISTS / GROUP BY) instead of de-duplicating the symptom.</p>
+<ul><li><b>Hides a bug:</b> DISTINCT can hide an unintended one-to-many join that duplicates rows; find the cause instead of masking it.</li><li><b>Duplicates meaningful:</b> If duplicate rows carry meaning (two identical purchases), de-duplicating changes the result.</li><li><b>Cost:</b> DISTINCT forces a sort or hash on the full result; on large results that is expensive.</li><li><b>Better tools:</b> Use EXISTS / semi-join to test presence, GROUP BY when you need aggregates, or fix the join keys.</li></ul>
+<pre><code>SELECT COUNT(*) AS rows_after_join, COUNT(DISTINCT c.customer_id) AS distinct_customers
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id;</code></pre>
+<h3>How do you remove duplicate records using SQL?</h3>
+<p>Define the duplicate key, decide which row survives, number rows with ROW_NUMBER() OVER (PARTITION BY key ORDER BY keeper-rule), delete rn &gt; 1. Preview with SELECT first, then add a UNIQUE constraint.</p>
+<ul><li><b>Define key and survivor:</b> First decide what makes a row a duplicate (email) and which one to keep (latest created_at). Never delete without a deterministic rule.</li><li><b>ROW_NUMBER:</b> ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_at DESC, id DESC) numbers rows inside each duplicate group; rows with rn &gt; 1 are the extras.</li><li><b>Find first:</b> Find duplicates with GROUP BY email HAVING COUNT(*) &gt; 1, and run the CTE as a SELECT before running DELETE.</li><li><b>Prevent:</b> After cleanup add a UNIQUE constraint or index on the business key so duplicates cannot return.</li></ul>
+<pre><code>SELECT email, COUNT(*) AS copies
+FROM users
+WHERE email IS NOT NULL
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</code></pre>
+<h3>Difference between duplicate and missing values</h3>
+<p>Duplicates are repeated rows that should be unique (fix: de-dup). Missing values are absent data, NULL in SQL (fix: impute, flag or filter after asking why). Different causes, different fixes.</p>
+<ul><li><b>Duplicates:</b> A duplicate is a row (or key) that appears more than once when it should be unique, e.g. the same order_id loaded twice.</li><li><b>Missing:</b> A missing value is data that should exist but is absent: NULL in SQL.</li><li><b>Different fixes:</b> Duplicates are removed by de-duplication with a deterministic rule; missing values are imputed, filtered or flagged after asking why they are missing.</li><li><b>SQL tools:</b> Duplicates: GROUP BY ... HAVING COUNT(*) &gt; 1 or ROW_NUMBER(). Missing: IS NULL, COALESCE/IFNULL, COUNT(*) minus COUNT(col).</li></ul>
+<pre><code>SELECT email, COUNT(*) AS copies
+FROM users
+WHERE email IS NOT NULL
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</code></pre>
 <h2>Joins &amp; Subqueries</h2>
-<ul><li>Difference between Joins</li><li>Explain INNER vs LEFT JOIN in the context of DML SELECT</li><li>Use of subquery</li><li>CTE vs Subquery</li></ul>
+<h3>Difference between Joins</h3>
+<p>INNER keeps only matches; LEFT keeps every left row (NULLs where nothing matches); RIGHT is the mirror; FULL keeps all rows from both sides; CROSS pairs every row with every row; a SELF join joins a table to itself.</p>
+<ul><li><b>INNER:</b> INNER JOIN returns only rows with a match on both sides.</li><li><b>LEFT:</b> LEFT JOIN keeps every left-table row and fills right-side columns with NULL when there is no match.</li><li><b>RIGHT and FULL:</b> RIGHT JOIN keeps all right rows; FULL OUTER JOIN keeps all rows from both sides (MySQL has no FULL JOIN: emulate with UNION).</li><li><b>CROSS and SELF:</b> CROSS JOIN returns every combination (cartesian product); a SELF join joins a table to itself, e.g. employee to manager.</li><li><b>Filter placement:</b> With a LEFT JOIN, a condition on the right table in WHERE turns it into an INNER JOIN; put it in ON to keep unmatched rows.</li></ul>
+<pre><code>SELECT e.employee_name, d.department_name
+FROM employees e
+INNER JOIN departments d ON d.department_id = e.department_id
+ORDER BY e.employee_id
+LIMIT 4;</code></pre>
+<h3>Explain INNER vs LEFT JOIN in the context of DML SELECT</h3>
+<p>INNER JOIN returns only rows that match on both tables; LEFT JOIN returns all left rows, with NULLs on the right where nothing matched.</p>
+<ul><li><b>INNER:</b> INNER JOIN keeps only rows that satisfy the ON condition in both tables; unmatched rows on either side disappear.</li><li><b>LEFT:</b> LEFT JOIN keeps all rows from the left table; right-table columns are NULL where there is no match.</li><li><b>Pick by question:</b> Use INNER when you only need related pairs (employees with their departments); use LEFT when the left side must be complete (all departments, even with zero employees).</li><li><b>Row counts:</b> For the same left table, LEFT = INNER + the unmatched left rows, so LEFT never returns fewer rows than INNER.</li></ul>
+<pre><code>SELECT 'INNER' AS join_type, COUNT(*) AS rows_returned
+FROM employees e INNER JOIN departments d ON d.department_id = e.department_id
+UNION ALL
+SELECT 'LEFT', COUNT(*)
+FROM employees e LEFT JOIN departments d ON d.department_id = e.department_id;</code></pre>
+<h3>Use of subquery</h3>
+<p>A subquery is a query nested inside another; it can return a single value, a list or a table, and a correlated one is evaluated per outer row.</p>
+<ul><li><b>Definition:</b> A subquery is a SELECT nested inside another statement (WHERE, FROM or SELECT list), used when one query needs a derived value or set from another.</li><li><b>Kinds:</b> Scalar (one value: salary &gt; (SELECT AVG(salary) ...)), list (IN), table (derived table in FROM), and correlated (references the outer row).</li><li><b>Correlated:</b> A correlated subquery depends on the outer row and is logically re-run per row; many can be rewritten as joins or window functions.</li><li><b>EXISTS vs IN:</b> EXISTS stops at the first match and is NULL-safe; NOT IN returns nothing if the list contains a NULL, so prefer NOT EXISTS.</li></ul>
+<pre><code>SELECT employee_name, salary
+FROM employees
+WHERE salary &gt; (SELECT AVG(salary) FROM employees)
+ORDER BY salary DESC;</code></pre>
+<h3>CTE vs Subquery</h3>
+<p>A CTE (WITH) names a subquery for readability and reuse within one statement; a subquery is inline. Neither is inherently faster because the optimizer decides, but only a CTE can be recursive.</p>
+<ul><li><b>CTE:</b> A CTE names a result set with WITH and can be referenced in the main query, which improves readability.</li><li><b>Subquery:</b> A subquery is embedded where its result is needed (WHERE / FROM / SELECT).</li><li><b>Performance:</b> Neither is automatically faster. Engines may inline or materialize a CTE (PostgreSQL 12+ inlines a non-recursive CTE used once; behaviour differs elsewhere). Measure with EXPLAIN.</li><li><b>Reuse:</b> A CTE can be referenced several times in the same statement; a subquery must be repeated.</li></ul>
+<pre><code>WITH dept_avg AS (
+  SELECT department_id, AVG(salary) AS avg_salary
+  FROM employees
+  GROUP BY department_id
+)
+SELECT e.employee_name, e.salary, ROUND(d.avg_salary, 0) AS dept_avg
+FROM employees e
+JOIN dept_avg d ON d.department_id = e.department_id
+WHERE e.salary &gt; d.avg_salary
+ORDER BY e.employee_id;</code></pre>
 <h2>Window Functions</h2>
-<ul><li>What are window functions?</li><li>Types of window functions</li><li>How to find the 2nd highest salary per department?</li><li>How to find the 2nd highest salary per department using RANK()?</li><li>Write a SQL query to calculate the cumulative sum of salaries by department</li><li>Write a SQL query to calculate the year-over-year percentage change in sales from one year to the next</li><li>What are some advanced SQL formulas?</li></ul>
+<h3>What are window functions?</h3>
+<p>A window function calculates across a set of related rows (the window) but keeps every row, unlike GROUP BY which collapses them. OVER(PARTITION BY ... ORDER BY ...) defines the window.</p>
+<ul><li><b>Definition:</b> A window function computes a value for each row using related rows, without collapsing them into one row per group.</li><li><b>OVER clause:</b> OVER(PARTITION BY x ORDER BY y): PARTITION BY splits rows into independent groups; ORDER BY orders rows inside each partition.</li><li><b>Vs GROUP BY:</b> GROUP BY returns one row per group; a window function returns all rows plus the calculation (e.g. each salary and its department average).</li><li><b>Where allowed:</b> Window functions run after WHERE, GROUP BY and HAVING and are allowed only in SELECT and ORDER BY; to filter on one, wrap the query in a subquery or CTE.</li><li><b>Families:</b> Ranking (ROW_NUMBER, RANK, DENSE_RANK, NTILE), aggregate (SUM, AVG, COUNT with OVER) and value/offset (LAG, LEAD, FIRST_VALUE, LAST_VALUE).</li></ul>
+<pre><code>SELECT employee_name, department_id, salary,
+       ROUND(AVG(salary) OVER (PARTITION BY department_id), 0)           AS dept_avg,
+       RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)     AS dept_rank
+FROM employees
+WHERE department_id IS NOT NULL
+ORDER BY department_id, dept_rank, employee_id
+LIMIT 8;</code></pre>
+<h3>Types of window functions</h3>
+<p>Four groups: ranking (ROW_NUMBER, RANK, DENSE_RANK, NTILE), aggregate windows (SUM/AVG/COUNT OVER), offset/value (LAG, LEAD, FIRST_VALUE, LAST_VALUE) and distribution (PERCENT_RANK, CUME_DIST).</p>
+<ul><li><b>Ranking:</b> ROW_NUMBER (unique 1,2,3), RANK (ties share, then gaps: 1,1,3), DENSE_RANK (ties share, no gaps: 1,1,2), NTILE(n) (n buckets).</li><li><b>Aggregate:</b> SUM, AVG, COUNT, MIN, MAX with OVER give running totals, moving averages and per-group totals on every row.</li><li><b>Offset and value:</b> LAG(col, n) and LEAD(col, n) read previous/next rows; FIRST_VALUE, LAST_VALUE and NTH_VALUE read a row from the frame.</li><li><b>Distribution:</b> PERCENT_RANK and CUME_DIST give relative position; PERCENTILE_CONT/DISC give percentiles (syntax varies by database).</li></ul>
+<pre><code>SELECT employee_name, salary,
+       ROW_NUMBER() OVER (ORDER BY salary DESC, employee_id) AS row_num,
+       RANK()       OVER (ORDER BY salary DESC)              AS rnk,
+       DENSE_RANK() OVER (ORDER BY salary DESC)              AS dense_rnk
+FROM employees
+WHERE department_id = 1
+ORDER BY row_num;</code></pre>
+<h3>How to find the 2nd highest salary per department?</h3>
+<p>Rank salaries within each department with DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) in a subquery/CTE, then keep rnk = 2.</p>
+<ul><li><b>Window per department:</b> PARTITION BY department_id restarts the ranking for each department; ORDER BY salary DESC puts the highest first.</li><li><b>Filter on the rank:</b> Window functions cannot be in WHERE, so rank in a subquery/CTE and filter WHERE rnk = 2 outside.</li><li><b>DENSE_RANK:</b> DENSE_RANK() treats tied salaries as one rank and does not skip, so 'second highest' means the second distinct salary, which is usually what is meant.</li><li><b>ROW_NUMBER trap:</b> ROW_NUMBER = 2 returns the second row, which can be a duplicate of the top salary when there is a tie.</li></ul>
+<pre><code>SELECT department_id, employee_name, salary
+FROM (
+  SELECT department_id, employee_name, salary,
+         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank
+  FROM employees
+  WHERE department_id IS NOT NULL
+) t
+WHERE salary_rank = 2
+ORDER BY department_id, employee_name;</code></pre>
+<h3>How to find the 2nd highest salary per department using RANK()?</h3>
+<p>RANK() OVER (PARTITION BY dept ORDER BY salary DESC) then WHERE rnk = 2 works only if the top salary is unique: with a tie at the top RANK jumps to 3 and nothing is returned for rank 2.</p>
+<ul><li><b>Query shape:</b> Rank inside each department with RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) in a subquery, then filter rnk = 2.</li><li><b>RANK gaps:</b> RANK gives tied rows the same rank and then skips: 1,1,3. With a tied top salary there is no rank 2.</li><li><b>Use DENSE_RANK:</b> For 'second highest distinct salary' use DENSE_RANK (1,1,2).</li><li><b>Tied second place:</b> With RANK, employees tied for second place all return (rank 2, 2), which is usually what you want.</li></ul>
+<pre><code>SELECT department_id, employee_name, salary, rnk
+FROM (
+  SELECT department_id, employee_name, salary,
+         RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk
+  FROM employees
+  WHERE department_id IS NOT NULL
+) e
+WHERE rnk = 2
+ORDER BY department_id, employee_name;</code></pre>
+<h3>Write a SQL query to calculate the cumulative sum of salaries by department</h3>
+<p>SUM(salary) OVER (PARTITION BY department_id ORDER BY &lt;unique key&gt;) gives a running total inside each department. The ORDER BY defines the sequence and a unique key avoids tie surprises.</p>
+<ul><li><b>Window sum:</b> SUM(salary) OVER (PARTITION BY department_id ORDER BY employee_id) AS cumulative_salary: a running total restarted for each department.</li><li><b>ORDER BY defines the sequence:</b> 'Cumulative' means 'up to this row' in the ORDER BY order, so choose a meaningful order (hire_date, employee_id).</li><li><b>Ties:</b> With the default RANGE frame, rows tied on the ORDER BY value get the same running total; add a unique tie-breaker or ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.</li><li><b>Without PARTITION BY:</b> Omit PARTITION BY and you get one running total across the whole table.</li></ul>
+<pre><code>SELECT department_id, employee_id, employee_name, salary,
+       SUM(salary) OVER (
+         PARTITION BY department_id
+         ORDER BY employee_id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS cumulative_salary
+FROM employees
+WHERE department_id IS NOT NULL
+ORDER BY department_id, employee_id;</code></pre>
+<h3>Write a SQL query to calculate the year-over-year percentage change in sales from one year to the next</h3>
+<p>Aggregate sales by year, bring the previous year's total alongside with LAG(), and compute (current - prior) / prior x 100, guarding against a NULL or zero prior value.</p>
+<ul><li><b>Aggregate by year:</b> First collapse to one row per year: SUM(amount) grouped by the year of the date.</li><li><b>LAG:</b> LAG(yearly_total) OVER (ORDER BY year) puts the previous year's total on the current row.</li><li><b>Formula:</b> YoY % = (current - prior) / prior x 100, rounded.</li><li><b>Guards:</b> The first year has no prior (NULL, so no YoY) and a prior of 0 would divide by zero: use NULLIF(prior, 0).</li><li><b>Missing years:</b> If a year has no sales it vanishes from the grouped data and LAG compares with the wrong year; generate a calendar or check year - 1 explicitly.</li></ul>
+<pre><code>WITH yearly AS (
+  SELECT CAST(strftime('%Y', order_date) AS INT) AS yr,
+         SUM(amount)                            AS total_sales
+  FROM orders
+  GROUP BY yr
+)
+SELECT yr,
+       ROUND(total_sales, 2) AS total_sales,
+       ROUND(LAG(total_sales) OVER (ORDER BY yr), 2) AS prior_year,
+       ROUND(100.0 * (total_sales - LAG(total_sales) OVER (ORDER BY yr))
+             / NULLIF(LAG(total_sales) OVER (ORDER BY yr), 0), 1) AS yoy_pct
+FROM yearly
+ORDER BY yr;</code></pre>
+<h3>What are some advanced SQL formulas?</h3>
+<p>The advanced toolkit: window functions (rank, running totals, LAG), CASE logic, EXISTS and correlated subqueries, date arithmetic, ROW_NUMBER de-duplication, and NTILE bucketing.</p>
+<ul><li><b>Ranking and Top-N:</b> RANK / DENSE_RANK / ROW_NUMBER OVER (PARTITION BY ... ORDER BY ...) for top-N, de-duplication and leaderboards.</li><li><b>Running and moving:</b> SUM(x) OVER (ORDER BY d) for running totals; AVG(x) OVER (ORDER BY d ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) for moving averages.</li><li><b>Conditional logic:</b> CASE WHEN ... THEN ... ELSE ... END; conditional aggregation SUM(CASE WHEN status = 'A' THEN 1 ELSE 0 END).</li><li><b>Date calculations:</b> DATEADD / DATEDIFF (SQL Server), INTERVAL arithmetic (PostgreSQL, MySQL), EXTRACT / DATE_TRUNC for period buckets.</li><li><b>Advanced filtering:</b> EXISTS / NOT EXISTS and correlated subqueries for presence/absence tests.</li></ul>
+<pre><code>SELECT order_id, order_date, amount,
+       NTILE(4) OVER (ORDER BY amount)                                      AS spend_quartile,
+       SUM(amount) OVER (ORDER BY order_date, order_id)                     AS running_total,
+       ROUND(AVG(amount) OVER (ORDER BY order_date, order_id
+             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2)                  AS moving_avg_3
+FROM orders
+WHERE order_date &gt;= '2025-09-01'
+ORDER BY order_date, order_id;</code></pre>
 <h2>DML &amp; DDL</h2>
-<ul><li>How do you INSERT multiple rows in a single statement?</li><li>Insert default values when columns are omitted</li><li>Insert results of a SELECT into another table</li><li>Update product prices by +5% for category 'A'</li><li>How to create a stored procedure that takes a region as input?</li></ul>
+<h3>How do you INSERT multiple rows in a single statement?</h3>
+<p>One statement: INSERT INTO t (cols) VALUES (...), (...), (...); each row in its own parentheses, comma-separated. It is one round trip and atomic.</p>
+<ul><li><b>Syntax:</b> INSERT INTO Employees (EmpID, Name, Department) VALUES (1,'Alice','Finance'), (2,'Bob','HR'), (3,'Charlie','IT');</li><li><b>Column order:</b> The column list and each value tuple must match in order and number, and data types must be compatible.</li><li><b>Why one statement:</b> A single multi-row INSERT is one round trip and one statement (all rows succeed or all fail), much faster than looping single-row inserts.</li><li><b>Other ways:</b> INSERT ... SELECT copies rows from another table; bulk loaders (COPY, LOAD DATA, BULK INSERT) are best for very large loads.</li></ul>
+<pre><code>CREATE TABLE emp_demo (emp_id INT, name TEXT, department TEXT);
+INSERT INTO emp_demo (emp_id, name, department)
+VALUES (1, 'Alice', 'Finance'),
+       (2, 'Bob',   'HR'),
+       (3, 'Charlie', 'IT');
+SELECT * FROM emp_demo;</code></pre>
+<h3>Insert default values when columns are omitted</h3>
+<p>Define DEFAULT in the table; omitted columns get it automatically, or write the DEFAULT keyword explicitly in the VALUES list.</p>
+<ul><li><b>Define:</b> CREATE TABLE t (a INT, b INT DEFAULT 0, c VARCHAR(20) DEFAULT 'N/A'); defaults live in the schema.</li><li><b>Omit columns:</b> INSERT INTO t (a) VALUES (1); columns b and c get 0 and 'N/A'.</li><li><b>DEFAULT keyword:</b> INSERT INTO t VALUES (1, DEFAULT, DEFAULT) applies the defaults explicitly (MySQL, PostgreSQL, SQL Server; SQLite does not support the keyword in VALUES).</li><li><b>NULL is not default:</b> An explicit NULL does not trigger the default: NULL is stored (or an error if the column is NOT NULL). Omit the column or use DEFAULT instead.</li></ul>
+<pre><code>CREATE TABLE t (a INT, b INT DEFAULT 0, c TEXT DEFAULT 'N/A');
+INSERT INTO t (a)    VALUES (1);        -- b and c omitted: defaults apply
+INSERT INTO t (a, b) VALUES (2, NULL);  -- explicit NULL: stays NULL
+SELECT * FROM t ORDER BY a;</code></pre>
+<h3>Insert results of a SELECT into another table</h3>
+<p>INSERT INTO target (col1, col2) SELECT col1, col2 FROM source WHERE ...; the column list and the SELECT list must match in count and type.</p>
+<ul><li><b>Syntax:</b> INSERT INTO target (col1, col2) SELECT col1, col2 FROM source WHERE condition;</li><li><b>Matching columns:</b> The SELECT list must match the target column list in number, order and compatible types.</li><li><b>Use cases:</b> Archiving old rows, loading a staging table into a target (ETL), snapshots, copying subsets for testing.</li><li><b>Safety:</b> Run the SELECT alone first, do it inside a transaction, check the row count, and avoid inserting duplicates (NOT EXISTS or an upsert).</li></ul>
+<pre><code>CREATE TABLE archived_orders (order_id INT, customer_id INT, amount REAL);
+INSERT INTO archived_orders (order_id, customer_id, amount)
+SELECT order_id, customer_id, amount
+FROM orders
+WHERE order_date &lt; '2024-01-01';
+SELECT * FROM archived_orders ORDER BY order_id;</code></pre>
+<h3>Update product prices by +5% for category 'A'</h3>
+<p>UPDATE products SET price = price * 1.05 WHERE category = 'A'; always preview with a SELECT using the same WHERE, run it in a transaction, and check the affected-row count.</p>
+<ul><li><b>Statement:</b> UPDATE products SET price = price * 1.05 WHERE category = 'A';</li><li><b>WHERE is critical:</b> Without a WHERE every row changes; the WHERE limits the update to category A.</li><li><b>Safe practice:</b> Preview with SELECT using the same WHERE, run inside a transaction (BEGIN ... COMMIT/ROLLBACK), check the affected-row count before committing.</li><li><b>Rounding and types:</b> Store money as DECIMAL and ROUND(price * 1.05, 2) so prices do not drift into fractions of a cent.</li></ul>
+<pre><code>-- preview: what would change?
+SELECT product_id, product_name, price, ROUND(price * 1.05, 2) AS new_price
+FROM products
+WHERE category = 'A';
+
+UPDATE products
+SET price = ROUND(price * 1.05, 2)
+WHERE category = 'A';</code></pre>
+<h3>How to create a stored procedure that takes a region as input?</h3>
+<p>CREATE PROCEDURE GetSalesByRegion @Region VARCHAR(50) AS SELECT ... WHERE Region = @Region; procedures take parameters, run server-side, and parameterised input also prevents SQL injection.</p>
+<ul><li><b>Create (SQL Server):</b> CREATE PROCEDURE GetSalesByRegion @Region VARCHAR(50) AS BEGIN SELECT * FROM Sales WHERE Region = @Region; END;</li><li><b>Call:</b> EXEC GetSalesByRegion @Region = 'West'; (CALL in MySQL and PostgreSQL).</li><li><b>Dialects:</b> MySQL: CREATE PROCEDURE p(IN region VARCHAR(50)) BEGIN ... END; PostgreSQL 11+: CREATE PROCEDURE ... LANGUAGE sql AS $$ ... $$ then CALL.</li><li><b>Why use it:</b> Reuse, permission control (grant EXECUTE without table access), less network traffic, plan reuse and parameters that prevent SQL injection.</li><li><b>Procedure vs function:</b> A function returns a value or table and can be used inside a query; a procedure is called as a statement and may modify data or return several result sets.</li></ul>
+<pre><code>CREATE PROCEDURE GetSalesByRegion
+    @Region VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT sale_id, region, amount
+    FROM Sales
+    WHERE Region = @Region;
+END;
+
+EXEC GetSalesByRegion @Region = 'West';</code></pre>
 <h2>Performance</h2>
-<ul><li>What is indexing?</li><li>Partitioning vs Indexing</li><li>SQL optimization</li></ul>
+<h3>What is indexing?</h3>
+<p>An index is a separate, sorted structure (usually a B-tree) that lets the database find rows without scanning the table: faster reads and sorts, at the cost of storage and slower writes.</p>
+<ul><li><b>What it is:</b> An index is an auxiliary data structure that helps the database find rows without scanning the whole table; B-trees suit equality, range and ordering.</li><li><b>Trade-off:</b> Indexes speed reads but add storage and write overhead: every INSERT/UPDATE/DELETE must maintain them, so too many indexes slow writes.</li><li><b>Composite order:</b> In a composite index (a, b) the leading column a is searched efficiently; whether it helps a query on only b depends on the database and plan (leftmost-prefix rule).</li><li><b>What to index:</b> Columns used in selective WHERE filters, JOIN keys, ORDER BY and GROUP BY, based on the real workload (primary and foreign keys first).</li><li><b>Verify:</b> An index is not automatically used: inspect the execution plan with EXPLAIN / EXPLAIN ANALYZE using representative data.</li></ul>
+<pre><code>EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 4;</code></pre>
+<h3>Partitioning vs Indexing</h3>
+<p>An index is a lookup structure that avoids scanning; partitioning splits one large table into smaller physical pieces (by range, list or hash) so queries touch only the relevant partitions. They are complementary.</p>
+<ul><li><b>Index:</b> An index is an extra sorted structure that lets the engine find rows without scanning the whole table.</li><li><b>Partitioning:</b> Partitioning splits a large table into smaller physical partitions by a key (usually a date) using range, list or hash partitioning; it still looks like one table.</li><li><b>Partition pruning:</b> When the WHERE filters on the partition key, the optimizer reads only the matching partitions (pruning) instead of the whole table.</li><li><b>Maintenance:</b> Partitioning makes archiving and purging cheap (drop or detach an old partition) and allows per-partition maintenance.</li><li><b>Use together:</b> They combine: each partition can have its own (local) indexes, and queries both prune partitions and seek within them.</li></ul>
+<pre><code>CREATE TABLE orders (
+  order_id   BIGINT,
+  order_date DATE NOT NULL,
+  amount     NUMERIC(10,2)
+) PARTITION BY RANGE (order_date);
+
+CREATE TABLE orders_2025_10 PARTITION OF orders
+  FOR VALUES FROM ('2025-10-01') TO ('2025-11-01');
+
+-- prunes to one partition:
+SELECT SUM(amount) FROM orders
+WHERE order_date &gt;= '2025-10-01' AND order_date &lt; '2025-11-01';
+
+-- cheap retention:
+ALTER TABLE orders DETACH PARTITION orders_2025_10;</code></pre>
+<h3>SQL optimization</h3>
+<p>Measure first: read the execution plan (EXPLAIN), then fix the biggest cost: right indexes, fewer rows and columns, sargable predicates, better joins/subqueries, and verify with realistic data.</p>
+<ul><li><b>Measure first:</b> Start from the execution plan (EXPLAIN / EXPLAIN ANALYZE): find the expensive scan, join or sort before changing anything.</li><li><b>Indexes:</b> Add or fix indexes for selective filters, join keys and sort columns, based on the real workload.</li><li><b>Return less:</b> Select only needed columns, filter early, and LIMIT or paginate rather than pulling everything.</li><li><b>Sargable predicates:</b> Compare the bare column (order_date &gt;= ...) instead of wrapping it in a function (YEAR(order_date) = ...); avoid leading wildcards.</li><li><b>Joins and subqueries:</b> Index join keys, avoid accidental cartesian products, prefer EXISTS to IN for large lists, and rewrite correlated subqueries as joins or windows when they are slow.</li></ul>
+<pre><code>CREATE INDEX idx_orders_date ON orders(order_date);
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE strftime('%Y', order_date) = '2025';</code></pre>
+<!-- answers:end -->
 <p>New to SQL? Start with the <a href="/guides/">beginner guides</a>, or watch a query run step by step in <a href="/#/visualize">Visualize</a>. <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
 <noscript><p>Please turn on JavaScript to open the answers, search the questions and use the interview room.</p></noscript>
 </div>

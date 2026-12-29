@@ -1,0 +1,62 @@
+# SQL Visual Studio (also called SQL Visual Explainer)
+
+> A free website for learning SQL by watching queries run. You paste a query and see, step by step and in the order SQL runs, which rows each clause keeps or drops. It runs in the browser. There is no sign-up.
+
+It is made for beginners, for people who practise SQL on their own, and for anyone who needs to understand a query they did not write.
+
+What it does:
+- Shows the real rows after every step: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT.
+- Uses a real SQLite database inside the browser. Queries and files are not sent to a server.
+- Has 51 short lessons, 260 graded problems, 48 interview questions and 24 written guides.
+- Every SQL example in the guides is run when the page is built, so the results shown are real output.
+
+What it does not do:
+- It does not connect to your own MySQL, PostgreSQL or SQL Server database. You can load a CSV, SQL or SQLite file instead.
+- It is not Microsoft Visual Studio or SQL Server Management Studio, and it is not related to them.
+- Some features that exist in only one database are not supported.
+
+## Tools
+
+- [SQL Explainer](https://sqlvisualstudio.com/sql-explainer): paste a query and see what each part does
+- [The Query Spellbook](https://sqlvisualstudio.com/sql-game): a short SQL game for beginners. Six rooms teach SELECT, WHERE, ORDER BY, GROUP BY, JOIN and IS NULL
+- [Practice](https://sqlvisualstudio.com/#/practice): graded problems with instant feedback
+- [Query builder](https://sqlvisualstudio.com/#/build): build a query by clicking
+- [Data](https://sqlvisualstudio.com/#/data): the sample databases, or your own CSV file
+
+## Reference
+
+- [SQL concepts in plain English](https://sqlvisualstudio.com/sql-concepts): 51 ideas, each with a common mistake, an example and its result
+- [SQL practice problems with answers](https://sqlvisualstudio.com/sql-practice-problems): 260 problems on five sample databases
+- [SQL interview questions with answers](https://sqlvisualstudio.com/interview): 48 questions with model answers
+
+## Guides
+
+- [What is SQL? A plain-English guide for beginners](https://sqlvisualstudio.com/guides/what-is-sql): SQL is the language you use to ask questions of data stored in tables. You describe the result you want, such as "customers from Delhi", and the database works out how to find it.
+- [SQL SELECT and WHERE explained with examples](https://sqlvisualstudio.com/guides/sql-select-where): SELECT chooses the columns and WHERE chooses the rows. SELECT name FROM customers WHERE city = 'Delhi' shows one column, and only the rows where the city is Delhi.
+- [SQL JOINs explained: INNER JOIN and LEFT JOIN with examples](https://sqlvisualstudio.com/guides/sql-joins): A JOIN combines rows from two tables that share a value, such as a customer id. INNER JOIN keeps only the rows with a match. LEFT JOIN keeps every row from the first table and fills the gaps with NULL.
+- [SQL GROUP BY, COUNT, SUM and HAVING explained](https://sqlvisualstudio.com/guides/sql-group-by-having): GROUP BY puts rows with the same value together and gives one row per group, usually with a COUNT, SUM or AVG. WHERE filters rows before grouping, and HAVING filters the groups afterwards.
+- [NULL in SQL: IS NULL, COALESCE and the traps to avoid](https://sqlvisualstudio.com/guides/sql-null): NULL means the value is not known. Comparing anything with NULL is never true, so = NULL finds nothing. Use IS NULL to find missing values and COALESCE to replace them.
+- [SQL order of execution: how a query really runs](https://sqlvisualstudio.com/guides/sql-order-of-execution): SQL is logically run in this order: FROM and JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT. That is why, in most databases, WHERE cannot use a name you made in SELECT.
+- [SQL window functions explained: totals, ranks and running sums](https://sqlvisualstudio.com/guides/sql-window-functions): A window function calculates across a set of related rows and writes the answer beside each one. Unlike GROUP BY, it does not reduce the number of rows. You can recognise it by the word OVER.
+- [SQL CTEs explained: write readable queries with WITH](https://sqlvisualstudio.com/guides/sql-cte-with): A CTE is a named result that you make with WITH at the start of a query and then use like a table. It lasts only for that one query, and it lets you write a long query as a list of small steps.
+- [SQL subqueries explained: IN, EXISTS and correlated queries](https://sqlvisualstudio.com/guides/sql-subqueries): A subquery is a query in brackets inside another query. It can give one value to compare with, a list to use with IN, or a yes or no answer with EXISTS.
+- [SQL date functions: group by month, add days and count the days between](https://sqlvisualstudio.com/guides/sql-date-functions): To group by month in SQLite, use strftime('%Y-%m', order_date). To count the days between two dates, subtract their julianday() values. Other databases can do the same, but the function names are different.
+- [Where did SQL come from? A short history for beginners](https://sqlvisualstudio.com/guides/history-of-sql): SQL was created at IBM in the early 1970s by Donald Chamberlin and Raymond Boyce. It was based on the relational model that Edgar F. Codd published in 1970. It became an ANSI standard in 1986.
+- [SQL CASE WHEN explained: if / else logic inside a query](https://sqlvisualstudio.com/guides/sql-case-when): CASE WHEN is the if/else of SQL. It checks conditions from top to bottom and returns the value of the first one that is true. If none is true, it returns the ELSE value, or NULL when there is no ELSE.
+- [SQL UNION, INTERSECT and EXCEPT explained with examples](https://sqlvisualstudio.com/guides/sql-union-intersect-except): UNION stacks two results and removes repeated rows, and UNION ALL keeps them. INTERSECT keeps the rows found in both results. EXCEPT keeps the rows of the first that are not in the second.
+- [Install SQLite and practise SQL on your own computer](https://sqlvisualstudio.com/guides/install-sqlite): SQLite is free and needs no server or account. Download the command-line tools from sqlite.org, run sqlite3 shop.db, and you have a database in one ordinary file.
+- [INSERT, UPDATE and DELETE: changing data safely](https://sqlvisualstudio.com/guides/sql-insert-update-delete): INSERT adds rows, UPDATE changes them and DELETE removes them. Run a SELECT with the same WHERE first, because UPDATE or DELETE without a WHERE affects every row in the table.
+- [CREATE TABLE: columns, data types and constraints](https://sqlvisualstudio.com/guides/sql-create-table): CREATE TABLE names a table, lists its columns and gives each one a type. Constraints such as NOT NULL, UNIQUE and CHECK are rules that stop wrong data from being saved.
+- [Primary keys, foreign keys and ER diagrams](https://sqlvisualstudio.com/guides/sql-primary-foreign-keys): A primary key is the column that identifies each row, so it is never repeated. A foreign key is a column that points to a primary key in another table, such as the customer id on an order.
+- [DISTINCT, and how to find and remove duplicates](https://sqlvisualstudio.com/guides/sql-distinct-duplicates): SELECT DISTINCT removes repeated rows from a result, but it does not change the table. To find duplicates in the table, group by the column and keep the groups with HAVING COUNT(*) > 1.
+- [SQL string functions: cleaning, cutting and joining text](https://sqlvisualstudio.com/guides/sql-string-functions): Use TRIM to remove extra spaces, UPPER and LOWER to change capitals, SUBSTR to cut out part of a text, REPLACE to swap characters, and || to join texts together.
+- [Why is my query slow? Indexes and EXPLAIN QUERY PLAN](https://sqlvisualstudio.com/guides/sql-indexes-explain): A query is often slow because the database reads every row, which is called a full table scan. An index is a sorted list that lets it jump to the matching rows. EXPLAIN QUERY PLAN shows which one SQLite uses.
+- [How to analyze a CSV file with SQL: a worked example](https://sqlvisualstudio.com/guides/sql-analyze-csv): Load the CSV into a table and look at a few rows. Check for missing values, repeats and wrong types, and fix them. Then answer your questions with GROUP BY.
+- [SQL cheat sheet: the statements you will use most](https://sqlvisualstudio.com/guides/sql-cheat-sheet): Most SQL queries use the same few parts, always written in this order: SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Each one has a short example below.
+- [Top N per group in SQL: the best rows in every group](https://sqlvisualstudio.com/guides/sql-top-n-per-group): Number the rows inside each group with ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) in a CTE, then keep the rows where that number is N or less. Use RANK if you want to keep ties.
+- [SQLite, PostgreSQL, MySQL or SQL Server: which should you learn first?](https://sqlvisualstudio.com/guides/which-database-should-i-learn): Start with SQLite if you want no setup, or PostgreSQL if you want one that many companies use. The basic SQL is almost the same in all four, so what you learn moves with you.
+
+## About
+
+- [About this site](https://sqlvisualstudio.com/about): who makes it and how the content is checked
+- [Privacy](https://sqlvisualstudio.com/privacy)

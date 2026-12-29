@@ -159,7 +159,8 @@ class Component extends DCLogic {
       drafts = JSON.parse(window.localStorage.getItem('svs-drafts') || '{}');
     } catch (e) {}
     const L = (window.VizChallengesData && window.VizChallengesData.CHALLENGES) || [];
-    const firstOpen = L.find(c => solved.indexOf(c.id) < 0) || L[0] || { id: '' };
+    const asked = decodeURIComponent((/^#\/?practice\/([^/?#]+)/i.exec(window.location.hash || '') || [])[1] || '');   // a link from /sql-practice-problems
+    const firstOpen = L.find(c => c.id === asked) || L.find(c => solved.indexOf(c.id) < 0) || L[0] || { id: '' };
     this.state = { ready: false, solved, streak, drafts, hintsShown: {}, cur: firstOpen.id, q: '', track: 'All', diff: 'All', ds: 'All', status: 'All', limit: 60, result: null, attempts: 0, anim: 0, tab: 'target', sheet: false, menu: false, menuDown: false, shown: '', peek: '', toast: '', tip: seen ? 0 : 1 };
     this.caret = null; this._target = {}; this._eng = {};
   }

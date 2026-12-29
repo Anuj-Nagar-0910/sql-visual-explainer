@@ -417,7 +417,7 @@
     if (expCols.length !== actCols.length) {
       return {
         passed: false,
-        message: 'Expected ' + expCols.length + ' column(s) (' + expCols.join(', ') + '), got ' + actCols.length + ' (' + actCols.join(', ') + ').',
+        message: 'The answer has ' + expCols.length + (expCols.length === 1 ? ' column: ' : ' columns: ') + expCols.join(', ') + '. Yours has ' + actCols.length + ': ' + actCols.join(', ') + '.',
         expected,
         actual
       };
@@ -428,7 +428,7 @@
     if (expRows.length !== actRows.length) {
       return {
         passed: false,
-        message: 'Expected ' + expRows.length + ' row(s), got ' + actRows.length + ' row(s).',
+        message: 'The answer has ' + expRows.length + (expRows.length === 1 ? ' row' : ' rows') + '. Yours has ' + actRows.length + '.',
         expected,
         actual
       };
@@ -437,7 +437,7 @@
     if (challenge.orderMatters) {
       for (let i = 0; i < expRows.length; i++) {
         if (expRows[i] !== actRows[i]) {
-          return { passed: false, message: 'Row order or values differ at row #' + (i + 1) + '. Check your ORDER BY.', expected, actual };
+          return { passed: false, message: 'Close! Row ' + (i + 1) + ' is different. Check the values and your ORDER BY.', expected, actual };
         }
       }
     } else {
@@ -445,12 +445,12 @@
       const sAct = actRows.slice().sort();
       for (let i = 0; i < sExp.length; i++) {
         if (sExp[i] !== sAct[i]) {
-          return { passed: false, message: 'Row values do not match the target output.', expected, actual };
+          return { passed: false, message: 'Close! You have the right number of rows, but some values are different.', expected, actual };
         }
       }
     }
 
-    return { passed: true, message: 'Correct! Exact match (' + actRows.length + ' rows).', expected, actual };
+    return { passed: true, message: 'Correct! Your result matches (' + actRows.length + (actRows.length === 1 ? ' row).' : ' rows).'), expected, actual };
   }
 
   return { CHALLENGES, gradeChallenge };

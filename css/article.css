@@ -144,6 +144,16 @@ table.plain td:first-child{font-weight:600}
 .card span{display:block;font-size:14.5px;line-height:1.5;color:var(--muted)}
 .card .step{font:600 12px/1 Inter,var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 
+/* lessons and problems on one page */
+.idea{border-top:1px solid var(--line);margin-top:26px;scroll-margin-top:12px}
+.idea h3{font-size:1.2rem;margin-top:1.1em}
+.idea .meta{margin:0 0 6px}
+.idea .go{display:flex;flex-wrap:wrap;gap:4px 20px}
+.idea .go a,.idea summary{display:inline-block;padding:5px 0}
+.idea summary{cursor:pointer;color:var(--accent);font-weight:600}
+.idea pre{border-radius:12px;border:1px solid var(--line)}
+.idea .sqlbox pre{border:0;border-radius:0}
+
 .foot{border-top:1px solid var(--line);margin-top:60px;padding-top:22px;color:var(--muted);font-size:14px}
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:12px}
 .foot a{color:var(--muted)}
