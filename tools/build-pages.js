@@ -155,13 +155,13 @@ const BOT_BTN = '<sc-if value="{{$hasBot}}"><button type="button" class="ghost s
 
 // One header for every screen: brand, the menu, SQLiey, theme and help. A screen writes <site-header help="fn" label="…"></site-header>.
 // The same menu is repeated in tools/build-guides.js (guides and information pages) and interview.html: change all three together.
-const MENU = [['Learn', '#/learn', 'Learn'], ['Main', '#/visualize', 'Visualize'], ['Practice', '#/practice', 'Practice'], ['', '/interview', 'Interview'], ['Build', '#/build', 'Build'], ['Data', '#/data', 'Data'], ['', '/guides/', 'Guides']];
+const MENU = [['Learn', '#/learn', 'Learn'], ['', '/sql-game', '<svg class="lamp" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align: -2px; margin-right: 6px"><path d="M7 .8a6.200 6.200 0 106 8.200A5.600 5.600 0 017 .8z" fill="#f6bf4f" stroke="#b97a10" stroke-width=".8"></path></svg>Game'], ['Main', '#/visualize', 'Visualize'], ['Practice', '#/practice', 'Practice'], ['', '/interview', 'Interview'], ['Build', '#/build', 'Build'], ['Data', '#/data', 'Data'], ['', '/guides/', 'Guides']];
 const LOGO = '<svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"></stop><stop offset=".52" stop-color="#6366f1"></stop><stop offset="1" stop-color="#0ea5e9"></stop></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#38bdf8"></stop></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgA)"></rect><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><ellipse cx="28" cy="18.5" rx="15.5" ry="5.5"></ellipse><path d="M12.5 18.5v11.5c0 3 6.9 5.5 15.5 5.5s15.5-2.5 15.5-5.5V18.5"></path><path d="M12.5 30v11.5c0 3 6.9 5.5 15.5 5.5 2.4 0 4.6-.2 6.6-.6"></path></g><circle cx="47" cy="47" r="11.5" fill="#0b1120" stroke="#38bdf8" stroke-width="2.2"></circle><polygon points="44,41.6 53.2,47 44,52.4" fill="url(#lgB)"></polygon></svg>';
 function injectHeader(tpl, name) {
   if (name === 'ErDiagram') return tpl;
   const re = /<site-header help="(\w+)" label="([^"]+)"><\/site-header>/, m = re.exec(tpl);
   if (!m) throw new Error(name + ': no <site-header help="…" label="…"></site-header>');
-  const pill = 'padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; ';
+  const pill = 'padding: 9px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; ';
   const nav = MENU.map(([page, href, text]) => page === name
     ? '<span aria-current="page" style="' + pill + 'background: #4f46e5; color: #ffffff">' + text + '</span>'
     : '<a href="' + href + '" class="navl" style="' + pill + 'color: #b4bdd6; text-decoration: none">' + text + '</a>').join('');

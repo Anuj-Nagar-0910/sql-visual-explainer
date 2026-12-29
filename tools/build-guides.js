@@ -192,16 +192,16 @@ function shell({ url, title, desc, body, ld, ogType, noindex, lost }) {
     '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">\n<link rel="apple-touch-icon" href="/favicon.png">\n' +
     '<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n' +
     '<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>\n' +
-    '<link rel="stylesheet" href="/css/article.css?v=6">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
+    '<link rel="stylesheet" href="/css/article.css?v=7">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
     (ld || []).map(o => '<script type="application/ld+json">' + JSON.stringify(o) + '</script>\n').join('') +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<div class="site">\n  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>\n' +
-    '  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a><a href="/guides/"' + (/^\/guides\//.test(url) ? ' aria-current="page"' : '') + '>Guides</a></nav>\n' +
+    '  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/sql-game"><svg class="lamp" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align: -2px; margin-right: 6px"><path d="M7 .8a6.200 6.200 0 106 8.200A5.600 5.600 0 017 .8z" fill="#f6bf4f" stroke="#b97a10" stroke-width=".8"/></svg>Game</a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a><a href="/guides/"' + (/^\/guides\//.test(url) ? ' aria-current="page"' : '') + '>Guides</a></nav>\n' +
     '  <div class="site-tools"><button class="themebtn" type="button" data-sqliey-toggle aria-pressed="true" aria-label="SQLiey, the scroll robot" title="Hide SQLiey, the scroll robot">' + BOT_ICON + '</button>' +
     '<button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark">' + SUN + MOON + '</button></div>\n</div>\n' +
     '<div class="wrap">\n' + body + '\n' + footer() + '\n</div>\n' +
     '<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>\n' +
-    '<script src="/js/ui/sqliey.js?v=2"></script>\n</body>\n</html>\n';
+    '<script src="/js/ui/sqliey.js?v=2"></script>\n<script src="/js/ui/invite.js?v=1"></script>\n</body>\n</html>\n';
 }
 function footer() {
   return '<footer class="foot">\n<nav aria-label="Site information"><a href="/learn-sql">Learn SQL</a><a href="/">SQL visualizer</a><a href="/sql-explainer">SQL explainer</a><a href="/sql-visuals">SQL visuals</a><a href="/guides/">Guides</a><a href="/sql-concepts">SQL concepts</a><a href="/sql-practice-problems">Practice problems</a><a href="/sql-game">SQL game</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="' + REPO + '">GitHub</a></nav>\n' +

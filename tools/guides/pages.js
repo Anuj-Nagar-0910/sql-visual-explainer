@@ -199,7 +199,7 @@ const PAGES = [
       'Your choice of light or dark theme.',
       'Which practice challenges you have solved, which lessons you have marked as learned, and your daily streak.',
       'Your saved interview answers, ratings, starred questions and feedback history.',
-      'Whether you have already seen the welcome tour and tips.',
+      'Whether you have already seen the welcome tour, the tips and the invitation to play the SQL game.',
       'Your last-used and draft queries, so you can pick up where you left off.'
     ] },
     { t: 'p', x: 'You can remove all of this at any time by clearing the site data for sqlvisualstudio.com in your browser settings. Local storage is not an advertising or tracking cookie.' },

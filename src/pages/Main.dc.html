@@ -397,6 +397,7 @@ a{color:#a5b4fc}a:hover{color:#c7d2fe}.navl{transition:background .2s,color .2s}
           <div><b style="color: #4f46e5">3.</b> Go deeper: flaws, ER diagrams, performance. Then learn and practise.</div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><button type="button" onClick="{{endTour}}" style="background: none; border: 0; color: #4b5374; font-size: 14px; cursor: pointer; min-height: 40px">I'll explore myself</button><button type="button" onClick="{{startTour}}" style="background: #4f46e5; color: #fff; border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer">Take the 30-second tour</button></div>
+        <a href="/sql-game" onClick="{{markToured}}" style="display: block; margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #10152a; color: #e9edf7; font-size: 14px; line-height: 1.5; text-decoration: none"><b style="color: #f6d488">Rather play first?</b> Learn SQL in a story game: six rooms in a magic tower. <span style="color: #f6d488; text-decoration: underline">Play the game</span></a>
       </div>
     </div>
   </sc-if>
@@ -1133,6 +1134,7 @@ class Component extends DCLogic {
       startTour: () => { this.setState({ welcome: false, tour: 1, tipFloat: false, menu: '', pal: false, glos: false }); this.tourView(); },
       tourRun: () => { if (!this.E) { this.say('The SQL engine is still starting…'); return; } this.run(); this.setState({ tour: 2, tipFloat: false }); this.tourView(); },
       tourNext: () => { this.setState({ tour: s.tour + 1, tipFloat: false }); this.tourView(); },
+      markToured: () => { try { window.localStorage.setItem('svs-tour-done', '1'); } catch (e) {} },
       endTour: () => { try { window.localStorage.setItem('svs-tour-done', '1'); } catch (e) {} this.setState({ tour: 0, welcome: false }); }
     };
   }

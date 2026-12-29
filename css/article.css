@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .site .logo b{display:block;font:700 18px/1.2 'Space Grotesk',var(--sans);letter-spacing:-.01em}
 .site .logo small{display:block;font-size:12px;color:var(--muted)}
 .modes{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
-.modes>*{padding:9px 16px;border-radius:999px;font:600 14px/1.2 Inter,var(--sans);color:var(--muted);text-decoration:none;white-space:nowrap}
+.modes>*{padding:9px 13px;border-radius:999px;font:600 14px/1.2 Inter,var(--sans);color:var(--muted);text-decoration:none;white-space:nowrap}
 .modes a:hover{color:var(--ink);background:var(--surface2)}
 .modes small{font-size:12px;opacity:.75}
 .themebtn{width:44px;height:44px;display:inline-grid;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--muted);cursor:pointer}
@@ -171,7 +171,8 @@ table.plain td:first-child{font-weight:600}
 @media (max-width:760px){
   body{font-size:16.5px}
   .modes{position:fixed;left:0;right:0;bottom:0;z-index:80;justify-content:space-around;flex-wrap:nowrap;border-radius:0;border-width:1px 0 0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface)}
-  .modes>*{padding:10px 4px;font-size:12px;text-align:center;flex:1 1 0}
+  .modes>*{padding:10px 1px;font-size:11.5px;text-align:center;flex:1 1 auto}
+  .modes .lamp{display:none}
   .modes small{display:none}
   .wrap{padding-bottom:110px}
   .btn.ghost{margin:8px 0 0}
@@ -183,5 +184,7 @@ table.plain td:first-child{font-weight:600}
   .reads th:first-child,.reads td.why{white-space:normal}
   .reads td.why:first-child{min-width:77px}
 }
+@media (min-width:761px) and (max-width:1130px){.modes>*{padding:9px 9px}.modes small,.modes .lamp{display:none}}
+@media (max-width:340px){.modes{padding-left:0;padding-right:0;gap:0}.modes>*{font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.site,.cta,.related,.foot nav{display:none}body{background:#fff;color:#000}}

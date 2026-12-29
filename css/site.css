@@ -50,7 +50,8 @@ html[data-theme="light"] .seo, html[data-theme="light"] .seo h1, html[data-theme
     background: rgba(11,15,25,.97) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   }
   html[data-theme="light"] .pg-root nav[aria-label="Modes"] { background: rgba(255,255,255,.97) !important; }
-  .pg-root nav[aria-label="Modes"] > * { padding: 10px 4px !important; font-size: 11.5px !important; text-align: center; flex: 1 1 auto; white-space: nowrap; }
+  .pg-root nav[aria-label="Modes"] .lamp { display: none; }
+  .pg-root nav[aria-label="Modes"] > * { padding: 10px 1px !important; font-size: 11.5px !important; text-align: center; flex: 1 1 auto; white-space: nowrap; }
   .pg-root .svs { padding-left: 14px !important; padding-right: 28px !important; padding-bottom: 96px !important; }   /* 28px keeps SQLiey off the content and the ? button */
   .pg-Main.pg-root .svs { padding-bottom: 24px !important; }
   .pg-root h1 { font-size: 34px !important; }
@@ -60,6 +61,8 @@ html[data-theme="light"] .seo, html[data-theme="light"] .seo h1, html[data-theme
   .pg-root header > div { gap: 6px !important; }
   .pg-root header > div > button[style*="width: 44px"] { width: 40px !important; height: 40px !important; }
 }
+@media (min-width: 761px) and (max-width: 1130px) { .pg-root nav[aria-label="Modes"] > * { padding: 9px 8px !important; } .pg-root nav[aria-label="Modes"] .lamp { display: none; } }
+@media (max-width: 340px) { .pg-root nav[aria-label="Modes"] { padding-left: 0 !important; padding-right: 0 !important; gap: 0 !important; } .pg-root nav[aria-label="Modes"] > * { font-size: 10px !important; } }
 /* laptops where the page fills the window: leave room for SQLiey on the right */
 @media (min-width: 761px) and (max-width: 1370px) { .pg-root .svs { padding-right: 62px !important; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

@@ -457,6 +457,7 @@ async function engine() {
   await addScript('vendor/sql-asm.js'); return initSqlJs({});
 }
 let ready; const load = () => { ready = engine().then(s => { SQL = s; for (const t of ['apprentices','potions','loans','door_log']) DATA[t] = objs(t); }); ready.catch(() => {}); };
+try { localStorage.setItem('svs-game-invite', 'done'); } catch (e) { /* the invite card on the other pages (js/ui/invite.js) */ }
 function begin(b) {
   if (SQL && DATA.door_log) return enter(0, 1);
   b.textContent = 'The gate is waking up…';
