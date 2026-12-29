@@ -17,6 +17,7 @@ What it does not do:
 
 ## Tools
 
+- [SQL visualizer](https://sqlvisualstudio.com/): write a query and watch each step change the rows
 - [SQL Explainer](https://sqlvisualstudio.com/sql-explainer): paste a query and see what each part does
 - [The Query Spellbook](https://sqlvisualstudio.com/sql-game): a short SQL game for beginners. Six rooms teach SELECT, WHERE, ORDER BY, GROUP BY, JOIN and IS NULL
 - [Practice](https://sqlvisualstudio.com/#/practice): graded problems with instant feedback
@@ -25,6 +26,8 @@ What it does not do:
 
 ## Reference
 
+- [Learn SQL from the beginning](https://sqlvisualstudio.com/learn-sql): a path in six steps, from the first query to interview practice
+- [SQL visuals](https://sqlvisualstudio.com/sql-visuals): 12 pictures of what each part of a query does to real rows. Free to reuse with a link
 - [SQL concepts in plain English](https://sqlvisualstudio.com/sql-concepts): 51 ideas, each with a common mistake, an example and its result
 - [SQL practice problems with answers](https://sqlvisualstudio.com/sql-practice-problems): 260 problems on five sample databases
 - [SQL interview questions with answers](https://sqlvisualstudio.com/interview): 48 questions with model answers

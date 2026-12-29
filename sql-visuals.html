@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Visuals: 12 Pictures That Explain SQL · SQL Visual Studio</title>
+<meta name="description" content="See SQL instead of memorising it. 12 free pictures show what SELECT, WHERE, GROUP BY, joins, UNION, NULL and window functions do to real rows.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="theme-color" content="#0b0f19">
+<link rel="canonical" href="https://sqlvisualstudio.com/sql-visuals">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sqlvisualstudio.com/sql-visuals">
+<meta property="og:site_name" content="SQL Visual Studio">
+<meta property="og:title" content="SQL Visuals: 12 Pictures That Explain SQL · SQL Visual Studio">
+<meta property="og:description" content="See SQL instead of memorising it. 12 free pictures show what SELECT, WHERE, GROUP BY, joins, UNION, NULL and window functions do to real rows.">
+<meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/css/article.css?v=6">
+<link rel="stylesheet" href="/css/sqliey.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["CollectionPage","LearningResource"],"name":"SQL visuals: 12 pictures that explain SQL","description":"See SQL instead of memorising it. 12 free pictures show what SELECT, WHERE, GROUP BY, joins, UNION, NULL and window functions do to real rows.","url":"https://sqlvisualstudio.com/sql-visuals","inLanguage":"en","dateModified":"2026-12-29","learningResourceType":"Diagram","educationalLevel":"Beginner","isAccessibleForFree":true,"author":{"@type":"Person","name":"Anuj Nagar"},"publisher":{"@type":"Organization","name":"SQL Visual Studio","alternateName":"SQL Visual Explainer","url":"https://sqlvisualstudio.com/","logo":{"@type":"ImageObject","url":"https://sqlvisualstudio.com/favicon.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlvisualstudio.com/"},{"@type":"ListItem","position":2,"name":"SQL visuals","item":"https://sqlvisualstudio.com/sql-visuals"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ImageGallery","name":"SQL visuals","url":"https://sqlvisualstudio.com/sql-visuals","image":[{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-order-of-execution.svg","name":"The order SQL runs in","caption":"You write SELECT first, but SQL starts with FROM. Each step passes its result on to the next one.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-select.svg","name":"SELECT: choose the columns","caption":"SELECT decides which columns you see. It does not remove any rows.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-where.svg","name":"WHERE: choose the rows","caption":"WHERE tests every row. Rows that pass go on, and the others are dropped.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-null.svg","name":"NULL: why a row can disappear","caption":"NULL means the value is not known. Any comparison with it is also not known, so WHERE drops the row. That surprises almost everyone.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-order-by-limit.svg","name":"ORDER BY and LIMIT: sort, then cut","caption":"ORDER BY sorts the rows, and LIMIT keeps the first few. Without ORDER BY, you cannot be sure which rows LIMIT gives you.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-distinct.svg","name":"DISTINCT: each value once","caption":"DISTINCT removes rows that are exact copies of each other in the result.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-group-by.svg","name":"GROUP BY: make piles","caption":"GROUP BY puts rows with the same value into one pile, and COUNT or SUM gives one answer for each pile.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-having.svg","name":"HAVING: choose the piles","caption":"WHERE tests single rows before grouping. HAVING tests whole groups after it.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-inner-join.svg","name":"INNER JOIN: only the matches","caption":"INNER JOIN connects rows from two tables where the values match. Rows without a partner are left out, on both sides.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-left-join.svg","name":"LEFT JOIN: keep everyone on the left","caption":"LEFT JOIN keeps every row from the first table. If there is no match, the missing part is filled with NULL.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-union.svg","name":"UNION: stack two results","caption":"A join puts tables side by side. UNION puts one result under the other and removes copies. UNION ALL keeps the copies.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"},{"@type":"ImageObject","contentUrl":"https://sqlvisualstudio.com/images/sql-window-function.svg","name":"Window functions: total without losing rows","caption":"GROUP BY turns many rows into one. A window function keeps every row and writes the group total next to it.","creditText":"SQL Visual Studio","creator":{"@type":"Person","name":"Anuj Nagar"},"copyrightNotice":"Anuj Nagar","license":"https://sqlvisualstudio.com/sql-visuals#use-them","acquireLicensePage":"https://sqlvisualstudio.com/sql-visuals#use-them"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site">
+  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>
+  <nav class="modes" aria-label="Modes"><a href="/#/learn">Learn <small>51</small></a><a href="/#/visualize">Visualize</a><a href="/#/practice">Practice <small>260</small></a><a href="/interview">Interview</a><a href="/#/build">Build</a><a href="/#/data">Data</a><a href="/guides/">Guides</a></nav>
+  <div class="site-tools"><button class="themebtn" type="button" data-sqliey-toggle aria-pressed="true" aria-label="SQLiey, the scroll robot" title="Hide SQLiey, the scroll robot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sq-face"><path d="M12 3.6V6.5"/><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"/><rect x="4.5" y="6.5" width="15" height="12" rx="3.5"/><circle cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M9.6 15.4h4.8M2.5 11v3M21.5 11v3"/></g><path class="sq-slash" d="M3 3l18 18"/></svg></button><button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+</div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">SQL visuals</span></nav>
+<article id="main">
+<header class="page-head"><h1>SQL visuals: 12 pictures that explain SQL</h1>
+<p class="lede">Each picture shows a small table, a query and its result, with lines from the old rows to the new ones. Look at the picture first, then read the query.</p>
+<p class="meta"><span>By Anuj Nagar</span><span>Updated 2026-12-29</span></p></header>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#order-of-execution">The order SQL runs in</a></li><li><a href="#select">SELECT: choose the columns</a></li><li><a href="#where">WHERE: choose the rows</a></li><li><a href="#null">NULL: why a row can disappear</a></li><li><a href="#order-by-limit">ORDER BY and LIMIT: sort, then cut</a></li><li><a href="#distinct">DISTINCT: each value once</a></li><li><a href="#group-by">GROUP BY: make piles</a></li><li><a href="#having">HAVING: choose the piles</a></li><li><a href="#inner-join">INNER JOIN: only the matches</a></li><li><a href="#left-join">LEFT JOIN: keep everyone on the left</a></li><li><a href="#union">UNION: stack two results</a></li><li><a href="#window-function">Window functions: total without losing rows</a></li></ol></nav>
+<p>All the pictures use the same small shop: 4 customers and 6 orders. A line shows where each row goes. A crossed-out row is dropped.</p>
+<section class="idea" id="order-of-execution"><h2>The order SQL runs in</h2>
+<p>You write SELECT first, but SQL starts with FROM. Each step passes its result on to the next one.</p>
+<a class="shot" href="/images/sql-order-of-execution.svg"><img src="/images/sql-order-of-execution.svg" alt="Order of execution picture: FROM reads 6 rows, WHERE leaves 5, GROUP BY makes 3 groups, HAVING leaves 2, then SELECT, ORDER BY and LIMIT, which leaves 1 row." width="690" height="626" class="big"></a><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<p class="go"><a href="/guides/sql-order-of-execution">Read the guide: SQL order of execution</a></p></section>
+<section class="idea" id="select"><h2>SELECT: choose the columns</h2>
+<p>SELECT decides which columns you see. It does not remove any rows.</p>
+<a class="shot" href="/images/sql-select.svg"><img src="/images/sql-select.svg" alt="SELECT picture: only the item and amount columns are in the result. All 6 rows stay." width="530" height="442" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-select-where">Read the guide: SELECT and WHERE</a></p></section>
+<section class="idea" id="where"><h2>WHERE: choose the rows</h2>
+<p>WHERE tests every row. Rows that pass go on, and the others are dropped.</p>
+<a class="shot" href="/images/sql-where.svg"><img src="/images/sql-where.svg" alt="WHERE picture: 4 of 6 orders have an amount above 30 and are kept. The other 2 are crossed out." width="530" height="466" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-select-where">Read the guide: SELECT and WHERE</a></p></section>
+<section class="idea" id="null"><h2>NULL: why a row can disappear</h2>
+<p>NULL means the value is not known. Any comparison with it is also not known, so WHERE drops the row. That surprises almost everyone.</p>
+<a class="shot" href="/images/sql-null.svg"><img src="/images/sql-null.svg" alt="NULL picture: the order with no customer is dropped, because comparing NULL with 3 is unknown, not true." width="580" height="448" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-null">Read the guide: NULL in SQL</a></p></section>
+<section class="idea" id="order-by-limit"><h2>ORDER BY and LIMIT: sort, then cut</h2>
+<p>ORDER BY sorts the rows, and LIMIT keeps the first few. Without ORDER BY, you cannot be sure which rows LIMIT gives you.</p>
+<a class="shot" href="/images/sql-order-by-limit.svg"><img src="/images/sql-order-by-limit.svg" alt="ORDER BY and LIMIT picture: the orders are sorted from the largest amount down, and the first 3 are kept." width="560" height="490" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-select-where">Read the guide: SELECT and WHERE, with sorting and limits</a></p></section>
+<section class="idea" id="distinct"><h2>DISTINCT: each value once</h2>
+<p>DISTINCT removes rows that are exact copies of each other in the result.</p>
+<a class="shot" href="/images/sql-distinct.svg"><img src="/images/sql-distinct.svg" alt="DISTINCT picture: 6 orders become 4 different items, because Lamp and Mug appear twice." width="443" height="466" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-distinct-duplicates">Read the guide: DISTINCT and duplicates</a></p></section>
+<section class="idea" id="group-by"><h2>GROUP BY: make piles</h2>
+<p>GROUP BY puts rows with the same value into one pile, and COUNT or SUM gives one answer for each pile.</p>
+<a class="shot" href="/images/sql-group-by.svg"><img src="/images/sql-group-by.svg" alt="GROUP BY picture: 6 orders become 4 groups, one for each item, and COUNT gives the size of each group." width="510" height="466" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-group-by-having">Read the guide: GROUP BY and HAVING</a></p></section>
+<section class="idea" id="having"><h2>HAVING: choose the piles</h2>
+<p>WHERE tests single rows before grouping. HAVING tests whole groups after it.</p>
+<a class="shot" href="/images/sql-having.svg"><img src="/images/sql-having.svg" alt="HAVING picture: of the 4 item groups, only Lamp and Mug have more than one order, so only they stay." width="510" height="490" loading="lazy"></a>
+<p class="go"><a href="/guides/sql-group-by-having">Read the guide: GROUP BY and HAVING</a></p></section>
+<section class="idea" id="inner-join"><h2>INNER JOIN: only the matches</h2>
+<p>INNER JOIN connects rows from two tables where the values match. Rows without a partner are left out, on both sides.</p>
+<a class="shot" href="/images/sql-inner-join.svg"><img src="/images/sql-inner-join.svg" alt="INNER JOIN picture: lines connect customers to their orders. Dev has no order and one order has no customer, so both are left out." width="738" height="466" loading="lazy" class="big"></a><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<p class="go"><a href="/guides/sql-joins">Read the guide: SQL JOINs</a></p></section>
+<section class="idea" id="left-join"><h2>LEFT JOIN: keep everyone on the left</h2>
+<p>LEFT JOIN keeps every row from the first table. If there is no match, the missing part is filled with NULL.</p>
+<a class="shot" href="/images/sql-left-join.svg"><img src="/images/sql-left-join.svg" alt="LEFT JOIN picture: all 4 customers are in the result. Dev has no order, so the item is NULL." width="738" height="490" loading="lazy" class="big"></a><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<p class="go"><a href="/guides/sql-joins">Read the guide: SQL JOINs</a></p></section>
+<section class="idea" id="union"><h2>UNION: stack two results</h2>
+<p>A join puts tables side by side. UNION puts one result under the other and removes copies. UNION ALL keeps the copies.</p>
+<a class="shot" href="/images/sql-union.svg"><img src="/images/sql-union.svg" alt="UNION picture: Ben is in both lists. UNION shows Ben once, UNION ALL shows Ben twice." width="700" height="480" loading="lazy" class="big"></a><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<p class="go"><a href="/guides/sql-union-intersect-except">Read the guide: UNION, INTERSECT and EXCEPT</a></p></section>
+<section class="idea" id="window-function"><h2>Window functions: total without losing rows</h2>
+<p>GROUP BY turns many rows into one. A window function keeps every row and writes the group total next to it.</p>
+<a class="shot" href="/images/sql-window-function.svg"><img src="/images/sql-window-function.svg" alt="Window function picture: all 6 orders stay, and each one gets the total for its item. The two lamps both show 80." width="685" height="466" loading="lazy" class="big"></a><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<p class="go"><a href="/guides/sql-window-functions">Read the guide: SQL window functions</a></p></section>
+<h2 id="your-query">Make a picture of your own query</h2>
+<p>These pictures show one small example each. To see your own query move step by step, paste it into the <a href="/">SQL visualizer</a>. To have each part explained, use the <a href="/sql-explainer">SQL explainer</a>.</p>
+<h2 id="use-them">Can I use these pictures?</h2>
+<p>Yes. You can use them for free in notes, slides, lessons and blog posts. Please add a link to this page, so that your readers can find the rest. Open a picture to save it.</p>
+
+</article>
+<footer class="foot">
+<nav aria-label="Site information"><a href="/learn-sql">Learn SQL</a><a href="/">SQL visualizer</a><a href="/sql-explainer">SQL explainer</a><a href="/sql-visuals">SQL visuals</a><a href="/guides/">Guides</a><a href="/sql-concepts">SQL concepts</a><a href="/sql-practice-problems">Practice problems</a><a href="/sql-game">SQL game</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="https://github.com/Anuj-Nagar-0910/sql-visual-explainer">GitHub</a></nav>
+<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>
+<p>&copy; 2026 Anuj Nagar. Example data is made up.</p>
+</footer>
+</div>
+<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>
+<script src="/js/ui/sqliey.js?v=2"></script>
+</body>
+</html>

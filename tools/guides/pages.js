@@ -9,6 +9,87 @@ const PRIVACY_UPDATED = '2026-12-29';
 
 const PAGES = [
 {
+  slug: 'learn-sql', short: 'Learn SQL', pri: '0.9', freq: 'monthly', ldType: 'LearningResource', updated: '2026-12-29', toc: true,
+  title: 'Learn SQL: A Free Path for Beginners · SQL Visual Studio',
+  h1: 'Learn SQL from the beginning',
+  desc: 'Learn SQL for free, step by step. Start with one table, then learn joins, grouping and window functions. Real queries, 260 problems, no sign-up.',
+  lede: 'SQL is the language people use to ask questions of a database. You can learn the useful part of it in six steps. In each step you read a little, look at what happens to the rows, and then write a query yourself.',
+  blocks: [
+    { t: 'note', title: 'In short', x: 'Learn the parts in this order: SELECT and WHERE, then GROUP BY, then JOIN, then CTEs and window functions. Write queries from the first day. Everything on this site is free, there is nothing to install, and you do not need an account.' },
+
+    { t: 'h2', x: 'Your first query' },
+    { t: 'p', x: 'A database keeps data in tables, like sheets in a spreadsheet. A query says which table to read, which rows to keep and which columns to show. This one asks: which customers live in Delhi?' },
+    { t: 'sql', sql: "SELECT name, city\nFROM customers\nWHERE city = 'Delhi';", pick: { table: 'customers', cols: ['name', 'city'], where: "city = 'Delhi'" }, expectRows: 2 },
+    { t: 'p', x: 'You can already read it: show the name and city, from the customers table, where the city is Delhi. Most SQL you will ever write is this idea with more parts added.' },
+
+    { t: 'h2', x: 'Step 1: Read from one table' },
+    { t: 'p', x: 'Learn to choose columns, filter rows, sort them and take the first few. Also learn what NULL means early, because it causes many wrong answers later.' },
+    { t: 'ul', x: [
+      '**Read:** [What is SQL?](/guides/what-is-sql), [SELECT and WHERE](/guides/sql-select-where) and [NULL](/guides/sql-null).',
+      '**See it:** the [SELECT, WHERE and NULL pictures](/sql-visuals#select).',
+      '**Try it:** the first three rooms of [The Query Spellbook](/sql-game), a small SQL game. Then the 36 [Foundations problems](/sql-practice-problems#foundations).'
+    ] },
+
+    { t: 'h2', x: 'Step 2: Count and total' },
+    { t: 'p', x: 'Next, turn many rows into one answer: how many orders, how much money, for each city or each month. Reports use this all the time.' },
+    { t: 'ul', x: [
+      '**Read:** [GROUP BY and HAVING](/guides/sql-group-by-having) and [CASE WHEN](/guides/sql-case-when).',
+      '**See it:** the [GROUP BY and HAVING pictures](/sql-visuals#group-by).',
+      '**Try it:** the 38 [Grouping problems](/sql-practice-problems#grouping).'
+    ] },
+
+    { t: 'h2', x: 'Step 3: Combine tables' },
+    { t: 'p', x: 'Real data is spread over many tables. A join connects them: each order to its customer, for example. Take your time here, because joins confuse many beginners at first.' },
+    { t: 'ul', x: [
+      '**Read:** [SQL JOINs](/guides/sql-joins), then [primary and foreign keys](/guides/sql-primary-foreign-keys).',
+      '**See it:** the [INNER JOIN and LEFT JOIN pictures](/sql-visuals#inner-join).',
+      '**Try it:** the 38 [Joins problems](/sql-practice-problems#joins).'
+    ] },
+
+    { t: 'h2', x: 'Step 4: Understand the order' },
+    { t: 'p', x: 'SQL does not run from top to bottom. It starts with FROM and reaches SELECT near the end. Once you know this, many error messages start to make sense.' },
+    { t: 'ul', x: [
+      '**Read:** [SQL order of execution](/guides/sql-order-of-execution).',
+      '**See it:** paste any query into the [SQL visualizer](/) and move through it one step at a time.',
+      '**Try it:** the 40 [Bug Hunts](/sql-practice-problems#bug-hunts). Each one is a wrong query for you to fix.'
+    ] },
+
+    { t: 'h2', x: 'Step 5: Write bigger queries' },
+    { t: 'p', x: 'Now learn to split a hard question into small named parts, and to rank rows or add running totals.' },
+    { t: 'ul', x: [
+      '**Read:** [Subqueries](/guides/sql-subqueries), [CTEs](/guides/sql-cte-with) and [window functions](/guides/sql-window-functions).',
+      '**See it:** the [window function picture](/sql-visuals#window-function).',
+      '**Try it:** the 38 [Windows and CTEs problems](/sql-practice-problems#windows-and-ctes).'
+    ] },
+
+    { t: 'h2', x: 'Step 6: Use it for something real' },
+    { t: 'p', x: 'Pick the goal that fits you:' },
+    { t: 'ul', x: [
+      '**A job interview:** practise the [48 interview questions](/interview), with model answers and a mock interview.',
+      '**Your own data:** follow [How to analyze a CSV file with SQL](/guides/sql-analyze-csv), or load a file on the [Data](/#/data) screen. The file stays in your browser.',
+      '**SQL on your computer:** [install SQLite](/guides/install-sqlite), or read [which database to learn first](/guides/which-database-should-i-learn).',
+      '**Changing data, not only reading it:** [INSERT, UPDATE and DELETE](/guides/sql-insert-update-delete) and [CREATE TABLE](/guides/sql-create-table).'
+    ] },
+
+    { t: 'h2', x: 'How to practise' },
+    { t: 'ul', x: [
+      '**Write it yourself.** Reading a query feels easy. Writing one from an empty box is what teaches you.',
+      '**Guess first.** Before you run a query, say how many rows you expect. When you are wrong, you have found something to learn.',
+      '**Look at the middle.** If the result is strange, check the rows after each step, not only at the end.',
+      '**Keep it short and regular.** A few problems a day is better than one long day each month.'
+    ] },
+
+    { t: 'faq', x: [
+      ['Is this really free?', 'Yes. There is no account and no payment, and no part of the site is locked.'],
+      ['Do I need to install anything?', 'No. A real SQLite database runs inside your browser. You can install a database later if you want one.'],
+      ['Do I need to know how to program?', 'No. SQL is a good first language, because a query reads almost like a sentence. If you have used a spreadsheet, you already know what rows and columns are.'],
+      ['How long does it take to learn SQL?', 'It depends on you and on how often you practise. You can write your first queries today. Joins and window functions need more time and more practice, so do not worry if they are slow at first.'],
+      ['Which SQL should I learn: MySQL, PostgreSQL or SQL Server?', 'Start with any of them. The basics on this page look the same in all of them. The differences are mostly in dates, text functions and a few special features, and the guides point them out.'],
+      ['What should I learn first?', 'SELECT, FROM and WHERE. They are in almost every query. The guide to [SELECT and WHERE](/guides/sql-select-where) explains them with small tables.']
+    ] }
+  ]
+},
+{
   slug: 'about', short: 'About', pri: '0.5', ldType: 'AboutPage', updated: '2026-12-29',
   title: 'About SQL Visual Studio (SQL Visual Explainer)',
   h1: 'About SQL Visual Studio',
@@ -28,13 +109,14 @@ const PAGES = [
       '**[Interview](/interview):** 48 common SQL interview questions with model answers, a mock interview room and feedback reports.',
       '**[Build](/#/build):** build a query by clicking, and see the SQL it writes.',
       '**[Data](/#/data):** look at the sample databases as diagrams, or load your own CSV file and ask questions of it.',
-      '**[Guides](/guides/):** plain-English written guides that explain the core ideas.'
+      '**[Guides](/guides/):** plain-English written guides that explain the core ideas.',
+      '**[SQL visuals](/sql-visuals):** 12 pictures that show what each part of a query does to the rows.'
     ] },
 
     { t: 'h2', x: 'Is this site right for you?' },
     { t: 'table', head: ['You want to', 'Is this the right place?'], rows: [
       ['Understand a query you did not write', 'Yes. Paste it into the [SQL Explainer](/sql-explainer) and go through it step by step.'],
-      ['Learn SQL from the beginning', 'Yes. Start with [What is SQL?](/guides/what-is-sql) and follow the guides in order.'],
+      ['Learn SQL from the beginning', 'Yes. Follow the six steps in [Learn SQL from the beginning](/learn-sql).'],
       ['Practise before an exam or an interview', 'Yes. There are [260 problems](/sql-practice-problems) and [48 interview questions](/interview).'],
       ['Ask questions of a CSV file', 'Yes. Load it on the [Data](/#/data) screen. It stays in your browser.'],
       ['Connect to your company database', 'No. The site cannot connect to MySQL, PostgreSQL or SQL Server. Use a tool made for that database.'],

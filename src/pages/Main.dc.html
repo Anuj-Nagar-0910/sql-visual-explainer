@@ -1050,8 +1050,8 @@ class Component extends DCLogic {
 
     const tourOn = n => s.tour === n;
     return {
-      h1: window.SVSPage === 'explainer' ? 'SQL Explainer' : 'Write a query. Watch every row move.',
-      sub: window.SVSPage === 'explainer' ? 'Paste a query. See what each part does, in the order it runs.' : 'A free SQL query visualizer. It runs in your browser.',
+      h1: window.SVSPage === 'explainer' ? 'SQL Explainer' : 'SQL visualizer: watch every row move',
+      sub: window.SVSPage === 'explainer' ? 'Paste a query. See what each part does, in the order it runs.' : 'Write a query and see what each step does to the rows. Free, and it runs in your browser.',
       waiting: running ? '' : !s.ready ? 'Starting the SQL engine…' : 'Press “Explain query” to see the steps.', hasModel: running, hasSteps: tl.length > 0,
       dsOpts: dsChips, dsNow: s.ds, pickDs: e => { const d = dsChips.find(x => x.id === e.target.value); if (d) d.pick(); },
       optsOpen: s.menu === 'opts', deepOpen: s.menu === 'deep', menuCls: s.menuDown ? 'down' : '', menuRight: -(s.menuShift || 0) + 'px', toggleOpts: () => this.openMenu('opts'), toggleDeep: () => this.openMenu('deep'), copyLink: () => this.copyLink(), copyQuery: () => this.copyQuery(),

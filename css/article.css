@@ -154,6 +154,14 @@ table.plain td:first-child{font-weight:600}
 .idea pre{border-radius:12px;border:1px solid var(--line)}
 .idea .sqlbox pre{border:0;border-radius:0}
 
+/* pictures of SQL (images/*.svg, drawn by tools/guides/visuals.js) */
+.shot{display:block;overflow-x:auto;border-radius:16px;margin:14px 0}
+.shot img{display:block;max-width:100%;height:auto}
+.shots .cap{font-size:14.5px;color:var(--muted);margin:0 0 20px}
+.swipe{display:none;font-size:14px;color:var(--muted);margin:-6px 0 12px}
+.toc .steps{list-style:none;padding-left:0}
+@media (max-width:760px){.shot img.big{max-width:none;width:580px}.swipe{display:block}}
+
 .foot{border-top:1px solid var(--line);margin-top:60px;padding-top:22px;color:var(--muted);font-size:14px}
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:12px}
 .foot a{color:var(--muted)}

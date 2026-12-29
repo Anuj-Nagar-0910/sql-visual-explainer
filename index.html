@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- page:head -->
-  <title>SQL Visual Studio · SQL Visual Explainer: See How SQL Runs</title>
-  <meta name="description" content="Free SQL query visualizer. Watch a query run step by step and see which rows each clause keeps. 260 challenges and 24 beginner guides. No sign-up.">
+  <title>SQL Visualizer: See How a Query Runs · SQL Visual Studio</title>
+  <meta name="description" content="Free SQL visualizer. Paste a query and watch it run step by step, with the rows each part keeps. Learn SQL with 24 guides and 260 problems. No sign-up.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0b0f19">
   <link rel="canonical" href="https://sqlvisualstudio.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlvisualstudio.com/">
   <meta property="og:site_name" content="SQL Visual Explainer">
-  <meta property="og:title" content="SQL Visual Studio · SQL Visual Explainer: See How SQL Runs">
-  <meta property="og:description" content="Free SQL query visualizer. Watch a query run step by step and see which rows each clause keeps.">
+  <meta property="og:title" content="SQL Visualizer: See How a Query Runs · SQL Visual Studio">
+  <meta property="og:description" content="Free SQL visualizer. Paste a query and watch it run step by step, with the rows each part keeps or drops.">
   <meta property="og:image" content="https://sqlvisualstudio.com/og-preview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SQL Visual Studio · SQL Visual Explainer: See How SQL Runs">
-  <meta name="twitter:description" content="Free SQL query visualizer. Watch a query run step by step and see which rows each clause keeps.">
+  <meta name="twitter:title" content="SQL Visualizer: See How a Query Runs · SQL Visual Studio">
+  <meta name="twitter:description" content="Free SQL visualizer. Paste a query and watch it run step by step, with the rows each part keeps or drops.">
   <meta name="twitter:image" content="https://sqlvisualstudio.com/og-preview.png">
   <!-- /page:head -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -70,14 +70,17 @@
   <!-- page:copy (tools/build-guides.js puts different text here for /sql-explainer) -->
   <main id="seo" class="seo">
     <p class="seo-brand"><img src="favicon.svg" alt="" width="40" height="40"> <strong>SQL Visual Studio</strong> <span>the SQL Visual Explainer</span></p>
-    <h1>Write a query. Watch every row move.</h1>
-    <p>A free SQL query visualizer. It runs in your browser.</p>
+    <h1>SQL visualizer: watch every row move</h1>
+    <p>Write a query and see what each step does to the rows. Free, and it runs in your browser.</p>
     <noscript><p class="seo-note">Please turn on JavaScript to use the interactive studio.</p></noscript>
   </main>
   <!-- Stays under the tool on the Visualize screen. -->
   <section id="svs-copy" class="svs-copy" aria-label="About SQL Visual Studio">
-    <h2>A SQL visualizer for people learning SQL</h2>
+    <h2>What is a SQL visualizer?</h2>
+    <p>A SQL visualizer is a tool that shows what a query does to your tables, instead of only giving you the answer. It helps when a query runs but the result is not what you expected.</p>
     <p>SQL Visual Studio, also called SQL Visual Explainer, replays your SQL query in the order the database really runs it: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY and LIMIT. At every step you see the rows, and which ones are dropped. It uses a real SQLite database inside your browser, so your query is not sent to a server.</p>
+    <h2>New to SQL?</h2>
+    <p>Start with <a href="/learn-sql">Learn SQL from the beginning</a>. It gives you six steps in order, with something to read and something to try in each. If you like to see an idea before you read about it, open <a href="/sql-visuals">SQL visuals</a>: 12 pictures of what SELECT, WHERE, GROUP BY, joins and other parts do.</p>
     <h2>What else is here</h2>
     <ul>
       <li><a href="#/learn">Learn</a>: 51 short SQL lessons with live examples, ER diagrams and flashcards. Or read <a href="/sql-concepts">all of them on one page</a>.</li>
@@ -92,7 +95,7 @@
   </section>
   <!-- /page:copy -->
   <div id="engine-error" class="engine-error" role="alert" hidden></div>
-  <footer class="svs-foot" aria-label="Site information"><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><span>SQL Visual Studio · SQL Visual Explainer</span></footer>
+  <footer class="svs-foot" aria-label="Site information"><a href="/learn-sql">Learn SQL</a><a href="/sql-visuals">SQL visuals</a><a href="/sql-explainer">SQL explainer</a><a href="/guides/">Guides</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><span>SQL Visual Studio · SQL Visual Explainer</span></footer>
 
   <script src="vendor/sql-wasm.js"></script>
   <script src="js/engine/viz-core.js?v=5"></script>
@@ -107,9 +110,9 @@
   <script src="js/ui/builder.js?v=3"></script>
   <script src="js/ui/helpers.js?v=4"></script>
   <script src="vendor/preact.min.js"></script>
-  <script src="js/ui/sqliey.js?v=1"></script>
-  <script src="js/pages.js?v=11"></script>
+  <script src="js/ui/sqliey.js?v=2"></script>
+  <script src="js/pages.js?v=12"></script>
   <script src="js/runtime.js?v=4"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

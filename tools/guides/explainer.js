@@ -73,7 +73,7 @@ function copy(esc) {
     </ol>
     <h2>Questions</h2>
     ${FAQ.map(([q, a]) => '<h3>' + esc(q) + '</h3><p>' + esc(a).replace('Data screen', '<a href="./#/data">Data screen</a>') + '</p>').join('\n    ')}
-    <p>Want to write queries as well as read them? Try the <a href="./#/practice">260 practice challenges</a>, the <a href="/guides/">beginner guides</a> or the <a href="./">main SQL Visual Studio page</a>.</p>
+    <p>Want to write queries as well as read them? Try the <a href="./#/practice">260 practice challenges</a>, the <a href="/learn-sql">beginner path</a>, the <a href="/sql-visuals">SQL pictures</a> or the <a href="./">main SQL Visual Studio page</a>.</p>
   </section>`;
 }
 module.exports = { title, h1, desc, head, copy, EXAMPLE };

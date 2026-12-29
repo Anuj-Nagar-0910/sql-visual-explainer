@@ -86,6 +86,7 @@ What it does not do:
 
 ## Tools
 
+- [SQL visualizer](${SITE}/): write a query and watch each step change the rows
 - [SQL Explainer](${SITE}/sql-explainer): paste a query and see what each part does
 - [The Query Spellbook](${SITE}/sql-game): a short SQL game for beginners. Six rooms teach SELECT, WHERE, ORDER BY, GROUP BY, JOIN and IS NULL
 - [Practice](${SITE}/#/practice): graded problems with instant feedback
@@ -94,6 +95,8 @@ What it does not do:
 
 ## Reference
 
+- [Learn SQL from the beginning](${SITE}/learn-sql): a path in six steps, from the first query to interview practice
+- [SQL visuals](${SITE}/sql-visuals): 12 pictures of what each part of a query does to real rows. Free to reuse with a link
 - [SQL concepts in plain English](${SITE}/sql-concepts): ${L.CONCEPTS.length} ideas, each with a common mistake, an example and its result
 - [SQL practice problems with answers](${SITE}/sql-practice-problems): ${L.CHALLENGES.length} problems on five sample databases
 - [SQL interview questions with answers](${SITE}/interview): 48 questions with model answers

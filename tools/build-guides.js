@@ -17,7 +17,7 @@ const REPO = 'https://github.com/Anuj-Nagar-0910/sql-visual-explainer';
 const AUTHOR = 'Anuj Nagar';
 const { GUIDES, SHOP_SQL } = require('./guides/content.js');
 const { PAGES } = require('./guides/pages.js');
-const ANSWERS = require('./guides/answers.js'), REF = require('./guides/reference.js');
+const ANSWERS = require('./guides/answers.js'), REF = require('./guides/reference.js'), VIS = require('./guides/visuals.js');
 const BUILT = process.env.BUILD_DATE || '2026-12-17';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -180,19 +180,19 @@ const MOON = '<svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill=
 /* SQLiey, the scroll robot (js/ui/sqliey.js): this button hides or shows it; the script keeps aria-pressed in step */
 const BOT_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sq-face"><path d="M12 3.6V6.5"/><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"/><rect x="4.5" y="6.5" width="15" height="12" rx="3.5"/><circle cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M9.6 15.4h4.8M2.5 11v3M21.5 11v3"/></g><path class="sq-slash" d="M3 3l18 18"/></svg>';
 
-function shell({ url, title, desc, body, ld, ogType, noindex }) {
+function shell({ url, title, desc, body, ld, ogType, noindex, lost }) {
   const full = SITE + url;
-  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+  return '<!DOCTYPE html>\n<html lang="en"' + (lost ? ' data-lost' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     '<title>' + esc(title) + '</title>\n<meta name="description" content="' + esc(desc) + '">\n' +
     '<meta name="robots" content="' + (noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large') + '">\n<meta name="theme-color" content="#0b0f19">\n' +
-    '<link rel="canonical" href="' + full + '">\n' +
+    (lost ? '' : '<link rel="canonical" href="' + full + '">\n') +
     '<meta property="og:type" content="' + (ogType || 'website') + '">\n<meta property="og:url" content="' + full + '">\n<meta property="og:site_name" content="SQL Visual Studio">\n' +
     '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:image" content="' + SITE + '/og-preview.png">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">\n<link rel="apple-touch-icon" href="/favicon.png">\n' +
     '<link rel="preload" href="/vendor/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n' +
     '<script>(function(){var t="dark";try{t=JSON.parse(localStorage.getItem("sqlve.theme"))==="light"?"light":"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>\n' +
-    '<link rel="stylesheet" href="/css/article.css?v=5">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
+    '<link rel="stylesheet" href="/css/article.css?v=6">\n<link rel="stylesheet" href="/css/sqliey.css?v=1">\n' +
     (ld || []).map(o => '<script type="application/ld+json">' + JSON.stringify(o) + '</script>\n').join('') +
     '</head>\n<body>\n<a class="skip" href="#main">Skip to content</a>\n' +
     '<div class="site">\n  <a class="logo" href="/" aria-label="SQL Visual Studio home"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>SQL Visual Studio</b><small>the SQL Visual Explainer</small></span></a>\n' +
@@ -201,10 +201,10 @@ function shell({ url, title, desc, body, ld, ogType, noindex }) {
     '<button class="themebtn" type="button" id="themebtn" aria-label="Switch light or dark" title="Switch light or dark">' + SUN + MOON + '</button></div>\n</div>\n' +
     '<div class="wrap">\n' + body + '\n' + footer() + '\n</div>\n' +
     '<script>document.getElementById("themebtn").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("sqlve.theme",JSON.stringify(n))}catch(e){}});</script>\n' +
-    '<script src="/js/ui/sqliey.js?v=1"></script>\n</body>\n</html>\n';
+    '<script src="/js/ui/sqliey.js?v=2"></script>\n</body>\n</html>\n';
 }
 function footer() {
-  return '<footer class="foot">\n<nav aria-label="Site information"><a href="/guides/">Guides</a><a href="/sql-explainer">SQL Explainer</a><a href="/sql-concepts">SQL concepts</a><a href="/sql-practice-problems">Practice problems</a><a href="/sql-game">SQL game</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="' + REPO + '">GitHub</a></nav>\n' +
+  return '<footer class="foot">\n<nav aria-label="Site information"><a href="/learn-sql">Learn SQL</a><a href="/">SQL visualizer</a><a href="/sql-explainer">SQL explainer</a><a href="/sql-visuals">SQL visuals</a><a href="/guides/">Guides</a><a href="/sql-concepts">SQL concepts</a><a href="/sql-practice-problems">Practice problems</a><a href="/sql-game">SQL game</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="' + REPO + '">GitHub</a></nav>\n' +
     '<p><strong>SQL Visual Studio</strong> (also called SQL Visual Explainer) is a free tool for learning SQL. Queries run in your browser; nothing you type is sent to a server.</p>\n<p>&copy; 2026 ' + AUTHOR + '. Example data is made up.</p>\n</footer>';
 }
 function crumbs(items) {
@@ -233,22 +233,23 @@ for (const g of GUIDES) {
   const minutes = Math.max(3, Math.round(wc / 200));
   const body = crumbs([['Home', '/'], ['Guides', '/guides/'], [g.short || g.h1, null]]) +
     '\n<article id="main">\n<header class="page-head"><p class="kicker">SQL guide ' + (idx + 1) + ' of ' + GUIDES.length + '</p><h1>' + esc(g.h1) + '</h1>\n<p class="lede">' + inline(g.lede) + '</p>\n<p class="meta"><span>By ' + AUTHOR + '</span><span>Updated ' + upd + '</span><span>' + minutes + ' min read</span><span>Examples run on SQLite</span></p></header>\n' +
-    '<div class="note"><b>In short</b><p>' + inline(ANSWERS[g.slug]) + '</p></div>\n' + toc + '\n<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->\n' + blocks + '\n' +
+    '<div class="note"><b>In short</b><p>' + inline(ANSWERS[g.slug]) + '</p></div>\n' + VIS.guideHtml(g.slug) + toc + '\n<!-- ad slot "after-intro": inactive. Paste the approved ad unit here once AdSense is live. -->\n' + blocks + '\n' +
     '<!-- ad slot "end-of-article": inactive. Paste the approved ad unit here once AdSense is live. -->\n' +
     '<aside class="cta" aria-labelledby="cta-h" data-say="Reading is good. Trying it yourself is even better!"><h2 id="cta-h">' + esc(g.cta.h) + '</h2><p>' + inline(g.cta.p) + '</p><a class="btn" href="' + g.cta.href + '">' + esc(g.cta.label) + '</a>' + (g.cta.href2 ? '<a class="btn ghost" href="' + g.cta.href2 + '">' + esc(g.cta.label2) + '</a>' : '') + '</aside>\n' +
     '<section class="related" aria-labelledby="rel-h" data-say="Want more? These guides go well with this one."><h2 id="rel-h">Keep learning</h2><div class="cards">' + related.map(r => '<a class="card" href="/guides/' + r.slug + '"><b>' + esc(r.short || r.h1) + '</b><span>' + esc(r.card) + '</span></a>').join('') + '</div></section>\n</article>';
-  const ld = [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: g.h1, description: g.desc, abstract: plain(ANSWERS[g.slug]), learningResourceType: 'Guide', educationalLevel: 'Beginner', isAccessibleForFree: true, datePublished: BUILT, dateModified: upd, inLanguage: 'en', image: SITE + '/og-preview.png', mainEntityOfPage: SITE + url, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd, isPartOf: { '@type': 'WebSite', name: 'SQL Visual Studio', alternateName: 'SQL Visual Explainer', url: SITE + '/' } },
+  const ld = [{ '@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], headline: g.h1, description: g.desc, abstract: plain(ANSWERS[g.slug]), learningResourceType: 'Guide', educationalLevel: 'Beginner', isAccessibleForFree: true, datePublished: BUILT, dateModified: upd, inLanguage: 'en', image: [...VIS.forGuide(g.slug).map(v => SITE + v.file), SITE + '/og-preview.png'], mainEntityOfPage: SITE + url, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd, isPartOf: { '@type': 'WebSite', name: 'SQL Visual Studio', alternateName: 'SQL Visual Explainer', url: SITE + '/' } },
     crumbLd([['Home', '/'], ['Guides', '/guides/'], [g.short || g.h1, url]])];
   fs.mkdirSync(path.join(ROOT, 'guides'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'guides', g.slug + '.html'), shell({ url, title: g.title, desc: g.desc, body, ld, ogType: 'article' }));
   report.push([url, wc, ctx.queries, g.title.length, g.desc.length]);
-  urls.push({ loc: url, mod: upd, pri: '0.8', freq: 'monthly' });
+  urls.push({ loc: url, mod: upd, pri: '0.8', freq: 'monthly', img: VIS.forGuide(g.slug).map(v => v.file) });
 }
 
 /* ---- guides hub ---- */
 {
   const body = crumbs([['Home', '/'], ['Guides', null]]) +
     '\n<article id="main">\n<header class="page-head"><p class="kicker">Free SQL guides</p><h1>Learn SQL, one idea at a time</h1>\n<p class="lede">Short, plain-English guides for people who are new to SQL. Every example is a real query with its real output, and every guide ends with a place to try it yourself in your browser.</p></header>\n' +
+    '<p>Not sure where to begin? <a href="/learn-sql">Learn SQL from the beginning</a> gives you a path in six steps. If you prefer pictures, see the <a href="/sql-visuals">SQL visuals</a>.</p>\n' +
     '<h2 id="order">Read them in this order</h2><p>Each guide stands alone, but they build on each other. If you are completely new, start at the top and work down.</p>\n' +
     '<div class="cards">' + GUIDES.map((r, i) => '<a class="card" href="/guides/' + r.slug + '"><div class="step">Guide ' + (i + 1) + '</div><b>' + esc(r.short || r.h1) + '</b><span>' + esc(r.card) + '</span></a>').join('') + '</div>\n' +
     '<!-- ad slot "hub-middle": inactive. Paste the approved ad unit here once AdSense is live. -->\n' +
@@ -262,16 +263,20 @@ for (const g of GUIDES) {
   report.push(['/guides/', words(body), 0, 'SQL Guides for Beginners · SQL Visual Studio'.length, desc.length]);
 }
 
+/* ---- the SQL pictures ---- */
+fs.mkdirSync(path.join(ROOT, 'images'), { recursive: true });
+for (const v of VIS.VISUALS) fs.writeFileSync(path.join(ROOT, v.file), v.svg);
+
 /* ---- information pages ---- */
 for (const p of PAGES) {
   const ctx = { toc: [], queries: 0, slug: p.slug };
   const blocks = p.blocks.map(b => renderBlock(b, ctx)).join('\n');
   const url = '/' + p.slug;
-  const body = crumbs([['Home', '/'], [p.short, null]]) + '\n<article id="main">\n<header class="page-head"><h1>' + esc(p.h1) + '</h1>' + (p.lede ? '\n<p class="lede">' + inline(p.lede) + '</p>' : '') + (p.updated ? '\n<p class="meta"><span>Last updated ' + p.updated + '</span></p>' : '') + '</header>\n' + blocks + '\n</article>';
+  const body = crumbs([['Home', '/'], [p.short, null]]) + '\n<article id="main">\n<header class="page-head"><h1>' + esc(p.h1) + '</h1>' + (p.lede ? '\n<p class="lede">' + inline(p.lede) + '</p>' : '') + (p.updated ? '\n<p class="meta"><span>Last updated ' + p.updated + '</span></p>' : '') + '</header>\n' + (p.toc ? '<nav class="toc" aria-label="On this page"><b>On this page</b><ol class="steps">' + ctx.toc.map(([id, t]) => '<li><a href="#' + id + '">' + esc(t) + '</a></li>').join('') + '</ol></nav>\n' : '') + blocks + '\n</article>';
   const ld = [{ '@context': 'https://schema.org', '@type': p.ldType || 'WebPage', name: p.h1, description: p.desc, url: SITE + url, isPartOf: { '@type': 'WebSite', name: 'SQL Visual Studio', alternateName: 'SQL Visual Explainer', url: SITE + '/' } }, crumbLd([['Home', '/'], [p.short, url]])];
   fs.writeFileSync(path.join(ROOT, p.slug + '.html'), shell({ url, title: p.title, desc: p.desc, body, ld }));
   report.push([url, words(blocks), 0, p.title.length, p.desc.length]);
-  urls.push({ loc: url, mod: p.updated || BUILT, pri: p.pri || '0.4', freq: 'yearly' });
+  urls.push({ loc: url, mod: p.updated || BUILT, pri: p.pri || '0.4', freq: p.freq || 'yearly' });
 }
 
 (async () => {
@@ -279,6 +284,9 @@ for (const p of PAGES) {
 {
   const L = await REF.load(), H = { esc, highlight, resultTable, plain, inlineText: s => esc(s) };
   const refs = [
+    { url: '/sql-visuals', short: 'SQL visuals', type: 'Diagram', title: 'SQL Visuals: 12 Pictures That Explain SQL · SQL Visual Studio', h1: 'SQL visuals: 12 pictures that explain SQL', desc: 'See SQL instead of memorising it. 12 free pictures show what SELECT, WHERE, GROUP BY, joins, UNION, NULL and window functions do to real rows.',
+      lede: 'Each picture shows a small table, a query and its result, with lines from the old rows to the new ones. Look at the picture first, then read the query.', body: VIS.page(), img: VIS.VISUALS.map(v => v.file),
+      ld: [{ '@context': 'https://schema.org', '@type': 'ImageGallery', name: 'SQL visuals', url: SITE + '/sql-visuals', image: VIS.VISUALS.map(v => ({ '@type': 'ImageObject', contentUrl: SITE + v.file, name: v.h, caption: v.say, creditText: 'SQL Visual Studio', creator: { '@type': 'Person', name: AUTHOR }, copyrightNotice: AUTHOR, license: SITE + '/sql-visuals#use-them', acquireLicensePage: SITE + '/sql-visuals#use-them' })) }] },
     { url: '/sql-concepts', short: 'SQL concepts', title: 'SQL Concepts in Plain English · SQL Visual Studio', h1: L.CONCEPTS.length + ' SQL concepts in plain English', desc: 'Short explanations of ' + L.CONCEPTS.length + ' SQL ideas, from SELECT and NULL to joins and window functions. Each has a common mistake, an example and its result.',
       lede: 'One idea at a time: what it does, the mistake most people make, and a small query with its real result. Use it to look something up, or read it from top to bottom.', body: REF.concepts(L, H) },
     { url: '/sql-practice-problems', short: 'Practice problems', title: L.CHALLENGES.length + ' SQL Practice Problems with Answers · SQL Visual Studio', h1: L.CHALLENGES.length + ' SQL practice problems with answers', desc: L.CHALLENGES.length + ' free SQL practice problems with answers, from easy to hard, on five sample databases. Solve them in your browser and get instant feedback.',
@@ -286,10 +294,10 @@ for (const p of PAGES) {
   ];
   for (const p of refs) {
     const body = crumbs([['Home', '/'], [p.short, null]]) + '\n<article id="main">\n<header class="page-head"><h1>' + esc(p.h1) + '</h1>\n<p class="lede">' + esc(p.lede) + '</p>\n<p class="meta"><span>By ' + AUTHOR + '</span><span>Updated 2026-12-29</span></p></header>\n' + p.body + '\n</article>';
-    const ld = [{ '@context': 'https://schema.org', '@type': ['CollectionPage', 'LearningResource'], name: p.h1, description: p.desc, url: SITE + p.url, inLanguage: 'en', dateModified: '2026-12-29', learningResourceType: p.url === '/sql-concepts' ? 'Reference' : 'Exercise', educationalLevel: 'Beginner', isAccessibleForFree: true, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd }, crumbLd([['Home', '/'], [p.short, p.url]])];
+    const ld = [{ '@context': 'https://schema.org', '@type': ['CollectionPage', 'LearningResource'], name: p.h1, description: p.desc, url: SITE + p.url, inLanguage: 'en', dateModified: '2026-12-29', learningResourceType: p.type || (p.url === '/sql-concepts' ? 'Reference' : 'Exercise'), educationalLevel: 'Beginner', isAccessibleForFree: true, author: { '@type': 'Person', name: AUTHOR }, publisher: pubLd }, crumbLd([['Home', '/'], [p.short, p.url]]), ...(p.ld || [])];
     fs.writeFileSync(path.join(ROOT, p.url.slice(1) + '.html'), shell({ url: p.url, title: p.title, desc: p.desc, body, ld }));
     report.push([p.url, words(p.body), 0, p.title.length, p.desc.length]);
-    urls.splice(3, 0, { loc: p.url, mod: '2026-12-29', pri: '0.9', freq: 'monthly' });
+    urls.splice(3, 0, { loc: p.url, mod: '2026-12-29', pri: '0.9', freq: 'monthly', img: p.img });
   }
   REF.interview(H);
   fs.writeFileSync(path.join(ROOT, 'llms.txt'), REF.llms(SITE, GUIDES, ANSWERS, L, H));
@@ -313,9 +321,14 @@ for (const p of PAGES) {
   report.push(['/sql-explainer', words(E.copy(esc)), 0, E.title.length, E.desc.length]);
 }
 
+/* ---- the page people see when an address does not exist (Cloudflare Pages serves 404.html) ---- */
+fs.writeFileSync(path.join(ROOT, '404.html'), shell({ url: '/', title: 'Page not found · SQL Visual Studio', desc: 'This page does not exist on SQL Visual Studio.', noindex: true, lost: true,
+  body: '<article id="main">\n<header class="page-head"><h1>We could not find that page</h1>\n<p class="lede">The address may have a typing mistake, or the page may have moved. One of these is probably what you wanted.</p></header>\n<div class="cards">' +
+    [['/', 'SQL visualizer', 'Paste a query and watch it run step by step.'], ['/learn-sql', 'Learn SQL', 'Start from the beginning, in six steps.'], ['/guides/', 'Guides', GUIDES.length + ' short guides with real examples.'], ['/sql-practice-problems', 'Practice problems', '260 problems with answers.'], ['/sql-visuals', 'SQL visuals', '12 pictures that explain SQL.'], ['/interview', 'Interview questions', '48 questions with model answers.']].map(c => '<a class="card" href="' + c[0] + '"><b>' + c[1] + '</b><span>' + c[2] + '</span></a>').join('') + '</div>\n</article>' }));
+
 /* ---- sitemap ---- */
-const sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.map(u => '  <url>\n    <loc>' + SITE + u.loc + '</loc>\n    <lastmod>' + u.mod + '</lastmod>\n    <changefreq>' + u.freq + '</changefreq>\n    <priority>' + u.pri + '</priority>\n  </url>').join('\n') + '\n</urlset>\n';
+const sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+  urls.map(u => '  <url>\n    <loc>' + SITE + u.loc + '</loc>\n    <lastmod>' + u.mod + '</lastmod>\n    <changefreq>' + u.freq + '</changefreq>\n    <priority>' + u.pri + '</priority>\n' + (u.img || []).map(i => '    <image:image><image:loc>' + SITE + i + '</image:loc></image:image>\n').join('') + '  </url>').join('\n') + '\n</urlset>\n';
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sm);
 
 console.log('page'.padEnd(34), 'words', 'sql', 'title', 'desc');

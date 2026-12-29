@@ -95,6 +95,9 @@
       guide: "A guide! Read at your own pace. I'll keep your place on the rope.",
       game: "A magic tower! I'll wait on my rope while you cast.",
       concepts: '51 ideas on one page. I\'ll keep your place on the rope.',
+      visuals: '12 pictures of SQL. The lines show where each row goes.',
+      learnsql: 'New to SQL? Six steps, and I will hold the rope.',
+      lost: 'Hmm, this page is not here. The links will take you back.',
       problems: '260 problems with answers. Try first, then peek!',
       about: 'This page is about the site. Nice to meet you!',
       contact: 'Found a bug or have an idea? This page says how to tell us.',
@@ -141,7 +144,7 @@
     if (/\/interview$/.test(p)) return 'interview';
     if (/\/guides\/?$/.test(p)) return 'guides';
     if (/\/guides\/[^/]+$/.test(p)) return 'guide';
-    const own = { 'sql-game': 'game', 'sql-concepts': 'concepts', 'sql-practice-problems': 'problems' }[p.split('/').pop()];
+    const own = { 'sql-game': 'game', 'sql-concepts': 'concepts', 'sql-practice-problems': 'problems', 'sql-visuals': 'visuals', 'learn-sql': 'learnsql' }[p.split('/').pop()] || (document.documentElement.hasAttribute('data-lost') ? 'lost' : '');
     if (own) return own;
     const m = /\/(about|contact|privacy|terms)$/.exec(p);
     if (m) return m[1];

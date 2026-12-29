@@ -30,6 +30,9 @@
 /favicon.png
   Cache-Control: public, max-age=604800
 
+/images/*
+  Cache-Control: public, max-age=86400
+
 /og-preview.png
   Cache-Control: public, max-age=604800
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://sqlvisualstudio.com/</loc>
     <lastmod>2026-12-29</lastmod>
@@ -31,6 +31,24 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://sqlvisualstudio.com/sql-visuals</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-order-of-execution.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-select.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-where.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-null.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-order-by-limit.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-distinct.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-group-by.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-having.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-inner-join.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-left-join.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-union.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-window-function.svg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://sqlvisualstudio.com/interview</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -59,30 +77,36 @@
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-inner-join.svg</image:loc></image:image>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-left-join.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/sql-group-by-having</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-group-by.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/sql-null</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-null.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/sql-order-of-execution</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-order-of-execution.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/sql-window-functions</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-window-function.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/sql-cte-with</loc>
@@ -119,6 +143,7 @@
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-union.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/install-sqlite</loc>
@@ -149,6 +174,7 @@
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image><image:loc>https://sqlvisualstudio.com/images/sql-distinct.svg</image:loc></image:image>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/guides/sql-string-functions</loc>
@@ -185,6 +211,12 @@
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sqlvisualstudio.com/learn-sql</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sqlvisualstudio.com/about</loc>
